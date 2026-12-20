@@ -30,7 +30,7 @@ Requires Node 20+. There is no test runner and no linter. `check` only verifies 
 
 Classic `defer` scripts (not ES modules) in strict mode that share top-level `const`/`let`/`function` globals. The JS is written in a dense, compact style (many one-line functions, short names); match it rather than reformatting whole files. `.editorconfig`: 2 spaces, LF. Load order in `src/index.html` matters:
 
-1. `storage.js` - `Store` (consent-aware storage). Fires `consentchange` and `datacleared` events on `window`.
+1. `storage.js` - `Store` (consent-aware storage). `Store.setConsent` fires `consentchange` on `window`. The `datacleared` event comes from the delete button in `consent.js`, not from `Store.clear()`.
 2. `themes.js` - `$`, `N`, the `T` object of themes, `theme`, `bf(level)`, `bfT(theme, level)`, `TH()`, `nm(level)`.
 3. `engine.js` - pure logic on flat 16-cell arrays: `sim`, `idx`, `lg`, `evalB`, `adversary` (Nightmare), `solveMove` (minimax with alpha-beta, used by Hint and Auto play). Reads the global `nightmare`.
 4. `audio.js` - `ac()` creates the AudioContext lazily after a user gesture; `voice(theme, level)`, `popSnd`, music `startMusic`/`stopMusic`. Music has its own output bus, separate from effects.
@@ -38,7 +38,7 @@ Classic `defer` scripts (not ES modules) in strict mode that share top-level `co
 6. `consent.js` - consent banner + Privacy & storage dialog.
 7. `pwa.js` - service worker registration, install button (and iOS steps), "new version" prompt.
 
-Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh)`, so the board is always the largest square that fits. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text and sound credits live in the `#help` dialog.
+Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh,760px)`, so the board is the largest square that fits, up to 760px. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text and sound credits live in the `#help` dialog.
 
 Nightmare mode is the only scary part. Everything scary is gated on `body.hard` (CSS) or the global `nightmare` (JS):
 - **Colors:** `body.hard` overrides the color variables, including `--card` and `--glass` used for cards and panels.
@@ -55,7 +55,7 @@ Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every 
 2. If it uses gradients, add its key to the list that builds `DEFS` (gradient ids are `<key>gr` and `<key>gg`).
 3. Add its animations in `src/css/animations.css` under a `.bf-<x>` block.
 4. Give it a sound: a recording in `SAMPLES` or a synthesized entry in `VOICE` (both in `src/js/audio.js`).
-5. The picker shows 4 per row; keep labels short.
+5. The picker (`.pick` in `src/css/base.css`) shows 8 per row in the stacked phone layout, 2 on wide screens and 4 on short landscape screens. A ninth theme wraps to a second row on phones, so check that the game still fits one screen. Keep labels short.
 
 ### Saved data
 
