@@ -1,5 +1,5 @@
 /* Sleepy 2048 - layout, colors and UI. Theme colors come from CSS variables set by setTheme() in js/game.js. */
-:root{--bg1:#e9f7ff;--bg2:#fff4fb;--panel:#b9e1f5;--cell:#dcf1fb;--text:#2b3a55;--mut:#5d7190;--acc:#ff5fa2;--accd:#d43c80;--ok:#2bb673;--okd:#1d8a56;--ov:rgba(233,247,255,.9)}
+:root{--bg1:#e9f7ff;--bg2:#fff4fb;--panel:#b9e1f5;--cell:#dcf1fb;--text:#2b3a55;--mut:#5d7190;--acc:#ff5fa2;--accd:#d43c80;--ok:#2bb673;--okd:#1d8a56;--ov:rgba(233,247,255,.9);--card:#fff;--glass:rgba(255,255,255,.5);--glass-b:rgba(255,255,255,.8)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:linear-gradient(var(--bg1),var(--bg2));color:var(--text);font-family:"Comic Sans MS","Chalkboard SE","Baloo 2",ui-rounded,system-ui,sans-serif;transition:background .3s}
@@ -11,7 +11,7 @@ body{margin:0;background:linear-gradient(var(--bg1),var(--bg2));color:var(--text
  * The board row grows up to the screen width, and the whole stack is centered vertically.
  * Wide or landscape screens (media query below): characters left, board in the middle, scores and controls right.
  */
-#app{height:100vh;height:100dvh;width:100%;max-width:600px;margin:0 auto;display:grid;gap:10px;
+#app{position:relative;z-index:1;height:100vh;height:100dvh;width:100%;max-width:600px;margin:0 auto;display:grid;gap:10px;
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:auto auto minmax(180px,calc(min(100vw,600px) - 24px)) auto auto auto;align-content:center;
   grid-template-areas:"title scores" "pick pick" "stage stage" "bar bar" "ladder ladder" "foot foot";
@@ -32,7 +32,7 @@ footer{grid-area:foot}
 h1{margin:0;font-size:clamp(20px,6.2vw,30px);letter-spacing:-.3px;line-height:1.05;align-self:center;white-space:nowrap}
 h1 span{color:var(--acc)}
 .scores{display:flex;gap:5px}
-.sc{background:#fff;border:2px solid var(--panel);border-radius:12px;padding:3px 8px;text-align:center;min-width:54px}
+.sc{background:var(--card);border:2px solid var(--panel);border-radius:12px;padding:3px 8px;text-align:center;min-width:54px}
 .sc small{display:block;font-size:9.5px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
 .sc b{font-size:17px;display:block;line-height:1.2}
 
@@ -41,10 +41,10 @@ h1 span{color:var(--acc)}
 .pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;min-height:46px;border:3px solid transparent;border-radius:12px;font-size:12px}
 .pick button span{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
 .pick button em{font-style:normal;display:none}
-.pick button.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 0 var(--accd)}
+.pick button.on{border-color:var(--acc);background:var(--card);box-shadow:0 2px 0 var(--accd)}
 
 /* buttons */
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 13px;min-height:42px;background:#fff;color:var(--text);cursor:pointer;box-shadow:0 2px 0 var(--panel);transition:transform .08s,filter .15s}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 13px;min-height:42px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:0 2px 0 var(--panel);transition:transform .08s,filter .15s}
 button.p{background:var(--acc);color:#fff;box-shadow:0 2px 0 var(--accd)}
 button.g{background:var(--ok);color:#fff;box-shadow:0 2px 0 var(--okd)}
 button:disabled{opacity:.45;cursor:default}
@@ -53,7 +53,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 
 .bar{display:flex;flex-direction:column;gap:7px}
 .bar-main,.bar-set{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.seg{display:inline-flex;background:#fff;border-radius:12px;box-shadow:0 2px 0 var(--panel);padding:3px;gap:2px}
+.seg{display:inline-flex;background:var(--card);border-radius:12px;box-shadow:0 2px 0 var(--panel);padding:3px;gap:2px}
 .seg button{box-shadow:none;min-height:36px;padding:6px 11px;border-radius:9px;background:transparent}
 .seg button.on{background:var(--acc);color:#fff}
 .seg button[data-m="1"].on{background:#3b2a4a}
@@ -72,11 +72,10 @@ button:active:not(:disabled){transform:translateY(1px)}
 .t>div{width:100%;height:100%;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(43,58,85,.12)}
 .t.pop>div{animation:pop .22s ease-out}
 .t.new>div{animation:ap .25s ease-out}
-body.hard .t.new>div{box-shadow:0 0 0 3px var(--acc) inset}
 
 /* the ladder: every look from smallest to golden */
 .evo-t{margin:0 0 5px;font-weight:700;font-size:13px;display:none}
-#evo{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:4px 8px;border:2px solid var(--panel)}
+#evo{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:4px 8px;border:2px solid var(--panel)}
 #evo .mini{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.25;transition:opacity .3s}
 #evo .mini.got{opacity:1}
 #evo i{color:var(--mut);font-style:normal;font-size:12px}
@@ -108,7 +107,7 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
     grid-template-rows:minmax(0,1fr);grid-template-areas:"left stage right";
     padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-    background:rgba(255,255,255,.5);border:2px solid rgba(255,255,255,.8);border-radius:22px;padding:16px;align-self:center;max-height:100%}
+    background:var(--glass);border:2px solid var(--glass-b);border-radius:22px;padding:16px;align-self:center;max-height:100%}
   #app{align-content:stretch}
   .left{grid-area:left}
   .right{grid-area:right}
@@ -157,21 +156,21 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 #msg.show{display:flex}
 #msg h2{margin:0;font-size:32px}
 #mbf{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
-#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:#fff;border:2px solid var(--acc);border-radius:999px;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,-8px)}
 #toast span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
 #hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-size:min(30cqw,30cqh,200px);color:var(--acc);text-shadow:0 4px 0 #fff;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
 #hint.show{opacity:.9;animation:nudge .6s ease-in-out 3}
 
 /* consent layer, dialogs, update toast */
-.consent{position:fixed;left:50%;bottom:12px;transform:translate(-50%,120%);width:min(94vw,460px);background:#fff;color:var(--text);border-radius:18px;box-shadow:0 10px 40px rgba(43,58,85,.25);padding:16px;z-index:50;transition:transform .25s ease-out;border:2px solid var(--panel)}
+.consent{position:fixed;left:50%;bottom:12px;transform:translate(-50%,120%);width:min(94vw,460px);background:var(--card);color:var(--text);border-radius:18px;box-shadow:0 10px 40px rgba(43,58,85,.25);padding:16px;z-index:50;transition:transform .25s ease-out;border:2px solid var(--panel)}
 .consent.show{transform:translate(-50%,0)}
 .consent h2{margin:0 0 6px;font-size:18px}
 .consent p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--mut)}
 .consent .row{display:flex;flex-wrap:wrap;gap:8px}
 .linkish{background:none;box-shadow:none;text-decoration:underline;color:var(--mut);padding:9px 6px}
 .linkish:hover{color:var(--text)}
-dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,440px);color:var(--text);box-shadow:0 10px 40px rgba(43,58,85,.3)}
+dialog{background:var(--card);border:0;border-radius:18px;padding:18px;width:min(92vw,440px);color:var(--text);box-shadow:0 10px 40px rgba(43,58,85,.3)}
 dialog::backdrop{background:rgba(30,30,50,.45)}
 dialog h2{margin:0 0 8px;font-size:20px}
 dialog p,dialog li{font-size:14px;line-height:1.5;color:var(--mut)}
@@ -184,7 +183,24 @@ dialog summary{cursor:pointer;font-weight:700}
 .switch input{width:22px;height:22px;accent-color:var(--acc)}
 .dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #pv-status{min-height:1.2em;font-size:13px;color:var(--ok)}
-.update{position:fixed;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;z-index:60;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(43,58,85,.2)}
+.update{position:fixed;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;z-index:60;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(43,58,85,.2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 [hidden]{display:none!important}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ---------- Nightmare mode: night colors and a spooky frame ----------
+ * Normal mode never shows any of this. The moving parts (eyes, ghosts, bats, spider...) are in css/animations.css. */
+body.hard{--bg1:#120a1c;--bg2:#2b0d22;--panel:#3b2352;--cell:#23142f;--text:#f1e9ff;--mut:#b7a4d6;--acc:#ff3b6b;--accd:#9e1638;--ok:#3fcf7e;--okd:#1c7445;
+  --ov:rgba(18,10,28,.9);--card:#2a1a3d;--glass:rgba(28,14,42,.62);--glass-b:rgba(255,59,107,.28)}
+body.hard button.g{color:#0f2418}
+body.hard .seg button[data-m="1"].on{background:var(--acc);box-shadow:0 0 14px rgba(255,59,107,.7)}
+body.hard h1 span{text-shadow:0 0 10px rgba(255,59,107,.8)}
+body.hard .t>div{filter:saturate(.7) brightness(.88);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 14px rgba(140,80,255,.25)}
+body.hard .t.new>div{box-shadow:0 0 0 3px var(--acc) inset,0 0 16px rgba(255,59,107,.6)}
+body.hard #msg h2{color:var(--acc);text-shadow:0 0 12px rgba(255,59,107,.7)}
+body.hard .bg i{position:relative;overflow:hidden}
+body.hard .bg i::after{content:'';position:absolute;inset:0;opacity:0;
+  background:radial-gradient(2.2% 9% at 36% 50%,#120a1c 90%,transparent 100%),radial-gradient(2.2% 9% at 64% 50%,#120a1c 90%,transparent 100%),
+    radial-gradient(9% 12% at 36% 50%,#ffd43b 85%,transparent 100%),radial-gradient(9% 12% at 64% 50%,#ffd43b 85%,transparent 100%)}
+#spooky,#bats{display:none}
+body.hard #spooky,body.hard #bats{display:block}

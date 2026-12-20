@@ -57,7 +57,7 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
   setTimeout(()=>{spawn();ui();const f=flat();if(![0,1,2,3].some(k=>sim(f,k)))end(false);saveGame()},120)}
 function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);score=h.score;moves=h.moves;topLv=h.topLv;over=false;$('msg').classList.remove('show');$('hint').classList.remove('show');ui();saveGame()}
 function endText(){if(!msgShown())return;
-  if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent='No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
+  if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=nightmare?'The nightmare got you!':'No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
   else{$('mbf').innerHTML=bf(11);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'}}
 function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none'}
   ui();$('msg').classList.add('show');endText()}
@@ -67,12 +67,14 @@ function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$
 // ---------- characters, mode, sound and music ----------
 function setTheme(t){if(!T[t])t='butterfly';theme=t;
   const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',th.vars.bg1);
+  barColor();
   $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;$('evot').textContent=th.title+' ladder';
   document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   if(grid){load(flat());ui();endText()}
   saveSettings()}
-function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);
+// the browser bar color follows the page: the theme's color, or night dark in Nightmare
+function barColor(){document.querySelector('meta[name="theme-color"]').setAttribute('content',nightmare?'#120a1c':TH().vars.bg1)}
+function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);barColor();
   document.querySelectorAll('#mode button').forEach(x=>{const on=(x.dataset.m==='1')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
 
 $('pick').innerHTML=Object.keys(T).map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span>${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');

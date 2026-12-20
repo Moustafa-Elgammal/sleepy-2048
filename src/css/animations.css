@@ -65,4 +65,50 @@
 @keyframes peek{0%,100%{transform:translateX(0)}40%,60%{transform:translateX(-5px)}}
 @keyframes paddle{50%{transform:rotate(18deg)}}
 .mini svg,.mini svg *{animation:none!important}
+/* ---------- Nightmare mode (only when body has .hard) ----------
+ * Eyes peek out of empty cells, tiles shiver, the board throbs like a heartbeat (in time with the nightmare music),
+ * the title flickers. #spooky (behind the game): moon, cobwebs, ghosts, spider, fog. #bats (in front, no clicks): bats fly across. */
+body.hard h1{animation:flicker 5s infinite}
+body.hard #board{animation:throb 2.31s ease-in-out infinite}
+body.hard .t.new>div{animation:creep .45s ease-out}
+body.hard .t:not(.new):not(.pop)>div{animation:shiver 6s infinite}
+body.hard .t:nth-child(2n):not(.new):not(.pop)>div{animation-delay:-2s}
+body.hard .t:nth-child(3n):not(.new):not(.pop)>div{animation-delay:-4s;animation-duration:7.5s}
+body.hard .bg i::after{animation:peep 9s infinite}
+body.hard .bg:nth-child(3n) i::after{animation-duration:11s;animation-delay:-3s}
+body.hard .bg:nth-child(4n+1) i::after{animation-duration:13s;animation-delay:-7s}
+body.hard .bg:nth-child(5n+2) i::after{animation-duration:8s;animation-delay:-5s}
+@keyframes flicker{0%,18%,22%,62%,65%,100%{opacity:1}20%,63.5%{opacity:.35}}
+@keyframes throb{0%,40%,100%{box-shadow:0 0 0 2px rgba(255,59,107,.3),0 0 16px rgba(255,59,107,.2)}10%,30%{box-shadow:0 0 0 2px rgba(255,59,107,.65),0 0 36px rgba(255,59,107,.5)}20%{box-shadow:0 0 0 2px rgba(255,59,107,.4),0 0 22px rgba(255,59,107,.3)}}
+@keyframes creep{0%{transform:scale(1.5) rotate(-12deg);opacity:0;filter:blur(4px)}60%{transform:scale(.92) rotate(4deg);opacity:1;filter:none}100%{transform:none}}
+@keyframes shiver{0%,92%,100%{transform:none}93%{transform:translate(1px,-1px) rotate(-2deg)}95%{transform:translate(-1px,1px) rotate(2deg)}97%{transform:translate(1px,0) rotate(-1deg)}}
+@keyframes peep{0%,68%{opacity:0;transform:scaleY(1)}73%,86%{opacity:.85}79%,81%{transform:scaleY(1)}80%{transform:scaleY(.1)}91%,100%{opacity:0}}
+
+#spooky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bats{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#spooky svg,#bats svg{position:absolute;overflow:visible}
+#spooky .moon{width:clamp(70px,11vw,150px);top:5vh;right:6vw;filter:drop-shadow(0 0 24px rgba(243,239,198,.55));animation:moon 6s ease-in-out infinite}
+#spooky .web{width:clamp(70px,12vw,170px);top:0}
+#spooky .web.w1{left:0}
+#spooky .web.w2{right:0;transform:scaleX(-1)}
+#spooky .ghost{width:clamp(44px,6vw,80px);opacity:0}
+#spooky .ghost.g1{left:4vw;bottom:8vh;animation:haunt 9s ease-in-out infinite}
+#spooky .ghost.g2{right:6vw;bottom:30vh;animation:haunt 11s ease-in-out -4s infinite}
+#spooky .ghost.g3{left:44vw;top:10vh;width:clamp(30px,4vw,56px);animation:haunt 13s ease-in-out -8s infinite}
+#spooky .spider{width:40px;height:267px;left:22vw;top:-230px;animation:dangle 10s ease-in-out infinite}
+#spooky .spider .legs{transform-origin:30px 358px;animation:wiggle .45s ease-in-out infinite alternate}
+#spooky .fog{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:45vh;animation:fog 22s ease-in-out infinite alternate;
+  background:radial-gradient(40% 50% at 30% 70%,rgba(190,170,230,.2),transparent 70%),radial-gradient(35% 45% at 70% 60%,rgba(190,170,230,.15),transparent 70%)}
+#bats .bat{width:clamp(40px,6vw,80px);left:-14vw;fill:#1a0d26;filter:drop-shadow(0 0 4px rgba(200,150,255,.6))}
+#bats .bat .wing{transform-origin:50px 30px;animation:flapb .16s ease-in-out infinite alternate}
+#bats .b1{top:16vh;animation:fly 15s linear infinite}
+#bats .b2{top:58vh;animation:fly 19s linear -7s infinite;width:clamp(30px,4.5vw,60px)}
+#bats .b3{top:34vh;animation:fly 23s linear -15s infinite reverse}
+@keyframes moon{50%{filter:drop-shadow(0 0 40px rgba(243,239,198,.75))}}
+@keyframes haunt{0%{opacity:0;transform:translate(0,20px)}20%{opacity:.75}50%{transform:translate(18px,-30px) rotate(6deg)}80%{opacity:.6}100%{opacity:0;transform:translate(-10px,-70px) rotate(-4deg)}}
+@keyframes dangle{0%,100%{transform:translateY(0)}45%,60%{transform:translateY(22vh)}}
+@keyframes wiggle{to{transform:scaleY(.88)}}
+@keyframes fog{to{transform:translateX(18%)}}
+@keyframes flapb{to{transform:scaleY(-.55)}}
+@keyframes fly{0%{transform:translate(0,0)}10%{transform:translate(35vw,-6vh)}20%{transform:translate(70vw,4vh)}30%,100%{transform:translate(130vw,-2vh)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
