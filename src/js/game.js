@@ -31,7 +31,7 @@ function init(){stopSolve();board();
   for(let k=0;k<2;k++)spawn(true);ui();$('msg').classList.remove('show');saveGame()}
 function spawn(rand){const m=flat();let i,v;const emp=[];m.forEach((x,k)=>{if(!x)emp.push(k)});if(!emp.length)return;
   if(rand||!nightmare){i=emp[Math.random()*emp.length|0];v=nightmare&&Math.random()>=.9?4:2}
-  else[i,v]=adversary(m);
+  else{[i,v]=adversary(m);spook('drop')}
   grid[i]=mk(Math.floor(i/4),i%4,v,'new')}
 function evo(){const e=$('evo');if(e.dataset.b!==theme){let h='';for(let lv=1;lv<=11;lv++)h+=(lv>1?'<i>›</i>':'')+`<span class="mini" title="${nm(lv)}">${bf(lv)}</span>`;e.innerHTML=h;e.dataset.b=theme}
   e.querySelectorAll('.mini').forEach((s,k)=>s.classList.toggle('got',k<topLv))}
@@ -59,7 +59,7 @@ function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=nightmare?'The nightmare got you!':'No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
   else{$('mbf').innerHTML=bf(11);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'}}
-function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none'}
+function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
   ui();$('msg').classList.add('show');endText()}
 const ARW=['←','→','↑','↓'],NUD=['translateX(-14px)','translateX(14px)','translateY(-14px)','translateY(14px)'];
 function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$('hint');h.textContent=ARW[d];h.style.setProperty('--n',NUD[d]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
@@ -82,7 +82,7 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.d
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;setMode(n);saveSettings();init()});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;setMode(n);if(n)spook('start');saveSettings();init()});
 $('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
 const help=$('help');
 $('open-help').onclick=()=>help.showModal?help.showModal():help.setAttribute('open','');
