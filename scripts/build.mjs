@@ -1,6 +1,7 @@
 // Builds the static site into dist/ for GitHub Pages. No dependencies.
 // - copies src/ to dist/
 // - stamps dist/sw.js with a version (git commit or time) and the list of files to cache offline
+// - writes the same version into dist/index.html (shown in the How to play dialog)
 // - adds .nojekyll so GitHub Pages serves every file as-is
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -34,6 +35,11 @@ const sw = readFileSync(swPath, 'utf8')
   .replace('const ASSETS = __ASSETS__;', `const ASSETS = ${JSON.stringify(assets, null, 2)};`);
 if (sw.includes('__VERSION__;') || sw.includes('= __ASSETS__')) throw new Error('sw.js placeholders were not replaced');
 writeFileSync(swPath, sw);
+
+const pagePath = join(dist, 'index.html');
+const page = readFileSync(pagePath, 'utf8');
+if (!page.includes('<span id="ver">dev</span>')) throw new Error('index.html has no version placeholder');
+writeFileSync(pagePath, page.replace('<span id="ver">dev</span>', `<span id="ver">${version}</span>`));
 writeFileSync(join(dist, '.nojekyll'), '');
 
 if (!existsSync(join(dist, 'index.html'))) throw new Error('dist/index.html missing');

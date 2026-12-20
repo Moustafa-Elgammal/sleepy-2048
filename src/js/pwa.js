@@ -27,9 +27,15 @@
     navigator.serviceWorker.register('./sw.js').then(reg=>{
       const offer=w=>{const t=$('update');t.hidden=false;$('update-go').onclick=()=>w.postMessage('SKIP_WAITING')};
       if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
-      reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+      const watch=w=>{w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})};
+      watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+      // look for a new version when the player comes back to the game, and every hour while it stays open
+      let last=Date.now();const look=()=>{last=Date.now();reg.update().catch(()=>{})};
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60e3)look()});
+      setInterval(look,3600e3);
     }).catch(()=>{});
-    let reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+    // reload once when a new version takes over, but not when the very first worker starts
+    let had=!!navigator.serviceWorker.controller,reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!reloaded){reloaded=true;location.reload()}});
   });
 })();

@@ -63,7 +63,7 @@ Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every 
 
 ### Service worker
 
-`src/sw.js` has `__VERSION__` and `__ASSETS__` placeholders that only `scripts/build.mjs` fills in, so always test offline/install behaviour from `dist/` (`npm run dev`), not from `src/`. New files under `src/` are cached automatically. Page navigations are network-first; everything else is cache-first. A new worker waits until the player taps "Refresh", which posts `SKIP_WAITING`; `pwa.js` then reloads on `controllerchange`.
+`src/sw.js` has `__VERSION__` and `__ASSETS__` placeholders that only `scripts/build.mjs` fills in, so always test offline/install behaviour from `dist/` (`npm run dev`), not from `src/`. New files under `src/` are cached automatically. Everything, the page included, is served cache-first from the running version's own cache, so files of two versions never mix. `pwa.js` looks for a new version on load, when the player returns to the game and every hour. A new worker waits until the player taps "Refresh", which posts `SKIP_WAITING`; `pwa.js` then reloads on `controllerchange`. The build also writes the version into `#ver` in the How to play dialog (`dev` when run from `src/`).
 
 ## Testing checklist
 
