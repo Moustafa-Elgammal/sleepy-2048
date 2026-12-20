@@ -13,7 +13,7 @@ Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same til
 - **Respect consent.** All saving goes through `Store` in `src/js/storage.js`. Never call `localStorage`, `sessionStorage`, `indexedDB` or `document.cookie` directly from other files. `Store.set` silently does nothing until the player allows saving.
 - **Original art only.** Characters are drawn in code in `src/js/themes.js`. Do not add copyrighted or trademarked characters, or lookalikes of them.
 - **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md`.
-- Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode.
+- Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
 
 ## Commands
 
@@ -39,6 +39,13 @@ Classic `defer` scripts (not ES modules) in strict mode that share top-level `co
 7. `pwa.js` - service worker registration, install button (and iOS steps), "new version" prompt.
 
 Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh)`, so the board is always the largest square that fits. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text and sound credits live in the `#help` dialog.
+
+Nightmare mode is the only scary part. Everything scary is gated on `body.hard` (CSS) or the global `nightmare` (JS):
+- **Colors:** `body.hard` overrides the color variables, including `--card` and `--glass` used for cards and panels.
+- **Animations and decorations:** in a Nightmare block in `animations.css`, plus the `#spooky` and `#bats` layers in `index.html`.
+- **Sounds:** `spook(kind)` effects in `audio.js`, plus pitched-down voices and minor-key music.
+
+Use `var(--card)` instead of `#fff` for new UI surfaces so they turn dark in Nightmare.
 
 Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every theme defines 11 looks.
 
