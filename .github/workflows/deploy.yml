@@ -1,11 +1,11 @@
-# Checks and builds the site on every push and pull request,
-# and publishes it to GitHub Pages on pushes to main.
+# Checks, builds and tests the site on every pull request and push to main,
+# and publishes it to GitHub Pages on pushes to main, only when the build and the tests pass.
 # One-time setup on GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Build and deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
   workflow_dispatch:
 
@@ -19,7 +19,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # npm test plays the game in headless Chrome (ubuntu-latest comes with Google Chrome; tests/lib.mjs finds it)
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: npm test
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +59,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [ build, test ]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

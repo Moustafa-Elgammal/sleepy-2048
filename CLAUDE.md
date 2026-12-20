@@ -23,9 +23,10 @@ npm run check   # must pass before committing (CI runs it too)
 npm run build   # checks animals, src/ -> dist/, writes animals/list.json and preload links, stamps sw.js with a version and the offline file list
 npm run dev     # build + serve dist/ at http://localhost:8080 (PORT env var to change)
 npm run preview # serve the existing dist/ without rebuilding
+npm test        # build, then play the game in headless Chrome (tests/*.test.mjs); `npm test -- stickers` runs one file
 ```
 
-Requires Node 20+. There is no test runner and no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
+Requires Node 20+ (`npm test` needs 22+ for the built-in WebSocket, and Google Chrome). There is no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
 
 ## Architecture
 
@@ -76,9 +77,23 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 `src/sw.js` has `__VERSION__` and `__ASSETS__` placeholders that only `scripts/build.mjs` fills in, so always test offline/install behaviour from `dist/` (`npm run dev`), not from `src/`. New files under `src/` are cached automatically. Everything, including the page and the files it preloads, is served cache-first from the running version's own cache, so files of two versions never mix. `pwa.js` looks for a new version on load, when the player returns to the game and every hour. A new worker waits until the player taps "Refresh", which posts `SKIP_WAITING`; `pwa.js` then reloads on `controllerchange`. The build also writes the version into `#ver` in the How to play dialog (`dev` when run from `src/`).
 
+## Tests
+
+`npm test` (`scripts/test.mjs`) builds `dist/` and runs every `tests/*.test.mjs` file, up to 4 at once. Each is a plain Node script that can also run alone (`node tests/layout.test.mjs` after a build). `tests/lib.mjs` has the shared helpers: `serve()` (a static server on a free port), `chrome()` (headless Chrome over the DevTools protocol, with `tab()` giving `ev`, `open`, `key`, `tap`, `shot`), `copyDist()` and `reporter()`. Tests drive the game through its globals (`load`, `move`, `setTheme`, `setMode`, `stk`...), print `PASS`/`FAIL` lines and set the exit code. Screenshots go to `test-results/` (git-ignored).
+
+- `animals`: the checker accepts the guide's example cat and rejects each mistake in the guide's "When the check says no" table (no browser)
+- `stickers`: earning stickers, the sticker book, the golden sticker, consent and saving
+- `layout`: fits one screen at 320x568, 360x640, 390x844, 844x390 and 1280x800 in both modes; a ninth animal (the guide's cat) keeps the board size; Credits order; every sound plays
+- `a11y`: contrast for every animal and mode, keyboard order/rings/Escape/focus return, the accessibility tree and `say()` announcements
+- `windows`: sticker book Close at the top, tap outside closes windows
+- `update`: the real service worker: update offer, Refresh, saved game kept, old cache deleted, offline play
+- `disk`: `src/index.html` from disk shows "No animals found"
+
+CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux, where Comic Sans is missing, so layout tests check rules (fits, one row, minimum board size, 32px buttons) rather than exact pixels. When you change behaviour, update or add the matching test. A new `*.test.mjs` file in `tests/` is picked up automatically.
+
 ## Testing checklist
 
-There are no automated UI tests. After changes, run `npm run check`, then `npm run dev` and verify:
+`npm test` covers most of this. Check by hand what it can't: real phones, Safari, a real screen reader, and how things look. After changes, run `npm run check` and `npm test`, then `npm run dev` and verify:
 
 - tiles slide and merge with arrow keys and swipes (swipes are caught only on the board)
 - the whole game fits one screen with no page scrolling: check a phone (e.g. 360x640 and 390x844), a landscape phone (844x390) and a desktop. On short landscape screens the side panels may scroll inside themselves
@@ -92,4 +107,4 @@ There are no automated UI tests. After changes, run `npm run check`, then `npm r
 
 ## Deploy
 
-Push to `main`. `.github/workflows/deploy.yml` runs check + build and publishes `dist/` to GitHub Pages (repo Settings > Pages > Source must be "GitHub Actions").
+Push to `main`. `.github/workflows/deploy.yml` runs check + build and publishes `dist/` to GitHub Pages (repo Settings > Pages > Source must be "GitHub Actions"). Its `test` job runs `npm test`, and the deploy waits for it: if a test fails, the site is not published.

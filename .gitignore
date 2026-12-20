@@ -1,6 +1,9 @@
 # Build output (made by npm run build)
 dist/
 
+# Screenshots from npm test
+test-results/
+
 # Dependencies (none today, but keep them out if added)
 node_modules/
 

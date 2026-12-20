@@ -20,6 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
+| `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Node 22 or newer and Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
 
@@ -53,12 +54,14 @@ src/                     the website (copied to dist/ by the build)
   assets/sounds/         recordings
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
+tests/                   npm test: one file per area, helpers in lib.mjs
 scripts/
   build.mjs              builds dist/ (see How it works)
   check.mjs              npm run check
   animals.mjs            finds and checks the animal files, used by both
   serve.mjs              the local server
-.github/workflows/       checks and publishes the site
+  test.mjs               npm test
+.github/workflows/       checks, tests and publishes the site
 ```
 
 The code style is compact. Please match it instead of reformatting whole files.
@@ -103,7 +106,21 @@ Every animal is one file in `src/animals/`, and adding one means adding a file:
 
 ## Test your changes
 
-There are no automated tests of the game itself. Run `npm run check`, then `npm run dev`, and try:
+Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome window and print `PASS` or `FAIL` for each check, with the details of any failure. Screenshots of what they saw are saved in `test-results/`.
+
+| Test file | What it checks |
+| --- | --- |
+| `animals` | The animal check accepts the example cat and catches each mistake in the guide |
+| `stickers` | Earning stickers, the sticker book, the golden sticker, and what is saved with and without consent |
+| `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
+| `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
+| `windows` | Closing windows with Close, Escape or a tap outside |
+| `update` | A new version is offered and installed, the saved game is kept, and the game works offline |
+| `disk` | Opened from disk, the page says "No animals found" |
+
+If you change how something works, change its test too. A new file in `tests/` named `<something>.test.mjs` runs automatically; copy an existing one to start. The tests also run on GitHub for every pull request and push to `main`, and a failing test stops the site from being published.
+
+The tests can't hold a real phone or listen like a person, so also run `npm run dev` and try:
 
 - arrow keys on a computer and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
@@ -117,7 +134,7 @@ There are no automated tests of the game itself. Run `npm run check`, then `npm 
 
 ## Publish
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which checks, builds and publishes the site to GitHub Pages. Pull requests are checked and built, but not published.
+Every push to `main` runs `.github/workflows/deploy.yml`, which checks, builds and publishes the site to GitHub Pages. Pull requests are checked and built, but not published. It also runs `npm test`, and the site is published only when every test passes.
 
 To publish your own copy, open **Settings > Pages** in your repository and set **Source** to **GitHub Actions**. Turn on **Enforce HTTPS** too, because offline mode and installing need it. All paths are relative, so the site works on any address.
 
