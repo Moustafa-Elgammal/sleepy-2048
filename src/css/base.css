@@ -198,6 +198,9 @@ dialog p b{color:var(--acc)}
 dialog details{font-size:13px;color:var(--mut)}
 dialog summary{cursor:pointer;font-weight:700}
 #help,#credits,#stickers{max-height:90dvh;overflow-y:auto}
+/* a window's title and Close button that stay at the top while it scrolls (covers the top padding too) */
+.dlg-top{position:sticky;top:-18px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-18px -18px 0;padding:18px 18px 8px;background:var(--card)}
+.dlg-top h2{margin:0}
 /* sticker book: earned stickers look stuck on; the rest are dark shapes to find */
 #st-book{display:flex;flex-direction:column;gap:12px}
 .st-row h3{margin:0 0 6px;font-size:15px}

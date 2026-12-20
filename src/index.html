@@ -102,10 +102,10 @@
 </dialog>
 
 <dialog id="stickers" aria-labelledby="st-title">
-  <h2 id="st-title">My sticker book</h2>
+  <!-- Close stays at the top while the stickers scroll -->
+  <div class="dlg-top"><h2 id="st-title">My sticker book</h2><button type="button" class="p" id="stickers-close">Close</button></div>
   <p id="st-sum"></p>
   <div id="st-book"></div>
-  <div class="dlg-row"><button type="button" class="p" id="stickers-close">Close</button></div>
 </dialog>
 
 <!-- Consent layer: shown on the first visit (js/consent.js) -->

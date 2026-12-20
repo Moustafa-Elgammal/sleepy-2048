@@ -120,6 +120,9 @@ for(const id of['help','credits','stickers']){const d=$(id);
   // open at the top: the browser focuses the button at the bottom, which would scroll a long window down
   $('open-'+id).onclick=()=>{if(id==='stickers')stickerBook();d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0};
   $(id+'-close').onclick=()=>d.close?d.close():d.removeAttribute('open')}
+// tapping outside any window closes it (the backdrop counts as the dialog itself, so check where the tap was)
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d||!d.close)return;const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 $('cont').onclick=()=>$('msg').classList.remove('show');
 $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent='Stop';$('solve').classList.add('p');solveStep()};
 
