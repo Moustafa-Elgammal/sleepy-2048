@@ -3,7 +3,7 @@
 'use strict';
 addAnimal({
  id:'elephant',order:30,one:'elephant',many:'Elephants',
- vars:{bg1:'#fff7e6',bg2:'#eef4ff',panel:'#f3d9a4',cell:'#fbefd6',acc:'#7c5cff',accd:'#5b3fd6',ok:'#20a4a4',okd:'#167a7a',ov:'rgba(255,247,230,.92)'},
+ vars:{bg1:'#fff7e6',bg2:'#eef4ff',panel:'#f3d9a4',cell:'#fbefd6',acc:'#7a59fc',accd:'#593cd3',ok:'#0a8485',okd:'#055d5d',ov:'rgba(255,247,230,.92)'},
  names:['Pebble','Puddle','Bubblegum','Minty','Lavender','Sandy','Stormy','Lagoon','Sapphire','Rainbow','King'],
  // one color set per level: [skin, inner ear/cheeks, accessory, tile]
  pal:[['#dfe3ea','#ffc9d6','#ff8fab','#f7f8fb'],['#c5dcff','#ffc6dc','#ffb347','#eef5ff'],['#ffcfe0','#ff9fc4','#7c5cff','#fff0f6'],['#bdeed2','#ffc6d3','#ff6b6b','#ecfbf2'],['#d9ccff','#ffc0dd','#20c997','#f4f0ff'],['#f0d9a8','#f7b2a6','#4dabf7','#fdf6e6'],['#8e99ad','#f2a7c0','#ffd43b','#eef0f5'],['#93e0dc','#ffc0d6','#ff6fae','#e8fbfa'],['#8fa8f7','#ffc0d6','#ffd43b','#eef2ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff'],['url(#gold)','#ffc9a0','#e03131','#fff8d6']],

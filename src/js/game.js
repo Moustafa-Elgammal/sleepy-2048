@@ -9,7 +9,11 @@ let solving=false,solveT=null;
 // stickers: per animal id, a number whose bits are the levels earned (bit 0 = level 1). stkNew counts the ones not seen in the book yet.
 let stk={},stkNew=0,goldNew=false;
 const flat=()=>grid.map(t=>t?t.v:0);
+// a drawing inside something that already has a name: screen readers skip the drawing itself
+const hid=svg=>svg.replace('<svg ','<svg aria-hidden="true" ');
 const msgShown=()=>$('msg').classList.contains('show');
+// tells screen readers about a change, politely: messages that come close together are read as one
+function say(s){const e=$('say');say.q=(say.q?say.q+' ':'')+s;e.textContent='';clearTimeout(say.t);say.t=setTimeout(()=>{e.textContent=say.q;say.q=''},100)}
 
 // ---------- saving (only when the player agreed, see storage.js) ----------
 function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare})}
@@ -23,10 +27,10 @@ function stopSolve(){solving=false;clearTimeout(solveT);const b=$('solve');b.tex
 function solveStep(){if(!solving)return;if(over||msgShown()){stopSolve();return}const d=solveMove(flat());if(d<0){stopSolve();return}move(d);solveT=setTimeout(solveStep,300)}
 
 // ---------- board ----------
-function mk(r,c,v,cls){const t={id:nid++,r,c,v};const e=document.createElement('div');e.className='t '+(cls||'');e.innerHTML='<div></div>';$('inner').appendChild(e);els[t.id]=e;paint(t);return t}
+function mk(r,c,v,cls){const t={id:nid++,r,c,v};const e=document.createElement('div');e.className='t '+(cls||'');e.innerHTML='<div aria-hidden="true"></div>';$('inner').appendChild(e);els[t.id]=e;paint(t);return t}
 function paint(t){const e=els[t.id];e.style.transform=`translate(${t.c*100}%,${t.r*100}%)`;const d=e.firstChild;
   if(d.dataset.v!=t.v){const lv=Math.min(lg(t.v),11);d.dataset.v=t.v;d.innerHTML=bf(lv);d.style.background=TH().pal[lv-1][3];
-    const label=(nm(lv)+' '+TH().one).trim();d.title=label;e.setAttribute('aria-label',label);
+    const label=(nm(lv)+' '+TH().one).trim();d.title=label;e.setAttribute('role','img');e.setAttribute('aria-label',label);
     d.firstChild.style.setProperty('--d',(-Math.random()*2).toFixed(2)+'s')}}
 function board(){const inn=$('inner');inn.innerHTML='';for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bg';b.style.transform=`translate(${(i%4)*100}%,${Math.floor(i/4)*100}%)`;b.innerHTML='<i></i>';inn.appendChild(b)}els={}}
 function load(vals){board();grid=Array(16).fill(null);vals.forEach((v,i)=>{if(v)grid[i]=mk(Math.floor(i/4),i%4,v)})}
@@ -37,20 +41,20 @@ function spawn(rand){const m=flat();let i,v;const emp=[];m.forEach((x,k)=>{if(!x
   if(rand||!nightmare){i=emp[Math.random()*emp.length|0];v=nightmare&&Math.random()>=.9?4:2}
   else{[i,v]=adversary(m);spook('drop')}
   grid[i]=mk(Math.floor(i/4),i%4,v,'new')}
-function evo(){const e=$('evo');if(e.dataset.b!==theme){let h='';for(let lv=1;lv<=11;lv++)h+=(lv>1?'<i>›</i>':'')+`<span class="mini" title="${nm(lv)}">${bf(lv)}</span>`;e.innerHTML=h;e.dataset.b=theme}
-  e.querySelectorAll('.mini').forEach((s,k)=>s.classList.toggle('got',k<topLv))}
+function evo(){const e=$('evo');if(e.dataset.b!==theme){let h='';for(let lv=1;lv<=11;lv++)h+=(lv>1?'<i aria-hidden="true">›</i>':'')+`<span class="mini" role="img" title="${nm(lv)}">${hid(bf(lv))}</span>`;e.innerHTML=h;e.dataset.b=theme}
+  e.querySelectorAll('.mini').forEach((s,k)=>{s.classList.toggle('got',k<topLv);s.setAttribute('aria-label',nm(k+1)+(k<topLv?'':', not made yet'))})}
 function ui(){$('score').textContent=score;$('best').textContent=best;$('moves').textContent=moves;$('undo').disabled=!hist.length;$('mundo').style.display=hist.length?'':'none';evo()}
-function toast(lv,sticker){$('tbf').innerHTML=bf(lv);$('tt').textContent=(sticker?'New sticker: ':'New: ')+nm(lv)+(TH().one?' '+TH().one:'')+'!';const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
+function toast(lv,sticker){$('tbf').innerHTML=bf(lv);$('tt').textContent=(sticker?'New sticker: ':'New: ')+nm(lv)+(TH().one?' '+TH().one:'')+'!';say($('tt').textContent);const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
 
 // ---------- stickers: making a level of an animal for the first time puts its sticker in the book (Auto play doesn't earn them) ----------
 function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),m=stk[theme]|0;if(m&b)return false;
   stk[theme]=m|b;stkNew++;stkBadge();saveStickers();return true}
-function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew}
+function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew;$('open-stickers').setAttribute('aria-label','Sticker book'+(stkNew?`, ${stkNew} new`:''))}
 const stkCount=k=>{let n=0;for(let m=stk[k]|0;m;m&=m-1)n++;return n};
 function stickerBook(){const ks=animals(),order=[theme,...ks.filter(k=>k!==theme)],all=ks.reduce((n,k)=>n+stkCount(k),0);
   $('st-sum').textContent=`You have ${all} of ${ks.length*11} stickers. Make a new animal to get its sticker!`;
   $('st-book').innerHTML=order.map(k=>`<section class="st-row"><h3>${T[k].many} <small>${stkCount(k)} of 11</small></h3><div class="st-grid">${
-    [1,2,3,4,5,6,7,8,9,10,11].map(lv=>{const got=(stk[k]|0)&(1<<(lv-1)),n=T[k].names[lv-1];return `<span class="st${got?' got':''}" role="img" aria-label="${got?n:'Not found yet'}" title="${got?n:'Not found yet'}">${bfT(k,lv)}</span>`}).join('')}</div></section>`).join('');
+    [1,2,3,4,5,6,7,8,9,10,11].map(lv=>{const got=(stk[k]|0)&(1<<(lv-1)),n=T[k].names[lv-1];return `<span class="st${got?' got':''}" role="img" aria-label="${got?n:`Sticker ${lv}, not found yet`}" title="${got?n:'Not found yet'}">${hid(bfT(k,lv))}</span>`}).join('')}</div></section>`).join('');
   stkNew=0;stkBadge()}
 
 function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
@@ -77,9 +81,11 @@ function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=nightmare?'The nightmare got you!':'No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
   else{$('mbf').innerHTML=bf(11);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'+(goldNew?' The golden sticker is in your book!':'')}}
 function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
-  ui();$('msg').classList.add('show');endText()}
+  ui();$('msg').classList.add('show');endText();say($('mt').textContent+' '+$('ms').textContent);
+  // keyboard players land on the next step: Keep going after a win, Play again when the game is over
+  $(win?'cont':'again').focus()}
 const ARW=['←','→','↑','↓'],NUD=['translateX(-14px)','translateX(14px)','translateY(-14px)','translateY(14px)'];
-function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$('hint');h.textContent=ARW[d];h.style.setProperty('--n',NUD[d]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
+function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$('hint');h.textContent=ARW[d];say('Hint: go '+['left','right','up','down'][d]);h.style.setProperty('--n',NUD[d]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
 
 // ---------- characters, mode, sound and music ----------
 function setTheme(t){if(!Object.hasOwn(T,t))t=animals()[0];theme=t;
@@ -99,7 +105,7 @@ function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);barColo
 
 // the picker and the Credits window are built once the animal files have loaded (see start)
 function buildPicker(){$('pick').classList.toggle('many',animals().length>8);
-$('pick').innerHTML=animals().map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span>${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
+$('pick').innerHTML=animals().map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span aria-hidden="true">${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);voice(b.dataset.t,3)});
 // Credits window: recordings from the animal files first, then the sounds made inside the game
 (()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),li=(b,s)=>{const e=document.createElement('li'),h=document.createElement('b');h.textContent=b+':';e.append(h,' '+s);return e};
@@ -119,7 +125,10 @@ $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=tr
 
 // ---------- input: keyboard anywhere, swipes on the board only (so the side panels can still scroll) ----------
 const KM={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3};
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.closest('input,textarea'))return;
+addEventListener('keydown',e=>{const dl=document.querySelector('dialog[open]');
+  // with a window open, the arrow and page keys scroll it (Chrome doesn't always, after it moves the focus into the window)
+  if(dl){const y={ArrowDown:40,ArrowUp:-40,PageDown:dl.clientHeight*.9,PageUp:-dl.clientHeight*.9}[e.key];if(y&&dl.scrollHeight>dl.clientHeight){e.preventDefault();dl.scrollTop+=y}return}
+  if(e.target.closest('input,textarea'))return;
   const d=KM[e.key.length===1?e.key.toLowerCase():e.key];if(d!==undefined){e.preventDefault();move(d)}});
 const bd=$('board');let sx=null,sy=null;
 bd.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});

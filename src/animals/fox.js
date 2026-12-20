@@ -3,7 +3,7 @@
 'use strict';
 addAnimal({
  id:'fox',order:50,one:'fox',many:'Foxes',
- vars:{bg1:'#fff4ec',bg2:'#f1f9ef',panel:'#ffcfa6',cell:'#ffe9d6',acc:'#ff6b2c',accd:'#d14f14',ok:'#1c9c8a',okd:'#137566',ov:'rgba(255,244,236,.92)'},
+ vars:{bg1:'#fff4ec',bg2:'#f1f9ef',panel:'#ffcfa6',cell:'#ffe9d6',acc:'#cf4a00',accd:'#9f3702',ok:'#058575',okd:'#026053',ov:'rgba(255,244,236,.92)'},
  names:['Ember','Rusty','Rosie','Sandy','Silver','Maple','Midnight','Lilac','Frost','Rainbow','King'],
  // one color set per level: [fur, inner ear/cheeks, accessory, tile]
  pal:[['#ffa94d','#ffe3c4','#ff8fab','#fff4e6'],['#f2643a','#ffd8c4','#4dabf7','#fff0ea'],['#ff9fc6','#ffe0ee','#7c5cff','#fff0f6'],['#f2c46d','#fff0cc','#ff6b6b','#fff8e6'],['#c3c9d6','#eef1f6','#ff8fab','#f3f5f8'],['#a0623a','#f3d2b8','#ffd43b','#f7eee6'],['#5b5266','#d9d3e3','#63e6be','#efedf4'],['#c9b3ff','#f1eaff','#ff6fae','#f5f0ff'],['#8ec5ff','#e8f4ff','#ffd43b','#eef7ff'],['url(#rainbow)','#fff0f8','#ffffff','#fdf2ff'],['url(#gold)','#fff6d6','#e03131','#fff8d6']],

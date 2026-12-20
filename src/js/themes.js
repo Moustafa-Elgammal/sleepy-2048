@@ -12,7 +12,7 @@ const OL='#3a3550';
 // shared gradients: use them in pal as 'url(#rainbow)', 'url(#gold)' or 'url(#ocean)'
 const GRAD={rainbow:['#ff8787','#ffe066 .25','#8ce99a .5','#74c0fc .75','#e599f7 1'],gold:['#fff9c4','#ffd43b .55','#f59f00 1'],ocean:['#a5d8ff','#1c5dff 1']};
 const DEFS='<defs>'+Object.entries(GRAD).map(([id,st])=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${st.map(s=>s.split(' ')).map(([c,o])=>`<stop offset="${o||0}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')+'</defs>';
-document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute">'+DEFS+'</svg>');
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+DEFS+'</svg>');
 const sparkles=c=>`<g fill="${c}"><circle class="sp" cx="12" cy="18" r="3"/><circle class="sp" cx="90" cy="90" r="3"/><circle class="sp" cx="10" cy="86" r="2.4"/><circle class="sp" cx="90" cy="10" r="2.4"/></g>`;
 const crown=(dy,dx=0)=>`<g transform="translate(${dx} ${dy})"><path d="M37 45l5 6 8-11 8 11 5-6-2 10H39z" fill="#ffd43b" stroke="#c77700" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="48" r="2" fill="#e03131"/></g>`;
 const bow=(x,y,c)=>`<g transform="translate(${x} ${y}) rotate(-15)"><path d="M0 0L-9 -6V6ZM0 0L9 -6V6Z" fill="${c}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><circle r="2.8" fill="${c}" stroke="${OL}" stroke-width="1.4"/></g>`;
@@ -23,7 +23,7 @@ const eyes=(x1,x2,y,dark)=>`<g class="ey"><circle cx="${x1}" cy="${y}" r="3.9" f
 const T={};
 function addAnimal(a){
   const one=a.one,many=a.many.toLowerCase(),d={order:100,title:one&&one[0].toUpperCase()+one.slice(1),
-    sub:`Slide the ${many}. When two of the <b>same</b> ${one} meet, they become a new, bigger one! Can you reach the <b style="color:#e0a400">golden king ${one}</b>?`,
+    sub:`Slide the ${many}. When two of the <b>same</b> ${one} meet, they become a new, bigger one! Can you reach the <b class="gold">golden king ${one}</b>?`,
     win:`Golden king ${one}!`,size:lv=>Math.min(68+lv*2.8,98)};
   T[a.id]={...d,...a,vars:{ov:a.vars.bg1+'eb',...a.vars}};
   // in an animal's css, & stands for its own class

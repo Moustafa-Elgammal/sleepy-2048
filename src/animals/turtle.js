@@ -3,7 +3,7 @@
 'use strict';
 addAnimal({
  id:'turtle',order:70,one:'turtle',many:'Turtles',
- vars:{bg1:'#e8f8f3',bg2:'#eef5ff',panel:'#a8dcc8',cell:'#d6f1e6',acc:'#13a085',accd:'#0d7a65',ok:'#f39c12',okd:'#c27c0e',ov:'rgba(232,248,243,.92)'},
+ vars:{bg1:'#e8f8f3',bg2:'#eef5ff',panel:'#a8dcc8',cell:'#d6f1e6',acc:'#03866f',accd:'#036251',ok:'#a76901',okd:'#7e4e02',ov:'rgba(232,248,243,.92)'},
  names:['Sprout','Mocha','Splash','Sunny','Coral','Wave','Plum','Moss','Sky','Rainbow','King'],
  // one color set per level: [shell, shell pattern, skin, tile, accessory]
  pal:[['#6cc070','#b5e8a8','#b9e59a','#f0faf0','#ff8fab'],['#b08850','#e3c99a','#c9dc9a','#f9f3e8','#4dabf7'],['#3fb8af','#a8ece6','#b9e59a','#e8f9f7','#ff6b6b'],['#f4a940','#ffe0a3','#c3e59a','#fff6e6','#7c5cff'],['#f78fb3','#ffd6e6','#bde5a6','#fff0f6','#20c997'],['#4f8ff7','#b8d3ff','#b9e59a','#edf3ff','#ffd43b'],['#9b6fe0','#dccbff','#c3e5a6','#f4f0ff','#ff8fab'],['#2f8f5b','#9fdcb6','#b9e59a','#eaf7ef','#ffd43b'],['#7cc6f2','#d4efff','#c9ebb0','#eef8ff','#ff6fae'],['url(#rainbow)','#ffffff','#c9ebb0','#fdf2ff','#ffffff'],['url(#gold)','#fff3c4','#d8eeb0','#fff8d6','#e03131']],

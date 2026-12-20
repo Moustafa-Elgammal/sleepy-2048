@@ -9,6 +9,8 @@ const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const OPTIONS = ['id', 'one', 'many', 'title', 'order', 'vars', 'sub', 'win', 'names', 'pal', 'size', 'draw', 'css', 'sound', 'credit', 'voice'];
 const PAGE_COLORS = ['bg1', 'bg2', 'panel', 'cell', 'acc', 'accd', 'ok', 'okd'];
 const MAX_SOUND_KB = 100;
+// WCAG 2 contrast: white words on acc and ok buttons, and small grey words on the page, need 4.5 to 1; the big title word needs 3 to 1
+const MIN_TEXT = 4.5, MIN_TITLE = 3;
 
 export const animalFiles = (src) => readdirSync(join(src, 'animals')).filter((f) => f.endsWith('.js')).sort();
 
@@ -16,6 +18,9 @@ export const animalFiles = (src) => readdirSync(join(src, 'animals')).filter((f)
 const isText = (s) => typeof s === 'string' && s.trim() !== '';
 const isHex = (c) => typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
 const isColor = (c) => isHex(c) || (typeof c === 'string' && /^rgba?\([\d., %]+\)$/.test(c));
+const lum = (c) => { const h = c.length === 4 ? c.replace(/\w/g, '$&$&') : c; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const ratio = (n) => `${Math.floor(n * 100) / 100} to 1`;
 const freeLicense = (s) => /CC0|public domain|CC[ -]BY(?![ -]*(NC|ND|SA))/i.test(s);
 
 function svgProblem(svg) {
@@ -39,6 +44,7 @@ export function checkAnimals(src) {
   if (!files.length) errors.push('src/animals/ has no animal files');
   const shared = new Set([...readFileSync(join(src, 'css/animations.css'), 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
   const themes = readFileSync(join(src, 'js/themes.js'), 'utf8');
+  const mut = readFileSync(join(src, 'css/base.css'), 'utf8').match(/:root\{[^}]*--mut:(#[0-9a-f]{3,6})/i)?.[1] || '#5b6f8e';
 
   for (const file of files) {
     const err = (m) => errors.push(`Animal src/animals/${file}: ${m}`);
@@ -81,6 +87,13 @@ export function checkAnimals(src) {
     if (missing.length) err(`vars needs these page colors as hex, like '#ff8fab': ${missing.join(', ')}`);
     if (a.vars?.ov !== undefined && !isColor(a.vars.ov)) err('vars.ov must be a color');
     for (const k of Object.keys(a.vars || {})) if (![...PAGE_COLORS, 'ov'].includes(k)) err(`vars has an unknown color "${k}"`);
+    // easy to read: the buttons have white words, and the page has small grey words and the title word in acc
+    const v = a.vars || {};
+    for (const k of ['acc', 'ok']) if (isHex(v[k]) && contrast(v[k], '#fff') < MIN_TEXT) err(`vars.${k} ${v[k]} is too light: white words on it are hard to read (contrast ${ratio(contrast(v[k], '#fff'))}, needs at least ${MIN_TEXT} to 1). Pick a darker ${k}, and keep ${k}d darker still.`);
+    for (const k of ['bg1', 'bg2']) if (isHex(v[k])) {
+      if (contrast(v[k], mut) < MIN_TEXT) err(`vars.${k} ${v[k]} is too dark: the small grey words on the page are hard to read (contrast ${ratio(contrast(v[k], mut))}, needs at least ${MIN_TEXT} to 1). Pick a lighter ${k}.`);
+      else if (isHex(v.acc) && contrast(v.acc, '#fff') >= MIN_TEXT && contrast(v.acc, v[k]) < MIN_TITLE) err(`vars.acc ${v.acc} is hard to see on ${k} ${v[k]} in the title (contrast ${ratio(contrast(v.acc, v[k]))}, needs at least ${MIN_TITLE} to 1). Pick a darker acc.`);
+    }
     const grads = vm.runInContext('Object.keys(GRAD)', ctx);
     let palOk = Array.isArray(a.pal) && a.pal.length === 11 && a.pal.every(Array.isArray);
     if (!palOk) err(`pal needs 11 color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})`);

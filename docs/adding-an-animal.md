@@ -22,7 +22,7 @@ This file works as it is. Save it as `src/animals/cat.js` and the game gets a ni
 'use strict';
 addAnimal({
  id:'cat',one:'cat',many:'Cats',
- vars:{bg1:'#fff5f0',bg2:'#f0f4ff',panel:'#f2c9b8',cell:'#fbe5dc',acc:'#e8638c',accd:'#bf456c',ok:'#3a9e7a',okd:'#2b765b'},
+ vars:{bg1:'#fff5f0',bg2:'#f0f4ff',panel:'#f2c9b8',cell:'#fbe5dc',acc:'#ca4773',accd:'#a32a55',ok:'#198663',okd:'#0d6047'},
  names:['Socks','Ginger','Peaches','Smoky','Mittens','Cocoa','Midnight','Lilac','Bluebell','Rainbow','King'],
  // one color set per level: [fur, inner ear and cheeks, accessory, tile]
  pal:[['#f4f4f4','#ffc9d6','#ff8fab','#fffaf7'],['#f4a259','#ffd8c2','#4dabf7','#fff3ea'],['#ffc4a8','#ff9fb2','#7c5cff','#fff1ec'],['#a7adba','#f5b6c8','#ffd43b','#f2f4f8'],['#e9d5b5','#f7b2a6','#20c997','#fbf5ec'],['#8a5a3c','#e8a98f','#ff6b6b','#f6ede6'],['#4b4458','#e2a3bd','#63e6be','#efedf4'],['#cdb8ff','#ffb8d9','#ff6fae','#f5f0ff'],['#9cc8f2','#ffc0d6','#ffd43b','#eef6ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff'],['url(#gold)','#ffc9a0','#e03131','#fff8d6']],
@@ -53,7 +53,7 @@ These are the options every animal must have. `npm run check` tells you if one i
 | `id` | The file name without `.js`, like `'cat'` for `cat.js`. Small letters and dashes only, like `'polar-bear'`. |
 | `one` | The name of one animal, like `'cat'`. Used in "New: Mittens cat!" and "Your biggest was Mittens the cat." |
 | `many` | The label in the character picker, like `'Cats'`. 12 letters at most. |
-| `vars` | The page colors while this animal is chosen. All are hex colors, like `'#e8638c'`. See [Colors](#colors). |
+| `vars` | The page colors while this animal is chosen. All are hex colors, like `'#ca4773'`. See [Colors](#colors). |
 | `names` | 11 names, one per level, from the smallest to the golden one. Each must be different. |
 | `pal` | 11 color sets, one per level. See [Colors](#colors). |
 | `draw(lv,colors)` | Returns the drawing for level `lv` (1 to 11). See [Drawing](#drawing). |
@@ -82,10 +82,12 @@ Leave these out and the game uses the default.
 | `bg1`, `bg2` | The page background, from top to bottom |
 | `panel` | The board around the squares, and button shadows |
 | `cell` | The empty squares |
-| `acc`, `accd` | Main buttons (New game, the chosen picker card) and their shadow. Pick an `acc` that white text is easy to read on. |
+| `acc`, `accd` | Main buttons (New game, the chosen picker card), the title word, and their shadow |
 | `ok`, `okd` | The Hint, Sound and Music buttons and their shadow |
 
 Nightmare mode replaces these with its own dark colors, so you don't need night versions.
+
+**Easy to read.** Buttons in `acc` and `ok` have white words, so both colors must be dark enough: a contrast of at least **4.5 to 1** with white (the WCAG AA rule for normal text). `accd` and `okd` are the button shadows, so keep them darker still. `bg1` and `bg2` must stay light, so the small grey words on the page are easy to read (4.5 to 1), and the title word in `acc` needs 3 to 1 on them. `npm run check` measures all of this and tells you the number. To fix a color, keep its hue and make it darker (or lighter, for a background) until the check passes. Any contrast checker in a browser shows the same numbers.
 
 **Level colors (`pal`)** are 11 lists of colors, one per level. Your `draw` function receives that level's list, so you choose what each position means. Write it in a comment, like `// [fur, inner ear and cheeks, accessory, tile]`. The 4th color is always the tile background, because the game uses it too.
 
@@ -181,6 +183,7 @@ If an animal has both, the voice plays whenever the recording can't load.
 - the file runs, calls `addAnimal` once, and has no unknown or misspelled options
 - the id matches the file name, and the picker label is short and not used by another animal
 - 11 different names, 11 color sets, all page colors, and real colors everywhere
+- white words are easy to read on `acc` and `ok`, and the page background is light enough for the small grey words
 - all 11 drawings work, look different, have no missing colors and no broken tags
 - the animations only change this animal, use moves that exist, and move parts that are in the drawing
 - a voice makes a sound at every level, and a recording exists, is an MP3 under 100 KB, has a free license in `credit` and is listed in CREDITS.md
@@ -194,7 +197,9 @@ It can't see what the animal looks or sounds like, so always play with it too.
 | `id must be 'cat', the same as the file name` | Make `id` and the file name the same |
 | `unknown option "nmaes"` | A name is misspelled. The message lists the allowed ones. |
 | `needs 11 names, one per level (found 10)` | Add the missing name |
-| `vars needs these page colors as hex` | Add the colors it lists, written like `'#e8638c'` |
+| `vars needs these page colors as hex` | Add the colors it lists, written like `'#ca4773'` |
+| `vars.acc #f2994a is too light: white words on it are hard to read (contrast 2.22 to 1, needs at least 4.5 to 1)` | Pick a darker `acc` (or `ok`) with the same hue, like `'#b26202'`, and make `accd` (or `okd`) darker than that |
+| `vars.bg1 ... is too dark: the small grey words on the page are hard to read` | Pick a lighter `bg1` or `bg2` |
 | `pal, level 4: the 4th color is the tile background` | Every color set needs a 4th color, the tile background |
 | `draw, level 7: contains "undefined"` | The drawing uses a color or number that isn't there. Check the names in `draw(lv,[...])` against your color sets. |
 | `draw, level 1: returns nothing` | `draw` needs a `return` |
@@ -214,6 +219,7 @@ Run `npm run dev`, open http://localhost:8080 and pick the new animal. Then chec
 - every level: play a while, or use the ladder under the picker, which shows all 11 looks
 - the moves, the sound (tap a tile) and the win heading
 - Nightmare mode: the animal should still look friendly on the dark page
+- the keyboard: press Tab to reach your animal in the picker and Enter to pick it
 - a small phone in your browser's developer tools (360x640): with more than 8 animals, the picker becomes a row you swipe sideways
 
 ## Stickers

@@ -25,7 +25,7 @@
   if(location.protocol!=='https:'&&!local)return;
   addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').then(reg=>{
-      const offer=w=>{const t=$('update');t.hidden=false;$('update-go').onclick=()=>w.postMessage('SKIP_WAITING')};
+      const offer=w=>{const t=$('update');if(t.hidden)say('A new version is ready. Press Refresh to get it.');t.hidden=false;$('update-go').onclick=()=>w.postMessage('SKIP_WAITING')};
       if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
       const watch=w=>{w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})};
       watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));

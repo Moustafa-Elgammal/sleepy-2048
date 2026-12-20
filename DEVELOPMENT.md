@@ -17,7 +17,7 @@ Then open http://localhost:8080.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Builds the site into `dist/` and serves it. Set `PORT` to use another port. |
-| `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file, and that every recording is in CREDITS.md. Run it before every commit. |
+| `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
 
@@ -31,6 +31,7 @@ Then open http://localhost:8080.
 - **Original art only.** No copyrighted characters or lookalikes.
 - **Free sounds only.** Recordings must be CC0, public domain, or CC-BY with credit.
 - **Kid-friendly.** Big buttons, simple words, and nothing scary in Normal mode. Nightmare can be spooky, but never gory.
+- **Easy to read and use.** Text needs a contrast of at least 4.5 to 1 (WCAG AA). White words sit on each animal's `acc` and `ok`, so `npm run check` measures them. Everything works with a keyboard and has a name for screen readers.
 
 ## Project structure
 
@@ -107,6 +108,8 @@ There are no automated tests of the game itself. Run `npm run check`, then `npm 
 - arrow keys on a computer and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
 - Normal and Nightmare modes, Hint, Undo and Auto play
+- the keyboard only: Tab through every button (each shows a ring), press Enter or Space, and close every window with Escape. Focus should go back to the button that opened it.
+- a screen reader, or the Accessibility pane in the browser's developer tools: buttons have names, and new stickers, hints and the end of a game are read out
 - every animal in the picker, including the ladder of 11 looks
 - tapping tiles to hear them, and the Sound and Music buttons
 - a first visit with **No thanks** (nothing is saved except that choice) and with **Allow saving** (a reload brings the board back)

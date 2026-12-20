@@ -14,6 +14,7 @@ Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same til
 - **Original art only.** Characters are drawn in code in `src/animals/`. Do not add copyrighted or trademarked characters, or lookalikes of them.
 - **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md`, and give it a `credit` in its animal file (or, for Nightmare effects, a line in the `#credits` dialog).
 - Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
+- **Easy to read and use for everyone.** Words need a WCAG contrast of 4.5:1 (big title text 3:1). Every animal's `acc` and `ok` carry white button text, so each needs 4.5:1 with `#fff`; `accd`/`okd` stay darker. `bg1`/`bg2` must give `--mut` 4.5:1. `npm run check` enforces these for animals. Every control works with Tab, Enter/Space and Escape, shows the `:focus-visible` ring, and has a name for screen readers.
 
 ## Commands
 
@@ -46,7 +47,13 @@ Nightmare mode is the only scary part. Everything scary is gated on `body.hard` 
 - **Animations and decorations:** in a Nightmare block in `animations.css`, plus the `#spooky` and `#bats` layers in `index.html`.
 - **Sounds:** `spook(kind)` effects in `audio.js`, plus pitched-down voices and minor-key music.
 
-Use `var(--card)` instead of `#fff` for new UI surfaces so they turn dark in Nightmare.
+Use `var(--card)` instead of `#fff` for new UI surfaces so they turn dark in Nightmare. The Nightmare `--acc` (#ff3b6b) is too light for white words, so in `body.hard` the accent buttons (`button.p`, `.seg button.on`, `.badge`) use dark text, like `button.g`.
+
+Accessibility:
+- Screen readers hear changes through `say(text)` in `game.js`, which writes to the polite `#say` live region (new sticker/level, hint direction, game over/win, consent banner, update bar). Don't add `aria-live` elsewhere, and don't announce every move.
+- Decorative drawings are hidden: tiles, ladder looks and stickers are `role="img"` with an `aria-label`, and the SVG inside is `aria-hidden` (`hid()` in `game.js`). `#toast` and `#hint` are `aria-hidden` because `say()` speaks for them.
+- Icon-only buttons need an `aria-label`; the star's label counts new stickers (`stkBadge()`).
+- Dialogs are native `<dialog>` with `showModal()`, so Escape closes them and focus returns to the opener. The arrow keys never move tiles while a dialog is open; they scroll the open dialog instead. When the game ends, focus moves to Play again (or Keep going after a win).
 
 Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every animal defines 11 looks.
 
@@ -78,6 +85,9 @@ There are no automated UI tests. After changes, run `npm run check`, then `npm r
 - each animal renders and animates; tapping a tile plays its sound; Sound and Music toggles work independently
 - Normal / Nightmare switch starts a new game; Hint shows an arrow; Auto play runs and stops
 - first visit shows the consent layer; with "No thanks" nothing but `sleepy2048.consent` is in localStorage; with "Allow saving" a reload restores the board
+- keyboard only: Tab reaches every control in page order with a visible ring (in both modes), Enter/Space press them, Escape closes every dialog and focus goes back to the button that opened it
+- screen reader: in DevTools > Accessibility (or the accessibility tree), buttons have names, Sound/Music/characters/mode show pressed state, and `#say` gets the new sticker, hint and game over messages
+- contrast: white text on New game, Hint and the chosen mode reads at 4.5:1 or more for every animal, in Normal and Nightmare
 - with DevTools > Application: the manifest is valid, the service worker is active, and the game reloads while offline
 
 ## Deploy

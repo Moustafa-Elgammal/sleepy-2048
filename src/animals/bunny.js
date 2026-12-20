@@ -3,8 +3,8 @@
 'use strict';
 addAnimal({
  id:'bunny',order:20,one:'bunny',many:'Bunnies',
- vars:{bg1:'#f1fbe9',bg2:'#fff6ee',panel:'#c5e8b0',cell:'#e6f6dc',acc:'#ff7a59',accd:'#d95a3a',ok:'#3aa65a',okd:'#2a7d43',ov:'rgba(241,251,233,.92)'},
- sub:'Slide the bunnies. When two of the <b>same</b> bunny bump together, they become a new, bigger one! Can you reach the <b style="color:#e0a400">golden king bunny</b>?',
+ vars:{bg1:'#f1fbe9',bg2:'#fff6ee',panel:'#c5e8b0',cell:'#e6f6dc',acc:'#cd4c2c',accd:'#aa2e07',ok:'#0c893e',okd:'#00632b',ov:'rgba(241,251,233,.92)'},
+ sub:'Slide the bunnies. When two of the <b>same</b> bunny bump together, they become a new, bigger one! Can you reach the <b class="gold">golden king bunny</b>?',
  names:['Snowy','Rosy','Peach','Hazel','Misty','Cocoa','Shadow','Lilac','Cloud','Rainbow','King'],
  // one color set per level: [fur, inner ear/cheeks, accessory, tile]
  pal:[['#ffffff','#ffc9d6','#ff8fab','#fffaf5'],['#ffd3e6','#ff9fc4','#ffb347','#fff0f6'],['#ffd8b8','#ffb0a0','#ff6b6b','#fff1e8'],['#e6bf95','#f7b2a6','#4dabf7','#fbf1e6'],['#d3d8e0','#f5b6c8','#b197fc','#f2f4f8'],['#b07f5a','#f0a98f','#ffd43b','#f8eee6'],['#6e6680','#f2a7c0','#63e6be','#efedf4'],['#dccbff','#ffb8d9','#ff6fae','#f5f0ff'],['#a9d8ff','#ffc0d6','#ffd43b','#eef7ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff'],['url(#gold)','#ffc9a0','#e03131','#fff8d6']],

@@ -3,8 +3,8 @@
 'use strict';
 addAnimal({
  id:'bear',order:40,one:'bear',many:'Bears',
- vars:{bg1:'#fdf3e7',bg2:'#eef6ff',panel:'#e2c9a6',cell:'#f5e8d6',acc:'#e8590c',accd:'#b8470a',ok:'#2f9e44',okd:'#237a33',ov:'rgba(253,243,231,.92)'},
- sub:'Slide the bears. When two of the <b>same</b> bear give each other a hug, they become a new, bigger one! Can you reach the <b style="color:#e0a400">golden king bear</b>?',
+ vars:{bg1:'#fdf3e7',bg2:'#eef6ff',panel:'#e2c9a6',cell:'#f5e8d6',acc:'#ce4c01',accd:'#a03b03',ok:'#0c892f',okd:'#036720',ov:'rgba(253,243,231,.92)'},
+ sub:'Slide the bears. When two of the <b>same</b> bear give each other a hug, they become a new, bigger one! Can you reach the <b class="gold">golden king bear</b>?',
  names:['Honey','Butter','Candy','Cinnamon','Ash','Cocoa','Polar','Lilac','Sky','Rainbow','King'],
  // one color set per level: [fur, inner ear/cheeks, accessory, tile]
  pal:[['#c8935e','#f2b8a0','#ff8fab','#fbf1e6'],['#f2d7a8','#ffb8a8','#4dabf7','#fff8ea'],['#ffc2d4','#ff94b4','#7c5cff','#fff0f5'],['#d9773f','#f7b29a','#ffd43b','#fdeee4'],['#b8bfcc','#f5b6c8','#ff6b6b','#f2f4f8'],['#7a5137','#e89d84','#63e6be','#f5ece5'],['#ffffff','#ffc9d6','#4dabf7','#eef6ff'],['#cbb8ff','#ffb8d9','#ffd43b','#f4f0ff'],['#9fd0ff','#ffc0d6','#ff6fae','#eef7ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff'],['url(#gold)','#ffc9a0','#e03131','#fff8d6']],

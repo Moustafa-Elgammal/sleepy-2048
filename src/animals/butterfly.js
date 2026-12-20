@@ -3,8 +3,8 @@
 'use strict';
 addAnimal({
  id:'butterfly',order:10,one:'butterfly',many:'Butterflies',
- vars:{bg1:'#e9f7ff',bg2:'#fff4fb',panel:'#b9e1f5',cell:'#dcf1fb',acc:'#ff5fa2',accd:'#d43c80',ok:'#2bb673',okd:'#1d8a56',ov:'rgba(233,247,255,.9)'},
- sub:'Slide the butterflies. When two of the <b>same</b> butterfly touch, they become a new, bigger one! Can you grow the <b style="color:#e0a400">golden butterfly</b>?',
+ vars:{bg1:'#e9f7ff',bg2:'#fff4fb',panel:'#b9e1f5',cell:'#dcf1fb',acc:'#d5367f',accd:'#ad0760',ok:'#018851',okd:'#046139',ov:'rgba(233,247,255,.9)'},
+ sub:'Slide the butterflies. When two of the <b>same</b> butterfly touch, they become a new, bigger one! Can you grow the <b class="gold">golden butterfly</b>?',
  win:'Golden butterfly!',
  names:['Sunny','Peachy','Rosie','Sky','Leafy','Violet','Ruby','Splash','Blue Star','Rainbow','Golden'],
  // one color set per level: [wing, edge, spots, tile]

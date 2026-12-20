@@ -3,8 +3,8 @@
 'use strict';
 addAnimal({
  id:'numbers',order:900,one:'',many:'Numbers',title:'Number',
- vars:{bg1:'#f8f5ef',bg2:'#eef2f8',panel:'#cfc6b8',cell:'#e6dfd3',acc:'#f2994a',accd:'#c8732a',ok:'#4c9be8',okd:'#2f78c2',ov:'rgba(248,245,239,.92)'},
- sub:'Slide the numbers. When two of the <b>same</b> number touch, they add up into one! Can you make <b style="color:#e0a400">2048</b>?',
+ vars:{bg1:'#f8f5ef',bg2:'#eef2f8',panel:'#cfc6b8',cell:'#e6dfd3',acc:'#b26202',accd:'#884600',ok:'#2779c4',okd:'#0459a1',ov:'rgba(248,245,239,.92)'},
+ sub:'Slide the numbers. When two of the <b>same</b> number touch, they add up into one! Can you make <b class="gold">2048</b>?',
  win:'2048!',
  names:['2','4','8','16','32','64','128','256','512','1024','2048'],
  // one color set per level: [text, -, -, tile]

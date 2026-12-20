@@ -3,8 +3,8 @@
 'use strict';
 addAnimal({
  id:'squirrel',order:60,one:'squirrel',many:'Squirrels',
- vars:{bg1:'#f4f8e8',bg2:'#fff1e4',panel:'#d9c99c',cell:'#efe6c9',acc:'#d9480f',accd:'#a8380b',ok:'#5c940d',okd:'#46710a',ov:'rgba(244,248,232,.92)'},
- sub:'Slide the squirrels. When two of the <b>same</b> squirrel share an acorn, they become a new, bigger one! Can you reach the <b style="color:#e0a400">golden king squirrel</b>?',
+ vars:{bg1:'#f4f8e8',bg2:'#fff1e4',panel:'#d9c99c',cell:'#efe6c9',acc:'#d54406',accd:'#a43404',ok:'#518402',okd:'#3b6202',ov:'rgba(244,248,232,.92)'},
+ sub:'Slide the squirrels. When two of the <b>same</b> squirrel share an acorn, they become a new, bigger one! Can you reach the <b class="gold">golden king squirrel</b>?',
  names:['Nutmeg','Dusty','Ginger','Blossom','Minty','Hazelnut','Shadow','Lilac','Skippy','Rainbow','King'],
  // one color set per level: [fur, inner ear/tail stripe, accessory, tile]
  pal:[['#e0a96d','#f7dcb8','#ff8fab','#fbf3e6'],['#b5bcc7','#e9edf2','#ff6b6b','#f3f5f8'],['#e8743c','#ffd3b8','#4dabf7','#fff0e8'],['#ffb8d1','#ffe3ee','#7c5cff','#fff0f6'],['#a8e6c9','#e3f8ee','#ff6fae','#edfbf3'],['#8f5e3e','#e6c2a6','#ffd43b','#f6eee6'],['#5f5670','#d9d3e3','#63e6be','#efedf4'],['#cdb8ff','#f1eaff','#ff6fae','#f5f0ff'],['#9fd0ff','#e8f4ff','#ffd43b','#eef7ff'],['url(#rainbow)','#fff0f8','#ffffff','#fdf2ff'],['url(#gold)','#fff6d6','#e03131','#fff8d6']],

@@ -30,6 +30,8 @@
 </div>
 <div id="bats" aria-hidden="true"><svg class="bat b1" viewBox="0 0 100 60"><g class="wing"><path d="M50 30C44 18 28 10 4 16c8 4 10 10 8 17 7-3 13-1 17 5 4-5 11-6 17-2zM50 30c6-12 22-20 46-14-8 4-10 10-8 17-7-3-13-1-17 5-4-5-11-6-17-2z"/></g><ellipse cx="50" cy="34" rx="7" ry="10"/><path d="M45 26l-2-8 5 5zM55 26l2-8-5 5z"/><circle cx="47.5" cy="30" r="1.6" fill="#ff3b3b"/><circle cx="52.5" cy="30" r="1.6" fill="#ff3b3b"/></svg><svg class="bat b2" viewBox="0 0 100 60"><g class="wing"><path d="M50 30C44 18 28 10 4 16c8 4 10 10 8 17 7-3 13-1 17 5 4-5 11-6 17-2zM50 30c6-12 22-20 46-14-8 4-10 10-8 17-7-3-13-1-17 5-4-5-11-6-17-2z"/></g><ellipse cx="50" cy="34" rx="7" ry="10"/><path d="M45 26l-2-8 5 5zM55 26l2-8-5 5z"/><circle cx="47.5" cy="30" r="1.6" fill="#ff3b3b"/><circle cx="52.5" cy="30" r="1.6" fill="#ff3b3b"/></svg><svg class="bat b3" viewBox="0 0 100 60"><g class="wing"><path d="M50 30C44 18 28 10 4 16c8 4 10 10 8 17 7-3 13-1 17 5 4-5 11-6 17-2zM50 30c6-12 22-20 46-14-8 4-10 10-8 17-7-3-13-1-17 5-4-5-11-6-17-2z"/></g><ellipse cx="50" cy="34" rx="7" ry="10"/><path d="M45 26l-2-8 5 5zM55 26l2-8-5 5z"/><circle cx="47.5" cy="30" r="1.6" fill="#ff3b3b"/><circle cx="52.5" cy="30" r="1.6" fill="#ff3b3b"/></svg></div>
 <main id="app">
+<!-- screen readers hear what say() in js/game.js puts here: new stickers, game over, hints and updates -->
+<div id="say" class="sr" role="status"></div>
 <div class="side left">
   <h1 class="title"><span id="hw">Animal</span> 2048</h1>
   <p class="sub" id="sub"></p>
@@ -38,17 +40,17 @@
   <div class="ladder"><div class="evo-t" id="evot"></div><div id="evo"></div></div>
 </div>
 <section class="stage">
-  <div id="board" aria-label="Game board. Use arrow keys or swipe."><div id="inner"></div>
-    <div id="hint"></div>
-    <div id="toast"><span id="tbf"></span><b id="tt"></b></div>
-    <div id="msg"><div id="mbf"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again">Play again</button><button type="button" id="mundo">Undo</button><button type="button" id="cont" style="display:none">Keep going</button></div></div>
+  <div id="board" role="region" aria-label="Game board. Use arrow keys or swipe."><div id="inner"></div>
+    <div id="hint" aria-hidden="true"></div>
+    <div id="toast" aria-hidden="true"><span id="tbf"></span><b id="tt"></b></div>
+    <div id="msg"><div id="mbf" aria-hidden="true"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again">Play again</button><button type="button" id="mundo">Undo</button><button type="button" id="cont" style="display:none">Keep going</button></div></div>
   </div>
 </section>
 <div class="side right">
   <div class="scores">
     <div class="sc"><small>Score</small><b id="score">0</b></div>
     <div class="sc"><small>Best</small><b id="best">0</b></div>
-    <div class="sc"><small>Moves</small><b id="moves" aria-live="polite">0</b></div>
+    <div class="sc"><small>Moves</small><b id="moves">0</b></div>
   </div>
   <div class="bar" role="toolbar" aria-label="Game controls">
     <div class="bar-main">
@@ -61,7 +63,7 @@
       <span class="seg" id="mode" role="group" aria-label="Game mode"><button type="button" data-m="0" class="on">Normal</button><button type="button" data-m="1">Nightmare</button></span>
       <button type="button" class="tog" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Sound</span></button>
       <button type="button" class="tog" id="mus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/><path class="x" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Music</span></button>
-      <button type="button" class="tog" id="open-stickers" aria-label="Sticker book" title="Sticker book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl">Stickers</span><b class="badge" id="stk-badge" hidden>0</b></button>
+      <button type="button" class="tog" id="open-stickers" aria-label="Sticker book" title="Sticker book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="#a36f00" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl">Stickers</span><b class="badge" id="stk-badge" hidden>0</b></button>
     </div>
   </div>
   <footer>
@@ -142,7 +144,7 @@
   <div class="dlg-row"><button type="button" class="p" id="install-close">OK</button></div>
 </dialog>
 
-<div class="update" id="update" hidden role="status">A new version is ready <button type="button" class="p" id="update-go">Refresh</button></div>
+<div class="update" id="update" hidden>A new version is ready <button type="button" class="p" id="update-go">Refresh</button></div>
 
 <!-- Load order matters: each file uses globals from the ones before it. -->
 <script src="js/storage.js" defer></script>
