@@ -1,7 +1,8 @@
 // Quick checks used locally and in CI. No dependencies.
 // 1. every JS file parses   2. manifest is valid JSON with the required fields
 // 3. every local file referenced from index.html and the manifest exists
-// 4. no external URLs in src (the game must work offline and load nothing from other sites)
+// 4. no external URLs in src (the game must work offline and load nothing from other sites);
+//    plain links that the player taps, <a href="https://...">, are fine because they load nothing
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -30,8 +31,8 @@ for (const r of [...refs, ...(manifest.icons || []).map((i) => i.src)]) {
 }
 
 for (const f of files.filter((f) => ['.js', '.css', '.html', '.webmanifest'].includes(extname(f)))) {
-  const text = readFileSync(f, 'utf8');
-  const ext = text.match(/(?:src|href|url\(|fetch\()\s*["']?https?:\/\//);
+  const text = readFileSync(f, 'utf8').replace(/<a\s+href="https:\/\/[^"]*"/g, '<a');
+  const ext = text.match(/(?:(?:src|href)\s*=|url\(|fetch\()\s*["']?https?:\/\//);
   if (ext) errors.push(`External URL in ${f} (keep everything local): ${ext[0]}`);
 }
 
