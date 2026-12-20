@@ -16,7 +16,7 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 
 ### Characters
 
-- **Eight to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles or plain numbers
+- **Ten to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish or plain numbers
 - **Eleven looks each**, all animated and drawn just for this game
 - **Switch any time**, even in the middle of a game
 

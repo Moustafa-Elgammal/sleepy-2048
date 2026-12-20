@@ -64,7 +64,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 - Required: `id` (= file name), `one`, `many`, `vars` (page colors), 11 `names`, 11 `pal` color sets (`[3]` is the tile background) and `draw(lv,colors)`, which returns SVG shapes for a 100x100 view box. `themes.js` wraps them in `<svg class="bf bf-<id>">`.
 - A sound: `sound` + `credit` (recording) and/or `voice(t,p,L)` built from `tone()` and `burst()`. If a recording fails to load, `voice` is played instead.
-- Optional with defaults in `addAnimal`: `title`, `sub`, `win`, `order` (picker position; existing 10-70, numbers 900, default 100), `size(lv)`, `css` (`&` becomes `.bf-<id>`; reuse the keyframes in `animations.css`).
+- Optional with defaults in `addAnimal`: `title`, `sub`, `win`, `order` (picker position; existing 10-90, numbers 900, default 100), `size(lv)`, `css` (`&` becomes `.bf-<id>`; reuse the keyframes in `animations.css`).
 - Shared gradients are `url(#rainbow)`, `url(#gold)` and `url(#ocean)` (`GRAD` in `themes.js`).
 - The Credits window lists animal recordings from their `credit` (built in `game.js`). Every file in `src/assets/sounds/` must also be in CREDITS.md; `check` enforces it.
 - More than 8 animals: `.pick.many` turns the phone picker into one row that scrolls sideways, so the board keeps its size. Wide screens fit as many as needed.

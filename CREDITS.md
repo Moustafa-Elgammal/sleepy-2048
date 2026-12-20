@@ -20,11 +20,12 @@ The National Park Service (NPS) sound libraries state that their files are in th
 | `owl.mp3` | [Spotted Owl](https://www.nps.gov/subjects/sound/sounds-spotted-owl.htm), Yosemite National Park | National Park Service | Public domain |
 | `wolf.mp3` | [Wolf](https://www.nps.gov/subjects/sound/sounds-wolf.htm), Denali National Park & Preserve | National Park Service | Public domain |
 | `creak.mp3` | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) (`door_01.ogg`), OpenGameArt | rubberduck | CC0 |
+| `fish.mp3` | [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) (`bubbles-single2.wav`), OpenGameArt | BMacZero | CC0 |
 | `crow.mp3` | [Crow caw](https://opengameart.org/content/crow-caw), OpenGameArt | zeroisnotnull | CC0 |
 
 ## Made for this project
 
-- All character drawings (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, numbers) are original SVG drawn in code (one file per animal in `src/animals/`).
-- Butterfly, turtle and number sounds, and most Nightmare effects, are synthesized live with the Web Audio API (`src/js/audio.js`).
+- All character drawings (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish, numbers) are original SVG drawn in code (one file per animal in `src/animals/`).
+- Butterfly, turtle, cow and number sounds, and most Nightmare effects, are synthesized live with the Web Audio API (`src/js/audio.js`).
 - The sleepy music is an original generative lullaby, also synthesized live (`src/js/audio.js`).
 - App icons (`src/assets/icons/`) are original.

@@ -1,6 +1,6 @@
 // Layout: the game fits one screen with no page scrolling on phones, sideways phones and desktops, in both modes,
-// with buttons big enough to tap. With a ninth animal the phone picker becomes a row that swipes sideways
-// and the board keeps its size. Also: every animal's sound plays, and Credits lists the recordings in picker order.
+// with buttons big enough to tap. With more than 8 animals the phone picker is a row that swipes sideways, and adding
+// one more animal keeps the board's size. Also: every animal's sound plays, and Credits lists the recordings in picker order.
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, browserTest, serve, copyDist, wait } from './lib.mjs';
@@ -36,7 +36,8 @@ await browserTest(async ({ ok, url, tab }) => {
       // on short screens the side panel may scroll inside itself: Credits must be reachable without scrolling the page
       const credits = await p.ev("(()=>{const c=document.getElementById('open-credits'),s=c.closest('.side');c.scrollIntoView({block:'nearest'});const b=c.getBoundingClientRect().bottom,page=document.documentElement.scrollTop;if(s)s.scrollTop=0;return {b:Math.round(b),page}})()");
       ok(`${n}: Credits, at the bottom, can be reached without scrolling the page`, credits.b <= h && credits.page === 0, J({ ...g, credits }));
-      if (w < 600) ok(`${n}: Sound, Music and Stickers stay on one row, and so do the characters`, g.setRows === 1 && g.pickRows === 1 && !g.pickScrolls, J(g));
+      // with more than 8 animals the phone picker is a row that swipes sideways
+      if (w < 600) ok(`${n}: Sound, Music and Stickers stay on one row, and so do the characters`, g.setRows === 1 && g.pickRows === 1 && g.pickScrolls === (g.n > 8), J(g));
       if (!night) boards[p.n] = g.board;
     }
     await p.ev('setMode(false)'); await p.shot(`layout-${p.n}`);
@@ -53,7 +54,7 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
-  // ---- a ninth animal: the cat from docs/adding-an-animal.md, added to a copy of the build
+  // ---- one more animal: the cat from docs/adding-an-animal.md, added to a copy of the build
   const dir = copyDist('nine'), srv = await serve(dir);
   try {
     const cat = readFileSync(join(root, 'docs/adding-an-animal.md'), 'utf8').match(/```js\n(\/\* Cats\.[\s\S]*?)```/)[1];
@@ -61,9 +62,9 @@ await browserTest(async ({ ok, url, tab }) => {
     const list = JSON.parse(readFileSync(join(dir, 'animals/list.json'), 'utf8')); writeFileSync(join(dir, 'animals/list.json'), J([...list, 'cat.js']));
     for (const [w, h] of [[360, 640], [390, 844], [844, 390], [1280, 800]]) {
       const p = await tab({ w, h }); await p.open(srv.url); await p.ev("document.getElementById('cs-no').click()"); await p.ev(wait(300));
-      const g = await p.ev(GEO), n = `9 animals ${p.n}`;
+      const g = await p.ev(GEO), n = `${list.length + 1} animals ${p.n}`;
       ok(`${n}: every animal is in the picker`, g.n === list.length + 1, g.n);
-      ok(`${n}: the page fits and the board is as big as with 8 animals`, g.fit && Math.abs(g.board - boards[p.n]) <= 1, `${g.board} vs ${boards[p.n]}`);
+      ok(`${n}: the page fits and the board is as big as without the cat`, g.fit && Math.abs(g.board - boards[p.n]) <= 1, `${g.board} vs ${boards[p.n]}`);
       ok(`${n}: buttons are still big enough to tap`, g.smallest >= 32, g.smallest);
       if (w < 600) ok(`${n}: the phone picker is one row that swipes sideways`, g.pickRows === 1 && g.pickScrolls, J(g));
       if (w === 360) {
@@ -72,7 +73,7 @@ await browserTest(async ({ ok, url, tab }) => {
         ok(`${n}: choosing the cat changes the title, tiles, moves and ladder`, c === J({ theme: 'cat', title: 'Cat', tile: 'bf bf-cat', anim: 'wobble', ladder: 11 }), c);
         await p.open(srv.url, "document.readyState==='complete'&&!!document.querySelector('#pick button.on')");
         ok(`${n}: after reopening, the chosen cat is scrolled into view in the picker`, (await p.ev(GEO)).chosenVisible);
-        await p.shot('layout-9-animals-360x640');
+        await p.shot('layout-extra-animal-360x640');
       }
       ok(`${n}: no page errors`, !p.errs.length, p.errs.join());
       p.close();

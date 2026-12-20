@@ -68,7 +68,7 @@ Leave these out and the game uses the default.
 | `title` | `one` with a capital letter | The title, as in "Cat 2048" and "Cat ladder" |
 | `sub` | "Slide the cats. When two of the **same** cat meet, they become a new, bigger one! Can you reach the **golden king cat**?" | The short text beside the board and in How to play. It may use `<b>`. |
 | `win` | "Golden king cat!" | The heading when a player makes the level 11 tile |
-| `order` | 100 | The place in the picker, smallest first. The current animals use 10 to 70, and Numbers is last at 900. Animals with the same number are sorted by id. |
+| `order` | 100 | The place in the picker, smallest first. The current animals use 10 to 90, and Numbers is last at 900. Animals with the same number are sorted by id. |
 | `size` | `lv=>Math.min(68+lv*2.8,98)` | How much of the tile the drawing fills, in percent (30 to 100), so animals grow with their level |
 | `css` | none | Animations. See [Moves](#moves). |
 | `vars.ov` | `bg1`, slightly see-through | The color behind the "No more moves" and win messages |
