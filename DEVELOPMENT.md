@@ -1,6 +1,6 @@
 # Developer guide
 
-How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md).
+How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md).
 
 The game is plain HTML, CSS and JavaScript, with no frameworks and no dependencies. There is nothing to install except [Node.js](https://nodejs.org/) 20 or newer, which runs the small build scripts.
 
@@ -17,11 +17,11 @@ Then open http://localhost:8080.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Builds the site into `dist/` and serves it. Set `PORT` to use another port. |
-| `npm run check` | Checks JavaScript syntax, the manifest, missing files and external URLs. Run it before every commit. |
-| `npm run build` | Builds `dist/` only |
+| `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file, and that every recording is in CREDITS.md. Run it before every commit. |
+| `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
 
-`npm run dev` does not watch for changes, so run it again after editing. You can also open `src/index.html` straight from disk for a quick look, but recordings, offline mode and installing need `npm run dev`.
+`npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
 
 ## Rules
 
@@ -41,8 +41,9 @@ src/                     the website (copied to dist/ by the build)
   sw.js                  service worker (offline files and updates)
   css/base.css           layout and colors
   css/animations.css     all animations
+  animals/               one file per animal: names, colors, drawing, moves and sound
   js/storage.js          saving, only with the player's consent
-  js/themes.js           characters: colors, names and drawings
+  js/themes.js           shared drawing helpers, addAnimal() and loading the animals
   js/engine.js           board logic, Nightmare opponent, Hint and Auto play
   js/audio.js            sound effects and music
   js/game.js             game state, drawing the board, input, saving
@@ -50,27 +51,49 @@ src/                     the website (copied to dist/ by the build)
   js/pwa.js              install button and update message
   assets/sounds/         recordings
   assets/icons/          app icons
-docs/screenshots/        pictures for the README (not part of the site)
-scripts/                 build, check and local server
+docs/                    guides and README pictures (not part of the site)
+scripts/
+  build.mjs              builds dist/ (see How it works)
+  check.mjs              npm run check
+  animals.mjs            finds and checks the animal files, used by both
+  serve.mjs              the local server
 .github/workflows/       checks and publishes the site
 ```
 
-The scripts are classic `defer` scripts that share global names, so their order in `index.html` matters. The code style is compact. Please match it instead of reformatting whole files.
+The code style is compact. Please match it instead of reformatting whole files.
 
-## Add a character
+## How it works
 
-1. In `src/js/themes.js`, add an entry to `T`. Copy an existing character and change its `key` (one unused letter), names, colors and `svg(lv)` drawing. It needs 11 names, 11 color sets and 11 looks.
-2. If the drawing uses the shared gradients, add its `key` to the list in `DEFS`.
-3. Add its animations to `src/css/animations.css` under `.bf-<key>`.
-4. Give it a sound in `src/js/audio.js`: a recording in `SAMPLES` or a synthesized one in `VOICE`.
-5. Check the character picker on a small phone. It fits 8 in a row, so a ninth starts a second row and leaves less room for the board.
+**The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
+
+**The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game.
+
+**The build** (`npm run build` or `npm run dev`):
+
+1. checks every animal file and stops if one has a problem
+2. copies `src/` to `dist/`
+3. writes `dist/animals/list.json` with every file in `src/animals/`
+4. gives this build a version: the commit and the time, like `3b0ac030-mxwaf9cx`
+5. writes the version and the list of every file into `dist/sw.js`, so the game can work offline, and shows the version in How to play
+
+Nothing generated is saved in `src/`, so `dist/` is never committed.
+
+## Add an animal
+
+Every animal is one file in `src/animals/`, and adding one means adding a file:
+
+1. Create `src/animals/cat.js`, starting from the example in the guide or from an animal that is close to yours.
+2. Run `npm run check`. It draws all 11 looks, tries the sound, and says exactly what is missing.
+3. Run `npm run dev` and play with it.
+
+**[Adding an animal](docs/adding-an-animal.md)** is the full guide. It has a complete example that works as it is, every option, the drawing helpers and moves, sounds, and what to do when the check says no.
 
 ## Add a recording
 
-1. Check the license on the recording's own page.
+1. Check the license on the recording's own page. It must be CC0, public domain, or CC-BY with credit.
 2. Trim it to about a second and save it as a small mono MP3 in `src/assets/sounds/`.
-3. Add it to `SAMPLES` in `src/js/audio.js`.
-4. Credit it in [CREDITS.md](CREDITS.md) and in the Credits dialog in `src/index.html`.
+3. For an animal, set `sound:'assets/sounds/cat.mp3'` and `credit` in its file. The Credits window shows the credit automatically. For a Nightmare effect, add it to `NIGHT` in `src/js/audio.js` and its credit to the Credits dialog in `src/index.html`.
+4. List it in [CREDITS.md](CREDITS.md) with its source, author and license.
 
 ## Change what is saved
 
@@ -84,6 +107,7 @@ There are no automated tests of the game itself. Run `npm run check`, then `npm 
 - arrow keys on a computer and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
 - Normal and Nightmare modes, Hint, Undo and Auto play
+- every animal in the picker, including the ladder of 11 looks
 - tapping tiles to hear them, and the Sound and Music buttons
 - a first visit with **No thanks** (nothing is saved except that choice) and with **Allow saving** (a reload brings the board back)
 - offline: load the game once, turn off the network in the browser's developer tools, then reload

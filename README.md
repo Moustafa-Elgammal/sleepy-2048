@@ -51,7 +51,11 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 
 ## For developers
 
-Want to run the game yourself, change it or add a character? See the [developer guide](DEVELOPMENT.md).
+Want to run the game yourself or change it? See the [developer guide](DEVELOPMENT.md).
+
+Want to add an animal? Each one is a single file. [Adding an animal](docs/adding-an-animal.md) shows you how, with a complete example.
+
+To suggest a change, see [Contributing](CONTRIBUTING.md).
 
 ## Credits
 

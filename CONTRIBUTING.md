@@ -1,0 +1,29 @@
+# Contributing
+
+Thank you for helping with Sleepy 2048! New animals, fixes and ideas are all welcome.
+
+## Before you start
+
+- Read the [developer guide](DEVELOPMENT.md), especially its rules: no frameworks or dependencies, nothing loaded from other sites, original art, free sounds, and kid-friendly.
+- To add an animal, follow [Adding an animal](docs/adding-an-animal.md). It's usually one file.
+- For a bigger change, open an issue first, so we can agree on it before you put in the work.
+
+## Making a change
+
+1. Fork the repository and create a branch.
+2. Make your change, matching the compact style of the code around it.
+3. Run `npm run check`. It must pass.
+4. Run `npm run dev` and try your change, using the checklist in [Test your changes](DEVELOPMENT.md#test-your-changes).
+5. Open a pull request. Say what you changed and why, and add a screenshot if it changes how the game looks.
+
+GitHub checks and builds every pull request automatically. Only changes merged into `main` are published to the live game.
+
+## Art and sounds
+
+- Draw everything yourself in code. Don't copy or imitate characters from films, games, toys or brands.
+- Recordings must be CC0, public domain, or CC-BY. Put a `credit` in the animal file and a row in [CREDITS.md](CREDITS.md) with a link to the source.
+- Keep Normal mode gentle. Nightmare mode can be spooky, but never gory.
+
+## License
+
+By contributing, you agree that your code and drawings are shared under the project's [MIT License](LICENSE). Recordings keep their own licenses, listed in CREDITS.md.
