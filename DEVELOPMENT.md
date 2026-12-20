@@ -2,7 +2,7 @@
 
 How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md).
 
-The game is plain HTML, CSS and JavaScript, with no frameworks and no dependencies. There is nothing to install except [Node.js](https://nodejs.org/) 20 or newer, which runs the small build scripts.
+The game is plain HTML, CSS and JavaScript, with no frameworks and no dependencies. There is nothing to install except [Node.js](https://nodejs.org/) 26 (the version in `.nvmrc`; 22 or newer works), which runs the small build scripts and tests.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
-| `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Node 22 or newer and Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
+| `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
 

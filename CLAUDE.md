@@ -26,7 +26,7 @@ npm run preview # serve the existing dist/ without rebuilding
 npm test        # build, then play the game in headless Chrome (tests/*.test.mjs); `npm test -- stickers` runs one file
 ```
 
-Requires Node 20+ (`npm test` needs 22+ for the built-in WebSocket, and Google Chrome). There is no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
+Uses Node 26 (`.nvmrc`, which CI reads too); Node 22 is the oldest that works (`engines` in `package.json`), because `npm test` uses the built-in WebSocket. `npm test` also needs Google Chrome. There is no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
 
 ## Architecture
 
