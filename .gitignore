@@ -1,0 +1,27 @@
+# Build output (made by npm run build)
+dist/
+
+# Dependencies (none today, but keep them out if added)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Claude Code local settings (personal, not shared)
+.claude/settings.local.json

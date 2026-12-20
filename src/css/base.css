@@ -1,0 +1,190 @@
+/* Sleepy 2048 - layout, colors and UI. Theme colors come from CSS variables set by setTheme() in js/game.js. */
+:root{--bg1:#e9f7ff;--bg2:#fff4fb;--panel:#b9e1f5;--cell:#dcf1fb;--text:#2b3a55;--mut:#5d7190;--acc:#ff5fa2;--accd:#d43c80;--ok:#2bb673;--okd:#1d8a56;--ov:rgba(233,247,255,.9)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--bg1),var(--bg2));color:var(--text);font-family:"Comic Sans MS","Chalkboard SE","Baloo 2",ui-rounded,system-ui,sans-serif;transition:background .3s}
+
+/* ---------- layout ----------
+ * The page is exactly one screen tall and never needs scrolling to reach the board.
+ * .stage is a size container: the board takes the largest square that fits in it (min of 100cqw and 100cqh).
+ * Phones (default): title + scores, a one-row character strip, the board, then the controls under it.
+ * The board row grows up to the screen width, and the whole stack is centered vertically.
+ * Wide or landscape screens (media query below): characters left, board in the middle, scores and controls right.
+ */
+#app{height:100vh;height:100dvh;width:100%;max-width:600px;margin:0 auto;display:grid;gap:10px;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto minmax(180px,calc(min(100vw,600px) - 24px)) auto auto auto;align-content:center;
+  grid-template-areas:"title scores" "pick pick" "stage stage" "bar bar" "ladder ladder" "foot foot";
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.side{display:contents}
+.title{grid-area:title}
+.scores{grid-area:scores}
+.pick{grid-area:pick}
+.stage{grid-area:stage}
+.bar{grid-area:bar}
+.ladder{grid-area:ladder}
+footer{grid-area:foot}
+.sub,.pick-t{display:none}
+
+.stage{container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
+#board{width:100%;width:min(100cqw,100cqh,760px)}
+
+h1{margin:0;font-size:clamp(20px,6.2vw,30px);letter-spacing:-.3px;line-height:1.05;align-self:center;white-space:nowrap}
+h1 span{color:var(--acc)}
+.scores{display:flex;gap:5px}
+.sc{background:#fff;border:2px solid var(--panel);border-radius:12px;padding:3px 8px;text-align:center;min-width:54px}
+.sc small{display:block;font-size:9.5px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+.sc b{font-size:17px;display:block;line-height:1.2}
+
+/* character picker: one row of icons on phones, labelled cards on wider layouts */
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;min-height:46px;border:3px solid transparent;border-radius:12px;font-size:12px}
+.pick button span{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.pick button em{font-style:normal;display:none}
+.pick button.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 0 var(--accd)}
+
+/* buttons */
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 13px;min-height:42px;background:#fff;color:var(--text);cursor:pointer;box-shadow:0 2px 0 var(--panel);transition:transform .08s,filter .15s}
+button.p{background:var(--acc);color:#fff;box-shadow:0 2px 0 var(--accd)}
+button.g{background:var(--ok);color:#fff;box-shadow:0 2px 0 var(--okd)}
+button:disabled{opacity:.45;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.05)}}
+
+.bar{display:flex;flex-direction:column;gap:7px}
+.bar-main,.bar-set{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border-radius:12px;box-shadow:0 2px 0 var(--panel);padding:3px;gap:2px}
+.seg button{box-shadow:none;min-height:36px;padding:6px 11px;border-radius:9px;background:transparent}
+.seg button.on{background:var(--acc);color:#fff}
+.seg button[data-m="1"].on{background:#3b2a4a}
+.tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:46px;padding:8px 11px}
+.tog svg{width:22px;height:22px;flex:none}
+.tog .x{display:none}
+.tog[aria-pressed="false"] .x{display:inline}
+.tog[aria-pressed="false"] .w{display:none}
+.tog .lbl{display:none}
+
+#board{touch-action:none;overscroll-behavior:contain;position:relative;aspect-ratio:1;background:var(--panel);border-radius:18px;padding:8px;transition:background .3s}
+#inner{position:relative;width:100%;height:100%}
+.bg,.t{position:absolute;width:25%;height:25%;padding:4px}
+.bg i{display:block;width:100%;height:100%;background:var(--cell);border-radius:14px}
+.t{transition:transform .11s ease-in-out;cursor:pointer}
+.t>div{width:100%;height:100%;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(43,58,85,.12)}
+.t.pop>div{animation:pop .22s ease-out}
+.t.new>div{animation:ap .25s ease-out}
+body.hard .t.new>div{box-shadow:0 0 0 3px var(--acc) inset}
+
+/* the ladder: every look from smallest to golden */
+.evo-t{margin:0 0 5px;font-weight:700;font-size:13px;display:none}
+#evo{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:4px 8px;border:2px solid var(--panel)}
+#evo .mini{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.25;transition:opacity .3s}
+#evo .mini.got{opacity:1}
+#evo i{color:var(--mut);font-style:normal;font-size:12px}
+
+footer{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center}
+footer button{font-size:13px;min-height:30px;padding:4px 6px}
+
+@media (max-width:380px){
+  h1{font-size:clamp(18px,5.6vw,24px)}
+  .sc{min-width:46px;padding:3px 5px}
+  .sc b{font-size:15px}
+  .bar-main{gap:5px}
+  .bar-main button{padding:8px 9px}
+}
+@media (min-width:480px){
+  .tog .lbl{display:inline}
+}
+@media (min-width:520px){
+  .pick button em{display:block;font-size:11.5px}
+  .pick button{min-height:62px}
+}
+/* short phone screens: keep the board big by hiding the ladder */
+@media (max-height:740px){.ladder{display:none}}
+
+/* ---------- wide and landscape screens: three columns, board in the middle ---------- */
+@media (min-width:600px) and (min-aspect-ratio:5/4){
+  #app{max-width:1440px;gap:16px;
+    grid-template-columns:clamp(180px,24vw,320px) minmax(0,1fr) clamp(180px,24vw,320px);
+    grid-template-rows:minmax(0,1fr);grid-template-areas:"left stage right";
+    padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    background:rgba(255,255,255,.5);border:2px solid rgba(255,255,255,.8);border-radius:22px;padding:16px;align-self:center;max-height:100%}
+  #app{align-content:stretch}
+  .left{grid-area:left}
+  .right{grid-area:right}
+  h1{font-size:clamp(22px,2.4vw,32px);white-space:normal}
+  .sub{display:block;color:var(--mut);font-size:14px;margin:0;line-height:1.45}
+  .pick-t{display:block;font-weight:700;font-size:14px;margin-bottom:-6px}
+  .pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pick button{min-height:66px;padding:5px 2px}
+  .pick button span{width:38px;height:38px}
+  .pick button em{display:block;font-size:12.5px}
+  .ladder{display:block}
+  .evo-t{display:block}
+  #evo{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:2px;padding:6px}
+  #evo i{display:none}
+  .scores{justify-content:stretch}
+  .sc{flex:1;min-width:0;padding:6px 4px}
+  .sc b{font-size:20px}
+  .bar-main{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar-main #new,.bar-main #solve{grid-column:span 2}
+  .bar-set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar-set .seg{grid-column:span 2}
+  .seg button{flex:1}
+  .tog .lbl{display:inline}
+  footer{margin-top:auto;flex-direction:column;gap:0}
+}
+/* landscape phones: tighter panels so the board stays large */
+@media (min-width:600px) and (min-aspect-ratio:5/4) and (max-height:520px){
+  #app{gap:10px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .side{padding:10px;gap:8px;align-self:stretch}
+  .sub{display:none}
+  .pick button{min-height:48px}
+  .pick button em{display:none}
+  .pick button span{width:32px;height:32px}
+  .pick{grid-template-columns:repeat(4,minmax(0,1fr))}
+  button{min-height:38px;padding:6px 10px}
+  .seg button{min-height:32px}
+  .sc{padding:3px 4px}
+  .sc b{font-size:16px}
+  .tog .lbl{display:none}
+  footer{flex-direction:row;gap:0 8px}
+  footer button{min-height:26px;padding:2px 4px;font-size:12px}
+}
+
+/* overlays */
+#msg{position:absolute;inset:0;border-radius:18px;background:var(--ov);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;z-index:5;padding:16px}
+#msg.show{display:flex}
+#msg h2{margin:0;font-size:32px}
+#mbf{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:#fff;border:2px solid var(--acc);border-radius:999px;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,-8px)}
+#toast span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-size:min(30cqw,30cqh,200px);color:var(--acc);text-shadow:0 4px 0 #fff;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+#hint.show{opacity:.9;animation:nudge .6s ease-in-out 3}
+
+/* consent layer, dialogs, update toast */
+.consent{position:fixed;left:50%;bottom:12px;transform:translate(-50%,120%);width:min(94vw,460px);background:#fff;color:var(--text);border-radius:18px;box-shadow:0 10px 40px rgba(43,58,85,.25);padding:16px;z-index:50;transition:transform .25s ease-out;border:2px solid var(--panel)}
+.consent.show{transform:translate(-50%,0)}
+.consent h2{margin:0 0 6px;font-size:18px}
+.consent p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--mut)}
+.consent .row{display:flex;flex-wrap:wrap;gap:8px}
+.linkish{background:none;box-shadow:none;text-decoration:underline;color:var(--mut);padding:9px 6px}
+.linkish:hover{color:var(--text)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,440px);color:var(--text);box-shadow:0 10px 40px rgba(43,58,85,.3)}
+dialog::backdrop{background:rgba(30,30,50,.45)}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog p,dialog li{font-size:14px;line-height:1.5;color:var(--mut)}
+dialog ul{padding-left:18px;margin:8px 0}
+dialog p b{color:var(--acc)}
+dialog details{font-size:13px;color:var(--mut)}
+dialog summary{cursor:pointer;font-weight:700}
+#help{max-height:90dvh;overflow-y:auto}
+.switch{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700}
+.switch input{width:22px;height:22px;accent-color:var(--acc)}
+.dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pv-status{min-height:1.2em;font-size:13px;color:var(--ok)}
+.update{position:fixed;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;z-index:60;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(43,58,85,.2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

@@ -1,0 +1,14 @@
+{
+  "name": "sleepy-2048",
+  "version": "1.0.0",
+  "description": "A calm, kid-friendly sliding puzzle with animated animals, animal sounds and sleepy music. Plain HTML, CSS and JavaScript; installable as a PWA.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

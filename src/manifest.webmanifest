@@ -1,0 +1,20 @@
+{
+  "name": "Sleepy 2048",
+  "short_name": "Sleepy 2048",
+  "description": "A calm, kid-friendly sliding puzzle with animated animals, animal sounds and sleepy music.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b2a63",
+  "theme_color": "#e9f7ff",
+  "lang": "en",
+  "categories": ["games", "kids", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

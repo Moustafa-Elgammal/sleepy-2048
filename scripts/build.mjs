@@ -1,0 +1,40 @@
+// Builds the static site into dist/ for GitHub Pages. No dependencies.
+// - copies src/ to dist/
+// - stamps dist/sw.js with a version (git commit or time) and the list of files to cache offline
+// - adds .nojekyll so GitHub Pages serves every file as-is
+import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { execSync } from 'node:child_process';
+
+const root = new URL('..', import.meta.url).pathname;
+const src = join(root, 'src');
+const dist = join(root, 'dist');
+
+rmSync(dist, { recursive: true, force: true });
+cpSync(src, dist, { recursive: true });
+
+const walk = (dir) => readdirSync(dir).flatMap((f) => {
+  const p = join(dir, f);
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+const assets = ['./', ...walk(dist)
+  .map((p) => relative(dist, p).split(sep).join('/'))
+  .filter((p) => p !== 'sw.js' && !p.startsWith('.'))
+  .sort()];
+
+let version = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 8) : '';
+if (!version) {
+  try { version = execSync('git rev-parse --short HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch {}
+}
+version = `${version || 'local'}-${Date.now().toString(36)}`;
+
+const swPath = join(dist, 'sw.js');
+const sw = readFileSync(swPath, 'utf8')
+  .replace("const VERSION = '__VERSION__';", `const VERSION = ${JSON.stringify(version)};`)
+  .replace('const ASSETS = __ASSETS__;', `const ASSETS = ${JSON.stringify(assets, null, 2)};`);
+if (sw.includes('__VERSION__;') || sw.includes('= __ASSETS__')) throw new Error('sw.js placeholders were not replaced');
+writeFileSync(swPath, sw);
+writeFileSync(join(dist, '.nojekyll'), '');
+
+if (!existsSync(join(dist, 'index.html'))) throw new Error('dist/index.html missing');
+console.log(`Built dist/ (version ${version}, ${assets.length} files cached for offline use)`);

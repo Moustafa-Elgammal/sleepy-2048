@@ -1,0 +1,68 @@
+/* Sleepy 2048 - all animations.
+ * Tile effects (pop, appear, hint nudge) and the character animations.
+ * Character SVG parts carry these class names (see js/themes.js):
+ *   butterflies .bf-b (.w wings) | bunnies .bf-r (.el .er ears, .ns nose) | elephants .bf-e (.eal .ear ears, .tr trunk, .dr water drops)
+ *   bears .bf-a (.bl .br ears) | foxes .bf-f (.fl .fr ears) | squirrels .bf-s (.tl tail) | turtles .bf-t (.hd head, .lg1 .lg2 legs)
+ *   shared: .ey eyes blink, .sp sparkles twinkle, .glow golden tile. --d is a random delay per tile so they don't move in sync.
+ * Everything stops for people who ask their device for reduced motion.
+ */
+@keyframes nudge{50%{transform:var(--n)}}
+@keyframes ap{from{transform:scale(.3);opacity:0}}
+@keyframes pop{50%{transform:scale(1.2)}}
+/* shared */
+.bf{overflow:visible;animation-delay:var(--d,0s)}
+.bf .sp{animation:tw 1.4s ease-in-out infinite}
+.bf .sp:nth-of-type(2n){animation-delay:-.7s}
+.bf .ey{transform-box:fill-box;transform-origin:center;animation:blink 3.6s infinite;animation-delay:var(--d,0s)}
+.bf.glow{filter:drop-shadow(0 0 6px #ffd54f)}
+@keyframes tw{50%{opacity:.15}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+/* butterflies */
+.bf-b{animation:bob 2.6s ease-in-out infinite}
+.bf-b .w{transform-box:view-box;transform-origin:50px 50px;animation:flap .8s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes flap{50%{transform:scaleX(.3)}}
+@keyframes bob{50%{transform:translateY(-5%) rotate(-5deg)}}
+/* bunnies */
+.bf-r{animation:hop 2.2s ease-in-out infinite}
+.bf-r .el{transform-box:view-box;transform-origin:40px 44px;animation:earL 1.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-r .er{transform-box:view-box;transform-origin:60px 44px;animation:earR 2.3s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-r .ns{transform-box:fill-box;transform-origin:center;animation:sniff .5s ease-in-out infinite}
+@keyframes hop{0%,60%,100%{transform:translateY(0) scaleY(1)}68%{transform:translateY(2%) scaleY(.94)}78%{transform:translateY(-10%) scaleY(1.04)}88%{transform:translateY(0) scaleY(.97)}}
+@keyframes earL{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-14deg)}90%{transform:rotate(4deg)}}
+@keyframes earR{0%,50%,100%{transform:rotate(0)}62%{transform:rotate(12deg)}74%{transform:rotate(-4deg)}}
+@keyframes sniff{50%{transform:scale(1.15)}}
+/* elephants */
+.bf-e{animation:sway 3s ease-in-out infinite}
+.bf-e .eal{transform-box:view-box;transform-origin:40px 48px;animation:eflapL 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-e .ear{transform-box:view-box;transform-origin:60px 48px;animation:eflapR 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-e .tr{transform-box:view-box;transform-origin:50px 68px;animation:trunk 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-e .dr circle{animation:drop 1.2s ease-out infinite}
+.bf-e .dr circle:nth-child(2){animation-delay:-.4s}.bf-e .dr circle:nth-child(3){animation-delay:-.8s}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3%)}}
+@keyframes eflapL{50%{transform:rotate(-10deg) scaleX(.86)}}
+@keyframes eflapR{50%{transform:rotate(10deg) scaleX(.86)}}
+@keyframes trunk{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+@keyframes drop{0%{transform:translate(0,0);opacity:1}100%{transform:translate(4px,-10px);opacity:0}}
+/* bears */
+.bf-a{animation:wobble 2.8s ease-in-out infinite}
+.bf-a .bl{transform-box:view-box;transform-origin:34px 44px;animation:earL 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-a .br{transform-box:view-box;transform-origin:66px 44px;animation:earR 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2%)}}
+/* foxes */
+.bf-f{animation:wobble 3.2s ease-in-out infinite}
+.bf-f .fl{transform-box:view-box;transform-origin:36px 46px;animation:earL 1.9s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-f .fr{transform-box:view-box;transform-origin:64px 46px;animation:earR 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+/* squirrels */
+.bf-s{animation:hop 2.4s ease-in-out infinite}
+.bf-s .tl{transform-box:view-box;transform-origin:60px 84px;animation:swish 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes swish{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+.bf-a .ns,.bf-f .ns,.bf-s .ns,.bf-r .ns{transform-box:fill-box;transform-origin:center;animation:sniff .6s ease-in-out infinite}
+/* turtles */
+.bf-t{animation:wobble 3.4s ease-in-out infinite}
+.bf-t .hd{animation:peek 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bf-t .lg1,.bf-t .lg2{transform-box:fill-box;transform-origin:center top;animation:paddle .9s ease-in-out infinite}
+.bf-t .lg2{animation-delay:-.45s}
+@keyframes peek{0%,100%{transform:translateX(0)}40%,60%{transform:translateX(-5px)}}
+@keyframes paddle{50%{transform:rotate(18deg)}}
+.mini svg,.mini svg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

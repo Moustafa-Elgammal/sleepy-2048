@@ -1,0 +1,117 @@
+/* Sleepy 2048 - game state, board rendering and UI wiring.
+ * Depends on: themes.js (T, theme, bf, bfT, TH, nm, $), engine.js (sim, idx, lg, adversary, solveMove),
+ * audio.js (voice, popSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
+ * Load order is set in index.html.
+ */
+'use strict';
+let grid,els,score=0,moves=0,over=false,won=false,nid=1,nightmare=false,best=0,hist=[],topLv=1;
+let solving=false,solveT=null;
+const flat=()=>grid.map(t=>t?t.v:0);
+const msgShown=()=>$('msg').classList.contains('show');
+
+// ---------- saving (only when the player agreed, see storage.js) ----------
+function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare})}
+function saveGame(){if(!grid)return;Store.set('best',best);Store.set('game',{v:1,grid:flat(),score,moves,topLv,won,nightmare,hist:hist.slice(-20)})}
+function validGrid(a){return Array.isArray(a)&&a.length===16&&a.every(v=>v===0||(Number.isInteger(v)&&v>=2&&v<=131072&&(v&(v-1))===0))}
+
+// ---------- auto play ----------
+function stopSolve(){solving=false;clearTimeout(solveT);const b=$('solve');b.textContent='Auto play';b.classList.remove('p')}
+function solveStep(){if(!solving)return;if(over||msgShown()){stopSolve();return}const d=solveMove(flat());if(d<0){stopSolve();return}move(d);solveT=setTimeout(solveStep,300)}
+
+// ---------- board ----------
+function mk(r,c,v,cls){const t={id:nid++,r,c,v};const e=document.createElement('div');e.className='t '+(cls||'');e.innerHTML='<div></div>';$('inner').appendChild(e);els[t.id]=e;paint(t);return t}
+function paint(t){const e=els[t.id];e.style.transform=`translate(${t.c*100}%,${t.r*100}%)`;const d=e.firstChild;
+  if(d.dataset.v!=t.v){const lv=Math.min(lg(t.v),11);d.dataset.v=t.v;d.innerHTML=bf(lv);d.style.background=TH().pal[lv-1][3];
+    const label=(nm(lv)+' '+TH().one).trim();d.title=label;e.setAttribute('aria-label',label);
+    d.firstChild.style.setProperty('--d',(-Math.random()*2).toFixed(2)+'s')}}
+function board(){const inn=$('inner');inn.innerHTML='';for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bg';b.style.transform=`translate(${(i%4)*100}%,${Math.floor(i/4)*100}%)`;b.innerHTML='<i></i>';inn.appendChild(b)}els={}}
+function load(vals){board();grid=Array(16).fill(null);vals.forEach((v,i)=>{if(v)grid[i]=mk(Math.floor(i/4),i%4,v)})}
+function init(){stopSolve();board();
+  grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;
+  for(let k=0;k<2;k++)spawn(true);ui();$('msg').classList.remove('show');saveGame()}
+function spawn(rand){const m=flat();let i,v;const emp=[];m.forEach((x,k)=>{if(!x)emp.push(k)});if(!emp.length)return;
+  if(rand||!nightmare){i=emp[Math.random()*emp.length|0];v=nightmare&&Math.random()>=.9?4:2}
+  else[i,v]=adversary(m);
+  grid[i]=mk(Math.floor(i/4),i%4,v,'new')}
+function evo(){const e=$('evo');if(e.dataset.b!==theme){let h='';for(let lv=1;lv<=11;lv++)h+=(lv>1?'<i>›</i>':'')+`<span class="mini" title="${nm(lv)}">${bf(lv)}</span>`;e.innerHTML=h;e.dataset.b=theme}
+  e.querySelectorAll('.mini').forEach((s,k)=>s.classList.toggle('got',k<topLv))}
+function ui(){$('score').textContent=score;$('best').textContent=best;$('moves').textContent=moves;$('undo').disabled=!hist.length;$('mundo').style.display=hist.length?'':'none';evo()}
+function toast(lv){$('tbf').innerHTML=bf(lv);$('tt').textContent='New: '+nm(lv)+(TH().one?' '+TH().one:'')+'!';const t=$('toast');t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1600)}
+
+function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
+  $('hint').classList.remove('show');
+  hist.push({m,score,moves,topLv});if(hist.length>50)hist.shift();
+  for(const e of Object.values(els))e.classList.remove('new','pop');
+  const ng=Array(16).fill(null),dead=[];let gain=0;
+  for(let i=0;i<N;i++){const out=[];for(let j=0;j<N;j++){const t=grid[idx(d,i,j)];if(!t)continue;const l=out[out.length-1];
+      if(l&&l.v===t.v&&!l.mg){l.v*=2;l.mg=1;gain+=l.v;dead.push([t,l])}else out.push(t)}
+    out.forEach((t,j)=>{const k=idx(d,i,j);t.r=Math.floor(k/4);t.c=k%4;ng[k]=t});
+    dead.forEach(([t,l])=>{if(t.dest===undefined){t.r=l.r;t.c=l.c;t.dest=1}})}
+  grid=ng;
+  for(const[t]of dead){paint(t);const e=els[t.id];setTimeout(()=>e.remove(),130)}
+  let newTop=0;
+  grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv>topLv){topLv=lv;newTop=lv}if(t.v===2048&&!won){won=true;setTimeout(()=>end(true),300)}}}});
+  if(newTop>=3&&newTop<11)toast(newTop);
+  if(newTop>=2)voice(theme,newTop);else if(dead.length)popSnd(Math.max(...dead.map(([,l])=>lg(l.v))));
+  score+=gain;moves++;if(score>best)best=score;
+  setTimeout(()=>{spawn();ui();const f=flat();if(![0,1,2,3].some(k=>sim(f,k)))end(false);saveGame()},120)}
+function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);score=h.score;moves=h.moves;topLv=h.topLv;over=false;$('msg').classList.remove('show');$('hint').classList.remove('show');ui();saveGame()}
+function endText(){if(!msgShown())return;
+  if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent='No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
+  else{$('mbf').innerHTML=bf(11);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'}}
+function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none'}
+  ui();$('msg').classList.add('show');endText()}
+const ARW=['←','→','↑','↓'],NUD=['translateX(-14px)','translateX(14px)','translateY(-14px)','translateY(14px)'];
+function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$('hint');h.textContent=ARW[d];h.style.setProperty('--n',NUD[d]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
+
+// ---------- characters, mode, sound and music ----------
+function setTheme(t){if(!T[t])t='butterfly';theme=t;
+  const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',th.vars.bg1);
+  $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;$('evot').textContent=th.title+' ladder';
+  document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  if(grid){load(flat());ui();endText()}
+  saveSettings()}
+function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);
+  document.querySelectorAll('#mode button').forEach(x=>{const on=(x.dataset.m==='1')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+
+$('pick').innerHTML=Object.keys(T).map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span>${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);voice(b.dataset.t,3)});
+$('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
+$('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
+$('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;setMode(n);saveSettings();init()});
+$('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
+const help=$('help');
+$('open-help').onclick=()=>help.showModal?help.showModal():help.setAttribute('open','');
+$('help-close').onclick=()=>help.close?help.close():help.removeAttribute('open');
+$('cont').onclick=()=>$('msg').classList.remove('show');
+$('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent='Stop';$('solve').classList.add('p');solveStep()};
+
+// ---------- input: keyboard anywhere, swipes on the board only (so the side panels can still scroll) ----------
+const KM={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3};
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.closest('input,textarea'))return;
+  const d=KM[e.key.length===1?e.key.toLowerCase():e.key];if(d!==undefined){e.preventDefault();move(d)}});
+const bd=$('board');let sx=null,sy=null;
+bd.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+bd.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+bd.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))move(dx<0?0:1);else move(dy<0?2:3)});
+
+// ---------- consent changes ----------
+addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame()}});
+addEventListener('datacleared',()=>{best=score;ui();if(Store.allowed()){saveSettings();saveGame()}});
+
+// ---------- start: restore saved progress if the player allowed saving ----------
+(function start(){
+  const s=Store.get('settings',{});
+  soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
+  best=+Store.get('best',0)||0;
+  soundBtn();musicBtn();setTheme(s.theme||'butterfly');
+  const g=Store.get('game',null);
+  if(g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===nightmare){
+    load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));won=!!g.won;
+    hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];
+    ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false);
+  }else init();
+})();

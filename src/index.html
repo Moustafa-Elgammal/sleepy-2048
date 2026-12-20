@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sleepy 2048</title>
+<meta name="description" content="Sleepy 2048: a calm, kid-friendly sliding puzzle. Pick butterflies, bunnies, elephants, bears, foxes, squirrels, turtles or numbers, match two of the same to grow a bigger one, with animal sounds and sleepy music. Works offline and installs on your phone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#e9f7ff">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sleepy 2048">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<main id="app">
+<div class="side left">
+  <h1 class="title"><span id="hw">Animal</span> 2048</h1>
+  <p class="sub" id="sub"></p>
+  <div class="pick-t">Choose your character</div>
+  <div class="pick" id="pick" role="group" aria-label="Choose your character"></div>
+  <div class="ladder"><div class="evo-t" id="evot"></div><div id="evo"></div></div>
+</div>
+<section class="stage">
+  <div id="board" aria-label="Game board. Use arrow keys or swipe."><div id="inner"></div>
+    <div id="hint"></div>
+    <div id="toast"><span id="tbf"></span><b id="tt"></b></div>
+    <div id="msg"><div id="mbf"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again">Play again</button><button type="button" id="mundo">Undo</button><button type="button" id="cont" style="display:none">Keep going</button></div></div>
+  </div>
+</section>
+<div class="side right">
+  <div class="scores">
+    <div class="sc"><small>Score</small><b id="score">0</b></div>
+    <div class="sc"><small>Best</small><b id="best">0</b></div>
+    <div class="sc"><small>Moves</small><b id="moves" aria-live="polite">0</b></div>
+  </div>
+  <div class="bar" role="toolbar" aria-label="Game controls">
+    <div class="bar-main">
+      <button type="button" class="p" id="new">New game</button>
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" class="g" id="hintb">Hint</button>
+      <button type="button" id="solve">Auto play</button>
+    </div>
+    <div class="bar-set">
+      <span class="seg" id="mode" role="group" aria-label="Game mode"><button type="button" data-m="0" class="on">Normal</button><button type="button" data-m="1">Nightmare</button></span>
+      <button type="button" class="tog" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Sound</span></button>
+      <button type="button" class="tog" id="mus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/><path class="x" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Music</span></button>
+    </div>
+  </div>
+  <footer>
+    <button type="button" class="linkish" id="open-help">How to play</button>
+    <button type="button" class="linkish" id="install" hidden>Install app</button>
+    <button type="button" class="linkish" id="open-privacy">Privacy &amp; storage</button>
+  </footer>
+</div>
+</main>
+
+<dialog id="help" aria-labelledby="hp-title">
+  <h2 id="hp-title">How to play</h2>
+  <p id="help-sub"></p>
+  <p>Swipe on the board, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
+  <p>Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
+  <p><b>Normal</b> mode always gives you the smallest one, in a random spot. <b>Nightmare</b> mode is for grown-ups: the computer picks the worst spot for every new tile (it gets a colored ring).</p>
+  <details><summary>Sound credits</summary>
+  <p>Elephant: "Elephant voice - trumpeting" by தகவலுழவன், Wikimedia Commons, CC0.<br>
+  Bear: bear growls from the U.S. Fish &amp; Wildlife Service, shared by AntumDeluge on OpenGameArt, CC0.<br>
+  Bunny: "Rabbit Eating" by Voltiment555, OpenGameArt, CC0.<br>
+  Butterfly, fox, squirrel, turtle and number sounds, and the sleepy music, are made inside the game. Full credits are in CREDITS.md.</p>
+  </details>
+  <div class="dlg-row"><button type="button" class="p" id="help-close">Got it</button></div>
+</dialog>
+
+<!-- Consent layer: shown on the first visit (js/consent.js) -->
+<section class="consent" id="consent" hidden role="dialog" aria-labelledby="cs-title" aria-describedby="cs-text">
+  <h2 id="cs-title">Save your game on this device?</h2>
+  <p id="cs-text">Sleepy 2048 can remember your progress, best score and settings in this browser's local storage, so you can carry on later. Nothing is sent anywhere: no tracking cookies, no ads, no analytics. You can change this any time in <b>Privacy &amp; storage</b>.</p>
+  <div class="row">
+    <button type="button" class="p" id="cs-yes">Allow saving</button>
+    <button type="button" id="cs-no">No thanks</button>
+    <button type="button" class="linkish" id="cs-more">More info</button>
+  </div>
+</section>
+
+<dialog id="privacy" aria-labelledby="pv-title">
+  <h2 id="pv-title">Privacy &amp; storage</h2>
+  <p>This game runs entirely in your browser. It never sends your data anywhere.</p>
+  <ul>
+    <li><b>Your choice</b> about saving is always remembered, so we don't ask every time.</li>
+    <li><b>Game progress and settings</b> (board, score, best score, character, mode, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
+    <li><b>Offline files:</b> the app keeps a copy of its own files (pictures, sounds, code) so it works without internet and can be installed. They contain no personal data.</li>
+    <li>No cookies are used for tracking or advertising.</li>
+  </ul>
+  <label class="switch"><input type="checkbox" id="pv-save"> Save my progress and settings on this device</label>
+  <div id="pv-status" role="status"></div>
+  <div class="dlg-row">
+    <button type="button" id="pv-delete">Delete saved data</button>
+    <button type="button" class="p" id="pv-close">Done</button>
+  </div>
+</dialog>
+
+<dialog id="install-dlg" aria-labelledby="in-title">
+  <h2 id="in-title">Install Sleepy 2048</h2>
+  <p><b>iPhone / iPad (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</p>
+  <p><b>Android (Chrome):</b> open the browser menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  <p>Once installed, it opens full screen and works without internet.</p>
+  <div class="dlg-row"><button type="button" class="p" id="install-close">OK</button></div>
+</dialog>
+
+<div class="update" id="update" hidden role="status">A new version is ready <button type="button" class="p" id="update-go">Refresh</button></div>
+
+<!-- Load order matters: each file uses globals from the ones before it. -->
+<script src="js/storage.js" defer></script>
+<script src="js/themes.js" defer></script>
+<script src="js/engine.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/game.js" defer></script>
+<script src="js/consent.js" defer></script>
+<script src="js/pwa.js" defer></script>
+</body>
+</html>
