@@ -9,10 +9,10 @@ Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same til
 ## Hard rules
 
 - **Plain HTML, CSS and JavaScript only.** No frameworks, bundlers, TypeScript or npm dependencies. `package.json` only holds scripts that use Node built-ins.
-- **No external requests.** No CDNs, web fonts, analytics or remote images/sounds. Everything must load from the site itself so it works offline. `npm run check` fails on external URLs.
+- **No external requests.** No CDNs, web fonts, analytics or remote images/sounds. Everything must load from the site itself so it works offline. `npm run check` fails on external URLs. The only exception is a plain `<a href="https://...">` link that the player taps.
 - **Respect consent.** All saving goes through `Store` in `src/js/storage.js`. Never call `localStorage`, `sessionStorage`, `indexedDB` or `document.cookie` directly from other files. `Store.set` silently does nothing until the player allows saving.
 - **Original art only.** Characters are drawn in code in `src/js/themes.js`. Do not add copyrighted or trademarked characters, or lookalikes of them.
-- **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md`.
+- **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md` and to the `#credits` dialog.
 - Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
 
 ## Commands
@@ -24,7 +24,7 @@ npm run dev     # build + serve dist/ at http://localhost:8080 (PORT env var to 
 npm run preview # serve the existing dist/ without rebuilding
 ```
 
-Requires Node 20+. There is no test runner and no linter. `check` only verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, and no `src`/`href`/`url(`/`fetch(` points to `http(s)://`. Opening `src/index.html` from disk works for quick play, but the service worker needs `npm run dev`.
+Requires Node 20+. There is no test runner and no linter. `check` only verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, and no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed). Opening `src/index.html` from disk works for quick play, but the service worker needs `npm run dev`.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ Classic `defer` scripts (not ES modules) in strict mode that share top-level `co
 6. `consent.js` - consent banner + Privacy & storage dialog.
 7. `pwa.js` - service worker registration, install button (and iOS steps), "new version" prompt.
 
-Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh,760px)`, so the board is the largest square that fits, up to 760px. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text and sound credits live in the `#help` dialog.
+Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh,760px)`, so the board is the largest square that fits, up to 760px. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text lives in the `#help` dialog, and the author, AI and sound credits in the `#credits` dialog.
 
 Nightmare mode is the only scary part. Everything scary is gated on `body.hard` (CSS) or the global `nightmare` (JS):
 - **Colors:** `body.hard` overrides the color variables, including `--card` and `--glass` used for cards and panels.

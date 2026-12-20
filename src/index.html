@@ -67,6 +67,7 @@
     <button type="button" class="linkish" id="open-help">How to play</button>
     <button type="button" class="linkish" id="install" hidden>Install app</button>
     <button type="button" class="linkish" id="open-privacy">Privacy &amp; storage</button>
+    <button type="button" class="linkish" id="open-credits">Credits</button>
   </footer>
 </div>
 </main>
@@ -77,17 +78,25 @@
   <p>Swipe on the board, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
   <p>Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
   <p><b>Normal</b> mode always gives you the smallest one, in a random spot. <b>Nightmare</b> mode is for grown-ups: the computer picks the worst spot for every new tile (it gets a colored ring).</p>
-  <details><summary>Sound credits</summary>
-  <p>Elephant: "Elephant voice - trumpeting" by தகவலுழவன், Wikimedia Commons, CC0.<br>
-  Bear: bear growls from the U.S. Fish &amp; Wildlife Service, shared by AntumDeluge on OpenGameArt, CC0.<br>
-  Bunny: "Rabbit Eating" by Voltiment555, OpenGameArt, CC0.<br>
-  Fox, squirrel, owl and wolf: National Park Service sound libraries, public domain.<br>
-  Creaky door: "100 CC0 SFX" by rubberduck, OpenGameArt, CC0.<br>
-  Crow: "Crow caw" by zeroisnotnull, OpenGameArt, CC0.<br>
-  Butterfly, turtle and number sounds, and the sleepy music, are made inside the game. Full credits are in CREDITS.md.</p>
-  </details>
   <p class="ver">Version <span id="ver">dev</span></p>
   <div class="dlg-row"><button type="button" class="p" id="help-close">Got it</button></div>
+</dialog>
+
+<dialog id="credits" aria-labelledby="cr-title">
+  <h2 id="cr-title">Credits</h2>
+  <p>Made by <b>Moustafa Elgammal</b><br><a href="https://github.com/Moustafa-Elgammal" target="_blank" rel="noopener noreferrer">github.com/Moustafa-Elgammal</a></p>
+  <p>Built with <b>Claude</b>, the AI assistant from Anthropic. This is a generative AI driven game.</p>
+  <h3>Sounds</h3>
+  <ul>
+    <li><b>Elephant:</b> "Elephant voice - trumpeting" by தகவலுழவன், Wikimedia Commons, CC0</li>
+    <li><b>Bear:</b> bear growls from the U.S. Fish &amp; Wildlife Service, shared by AntumDeluge on OpenGameArt, CC0</li>
+    <li><b>Bunny:</b> "Rabbit Eating" by Voltiment555, OpenGameArt, CC0</li>
+    <li><b>Fox, squirrel, owl and wolf:</b> National Park Service sound libraries, public domain</li>
+    <li><b>Creaky door:</b> "100 CC0 SFX" by rubberduck, OpenGameArt, CC0</li>
+    <li><b>Crow:</b> "Crow caw" by zeroisnotnull, OpenGameArt, CC0</li>
+    <li><b>Butterfly, turtle, numbers and the sleepy music:</b> made inside the game</li>
+  </ul>
+  <div class="dlg-row"><button type="button" class="p" id="credits-close">Close</button></div>
 </dialog>
 
 <!-- Consent layer: shown on the first visit (js/consent.js) -->

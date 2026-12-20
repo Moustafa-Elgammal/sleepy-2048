@@ -66,4 +66,4 @@ scripts/                 build, check and local server (Node, no dependencies)
 
 ## Credits
 
-See [CREDITS.md](CREDITS.md).
+Made by [Moustafa Elgammal](https://github.com/Moustafa-Elgammal), built with Claude, the AI assistant from Anthropic. Sound sources and licenses are in [CREDITS.md](CREDITS.md).

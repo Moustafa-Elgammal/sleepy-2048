@@ -1,5 +1,9 @@
 # Credits
 
+Made by **Moustafa Elgammal** ([github.com/Moustafa-Elgammal](https://github.com/Moustafa-Elgammal)).
+
+Built with **Claude**, the AI assistant from Anthropic. This is a generative AI driven game.
+
 ## Real recordings (in `src/assets/sounds/`)
 
 All were trimmed, converted to mono MP3 and loudness-normalized. The owl, wolf, creak and crow play only in Nightmare mode.

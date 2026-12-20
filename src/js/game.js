@@ -84,9 +84,9 @@ $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;setMode(n);if(n)spook('start');saveSettings();init()});
 $('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
-const help=$('help');
-$('open-help').onclick=()=>help.showModal?help.showModal():help.setAttribute('open','');
-$('help-close').onclick=()=>help.close?help.close():help.removeAttribute('open');
+for(const id of['help','credits']){const d=$(id);
+  $('open-'+id).onclick=()=>d.showModal?d.showModal():d.setAttribute('open','');
+  $(id+'-close').onclick=()=>d.close?d.close():d.removeAttribute('open')}
 $('cont').onclick=()=>$('msg').classList.remove('show');
 $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent='Stop';$('solve').classList.add('p');solveStep()};
 
