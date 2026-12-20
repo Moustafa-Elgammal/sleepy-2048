@@ -58,7 +58,7 @@ src/                     the website (copied to dist/ by the build)
   js/game.js             game state, rendering, input, saving
   js/consent.js          consent banner and Privacy & storage dialog
   js/pwa.js              service worker registration, install button, update prompt
-  assets/sounds/         real animal recordings (see CREDITS.md)
+  assets/sounds/         real recordings (see CREDITS.md)
   assets/icons/          app icons
 scripts/                 build, check and local server (Node, no dependencies)
 .github/workflows/       GitHub Pages CI
