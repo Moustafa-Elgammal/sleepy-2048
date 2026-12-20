@@ -17,7 +17,14 @@ function say(s){const e=$('say');say.q=(say.q?say.q+' ':'')+s;e.textContent='';c
 
 // ---------- saving (only when the player agreed, see storage.js) ----------
 function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare})}
-function saveGame(){if(!grid)return;Store.set('best',best);Store.set('game',{v:1,grid:flat(),score,moves,topLv,won,nightmare,hist:hist.slice(-20)})}
+// Normal and Nightmare each keep their own game and best score. Switching modes puts one game away and brings the other back.
+// The game put away also stays in memory (away), so switching back works when saving is off.
+const GK=n=>n?'game-nightmare':'game',BK=n=>n?'best-nightmare':'best';
+let away={};
+const snap=()=>({v:1,grid:flat(),score,moves,topLv,won,nightmare,hist:hist.slice()});
+function saveGame(){if(!grid)return;Store.set(BK(nightmare),best);Store.set(GK(nightmare),{...snap(),hist:hist.slice(-20)})}
+function saveAway(){const n=!nightmare,a=away[n];if(a){Store.set(BK(n),a.best);Store.set(GK(n),{...a.g,hist:a.g.hist.slice(-20)})}}
+function savedGame(n){const g=Store.get(GK(n),null);return g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===n?g:null}
 function saveStickers(){Store.set('stickers',stk)}
 function validStickers(o){const r={};if(o&&typeof o==='object')for(const k in o)if(Number.isInteger(o[k])&&o[k]>0&&o[k]<2048)r[k]=o[k];return r}
 function validGrid(a){return Array.isArray(a)&&a.length===16&&a.every(v=>v===0||(Number.isInteger(v)&&v>=2&&v<=131072&&(v&(v-1))===0))}
@@ -37,6 +44,11 @@ function load(vals){board();grid=Array(16).fill(null);vals.forEach((v,i)=>{if(v)
 function init(){stopSolve();board();
   grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;goldNew=false;
   for(let k=0;k<2;k++)spawn(true);earn(1);ui();$('msg').classList.remove('show');saveGame()}
+function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));won=!!g.won;over=false;goldNew=false;
+  hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];$('msg').classList.remove('show');$('hint').classList.remove('show');
+  earn(1);ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false)}
+function switchMode(n){away[nightmare]={g:snap(),best};saveGame();setMode(n);
+  const g=away[n]?away[n].g:savedGame(n);best=Math.max(away[n]?away[n].best:+Store.get(BK(n),0)||0,g?+g.score||0:0);g?resume(g):init()}
 function spawn(rand){const m=flat();let i,v;const emp=[];m.forEach((x,k)=>{if(!x)emp.push(k)});if(!emp.length)return;
   if(rand||!nightmare){i=emp[Math.random()*emp.length|0];v=nightmare&&Math.random()>=.9?4:2}
   else{[i,v]=adversary(m);spook('drop')}
@@ -114,7 +126,7 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.d
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;setMode(n);if(n)spook('start');saveSettings();init()});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;switchMode(n);if(n)spook('start');saveSettings()});
 $('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
 for(const id of['help','credits','stickers']){const d=$(id);
   // open at the top: the browser focuses the button at the bottom, which would scroll a long window down
@@ -140,8 +152,8 @@ bd.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[
   if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))move(dx<0?0:1);else move(dy<0?2:3)});
 
 // ---------- consent changes ----------
-addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame();saveStickers()}});
-addEventListener('datacleared',()=>{best=score;stk={};stkNew=0;stkBadge();ui();if(Store.allowed()){saveSettings();saveGame();saveStickers()}});
+addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame();saveAway();saveStickers()}});
+addEventListener('datacleared',()=>{best=score;away={};stk={};stkNew=0;stkBadge();ui();if(Store.allowed()){saveSettings();saveGame();saveStickers()}});
 
 // ---------- start: wait for the animals, then restore saved progress if the player allowed saving ----------
 animalsReady.then(function start(){
@@ -149,12 +161,10 @@ animalsReady.then(function start(){
   buildPicker();
   const s=Store.get('settings',{});theme=animals()[0];
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
-  best=+Store.get('best',0)||0;stk=validStickers(Store.get('stickers',{}));
+  stk=validStickers(Store.get('stickers',{}));
   soundBtn();musicBtn();setTheme(s.theme);
-  const g=Store.get('game',null);
-  if(g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===nightmare){
-    load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));won=!!g.won;
-    hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];
-    earn(1);ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false);
-  }else init();
+  // before each mode had its own save, 'game' held the last game of either mode: give a Nightmare one its own place
+  const old=Store.get('game',null);if(old&&old.nightmare&&!Store.get(GK(true),null))Store.set(GK(true),old);
+  const g=savedGame(nightmare);best=Math.max(+Store.get(BK(nightmare),0)||0,g?+g.score||0:0);
+  g?resume(g):init();
 });

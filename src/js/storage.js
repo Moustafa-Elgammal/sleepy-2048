@@ -6,9 +6,9 @@
  * Keys (all prefixed with "sleepy2048."):
  *   consent   {save:boolean, v:number, at:ISO date}   - the player's choice
  *   settings  {theme, sound, music, nightmare}
- *   best      number                                  - best score
+ *   best, best-nightmare  number                      - best score in Normal, in Nightmare
  *   stickers  {animal id: number}                      - stickers earned, one bit per level (bit 0 = level 1)
- *   game      {v, grid[16], score, moves, topLv, won, nightmare, hist[]}
+ *   game, game-nightmare  {v, grid[16], score, moves, topLv, won, nightmare, hist[]}   - the game in Normal, in Nightmare
  */
 'use strict';
 const Store=(()=>{

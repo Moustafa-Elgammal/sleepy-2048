@@ -71,7 +71,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 ### Saved data
 
-`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best`, `stickers` {animal id: bitmask of earned levels, bit 0 = level 1}, `game` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Stickers are earned in `earn()` in `game.js` when a merge makes a level of the current animal for the first time (level 1 when a game starts), never during Auto play. Undo keeps up to 50 steps in memory but only the last 20 are saved. A saved game is restored only if its `nightmare` flag matches the saved setting. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
+`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best` and `best-nightmare`, `stickers` {animal id: bitmask of earned levels, bit 0 = level 1}, `game` and `game-nightmare` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Stickers are earned in `earn()` in `game.js` when a merge makes a level of the current animal for the first time (level 1 when a game starts), never during Auto play. Undo keeps up to 50 steps in memory but only the last 20 are saved. Normal and Nightmare each keep their own game and best score (`GK`/`BK` in `game.js`). `switchMode()` puts the current game away (in `away`, so it also works with saving off) and brings the other one back, or starts a new game. A saved game is restored only if its `nightmare` flag matches its mode. Before this, the one `game` key held either mode; `start()` moves an old Nightmare game to `game-nightmare`. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
 
 ### Service worker
 
@@ -83,6 +83,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 - `animals`: the checker accepts the guide's example cat and rejects each mistake in the guide's "When the check says no" table (no browser)
 - `stickers`: earning stickers, the sticker book, the golden sticker, consent and saving
+- `modes`: Normal and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves
 - `layout`: fits one screen at 320x568, 360x640, 390x844, 844x390 and 1280x800 in both modes; a ninth animal (the guide's cat) keeps the board size; Credits order; every sound plays
 - `a11y`: contrast for every animal and mode, keyboard order/rings/Escape/focus return, the accessibility tree and `say()` announcements
 - `windows`: sticker book Close at the top, tap outside closes windows

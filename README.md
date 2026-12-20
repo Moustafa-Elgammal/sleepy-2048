@@ -30,6 +30,7 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 
 - **Normal** is gentle and made for kids
 - **Nightmare** is for grown-ups: the computer puts every new tile in the worst spot, with ghosts, bats, glowing eyes and spooky sounds
+- **Each mode keeps its own game** and best score, so switching takes you back to where you left off
 
 ### Stickers
 
