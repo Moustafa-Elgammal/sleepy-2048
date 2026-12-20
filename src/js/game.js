@@ -49,7 +49,7 @@ function toast(lv,sticker){$('tbf').innerHTML=bf(lv);$('tt').textContent=(sticke
 // ---------- stickers: making a level of an animal for the first time puts its sticker in the book (Auto play doesn't earn them) ----------
 function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),m=stk[theme]|0;if(m&b)return false;
   stk[theme]=m|b;stkNew++;stkBadge();saveStickers();return true}
-function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew;$('open-stickers').setAttribute('aria-label','Sticker book'+(stkNew?`, ${stkNew} new`:''))}
+function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew;$('open-stickers').setAttribute('aria-label','Stickers'+(stkNew?`, ${stkNew} new`:''))}
 const stkCount=k=>{let n=0;for(let m=stk[k]|0;m;m&=m-1)n++;return n};
 function stickerBook(){const ks=animals(),order=[theme,...ks.filter(k=>k!==theme)],all=ks.reduce((n,k)=>n+stkCount(k),0);
   $('st-sum').textContent=`You have ${all} of ${ks.length*11} stickers. Make a new animal to get its sticker!`;
