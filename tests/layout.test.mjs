@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { root, browserTest, serve, copyDist, wait } from './lib.mjs';
 
 const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 800]];
-// the smallest board we accept (px). On a Mac with Comic Sans the boards are 205, 336, 366, 374 and 602;
-// other systems use other fonts, so these leave room while still catching controls that wrap or grow.
-const MIN_BOARD = { '320x568': 180, '360x640': 310, '390x844': 340, '844x390': 330, '1280x800': 540 };
+// the smallest board we accept (px). On a Mac with Comic Sans the boards are 243, 336, 366, 374 and 602.
+// Linux (and Android) have no Comic Sans and use wider fonts: there the links at the bottom take two lines,
+// and the boards are about 214, 284, 366, 374 and 600. A control row that wraps again costs about 50px, which these catch.
+const MIN_BOARD = { '320x568': 200, '360x640': 270, '390x844': 340, '844x390': 330, '1280x800': 540 };
 const J = JSON.stringify;
 
 const GEO = `(()=>{const d=document.documentElement,r=e=>e.getBoundingClientRect(),p=document.getElementById('pick'),bs=[...p.querySelectorAll('button')],q=r(p),
@@ -32,7 +33,9 @@ await browserTest(async ({ ok, url, tab }) => {
       ok(`${n}: the board is big (at least ${MIN_BOARD[p.n]}px)`, g.board >= MIN_BOARD[p.n], J(g));
       // WCAG asks for 24px; the Normal/Nightmare switch (36px tall) and the characters on a 320px phone (34px wide) are the smallest today
       ok(`${n}: every button is big enough to tap (32px or more, the star 38px)`, g.smallest >= 32 && g.star >= 38 && g.starHit, J(g));
-      ok(`${n}: Credits, at the bottom, is on screen`, g.footer <= h, J(g));
+      // on short screens the side panel may scroll inside itself: Credits must be reachable without scrolling the page
+      const credits = await p.ev("(()=>{const c=document.getElementById('open-credits'),s=c.closest('.side');c.scrollIntoView({block:'nearest'});const b=c.getBoundingClientRect().bottom,page=document.documentElement.scrollTop;if(s)s.scrollTop=0;return {b:Math.round(b),page}})()");
+      ok(`${n}: Credits, at the bottom, can be reached without scrolling the page`, credits.b <= h && credits.page === 0, J({ ...g, credits }));
       if (w < 600) ok(`${n}: Sound, Music and Stickers stay on one row, and so do the characters`, g.setRows === 1 && g.pickRows === 1 && !g.pickScrolls, J(g));
       if (!night) boards[p.n] = g.board;
     }
