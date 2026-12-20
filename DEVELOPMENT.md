@@ -50,6 +50,7 @@ src/                     the website (copied to dist/ by the build)
   js/pwa.js              install button and update message
   assets/sounds/         recordings
   assets/icons/          app icons
+docs/screenshots/        pictures for the README (not part of the site)
 scripts/                 build, check and local server
 .github/workflows/       checks and publishes the site
 ```
