@@ -106,7 +106,7 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 }
 /* narrow phones: keep the four footer links, and the mode, sound, music and sticker buttons, on one line each.
    The words shrink with the screen, so wider fonts (phones without Comic Sans, like Android) fit too;
-   if a very wide font still doesn't fit, Normal and Nightmare are shortened with "..." instead of wrapping and shrinking the board */
+   if a very wide font still doesn't fit, Dream and Nightmare are shortened with "..." instead of wrapping and shrinking the board */
 @media (max-width:420px){footer{gap:2px 4px}footer button{font-size:min(12px,3.15vw);padding:4px 3px;white-space:nowrap}
   .bar-set{gap:5px;flex-wrap:nowrap}.seg{min-width:0}.seg button{padding:6px 8px;font-size:min(16px,3.9vw);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tog{min-width:42px;padding:8px 9px;flex:none}}
@@ -236,7 +236,7 @@ body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px #ffd54f)}
 .gold{color:#8f6700}
 
 /* ---------- Nightmare mode: night colors and a spooky frame ----------
- * Normal mode never shows any of this. The moving parts (eyes, ghosts, bats, spider...) are in css/animations.css. */
+ * Dream mode never shows any of this. The moving parts (eyes, ghosts, bats, spider...) are in css/animations.css. */
 body.hard{--bg1:#120a1c;--bg2:#2b0d22;--panel:#3b2352;--cell:#23142f;--text:#f1e9ff;--mut:#b7a4d6;--acc:#ff3b6b;--accd:#9e1638;--ok:#3fcf7e;--okd:#1c7445;
   --ov:rgba(18,10,28,.9);--card:#2a1a3d;--glass:rgba(28,14,42,.62);--glass-b:rgba(255,59,107,.28)}
 body.hard button.g{color:#0f2418}

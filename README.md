@@ -4,9 +4,9 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 **[Play it now](https://elgx.me/sleepy-2048/)** in your browser. It's free, with no ads and no sign-up.
 
-| Normal | Nightmare |
+| Dream | Nightmare |
 | --- | --- |
-| ![Normal mode: colorful bunnies on a light green board](docs/screenshots/normal.png) | ![Nightmare mode: foxes on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare.png) |
+| ![Dream mode: colorful bunnies on a light green board](docs/screenshots/normal.png) | ![Nightmare mode: foxes on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare.png) |
 
 ## How to play
 
@@ -28,7 +28,7 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 
 ### Two modes
 
-- **Normal** is gentle and made for kids
+- **Dream** is gentle and made for kids
 - **Nightmare** is for grown-ups: the computer puts every new tile in the worst spot and every move goes the other way (up slides down, left slides right), with ghosts, bats, glowing eyes and spooky sounds
 - **Each mode keeps its own game** and best score, so switching takes you back to where you left off
 

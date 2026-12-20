@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same tile to grow a bigger one). Players pick an animal (or plain numbers); every tile is an animated, original SVG drawing. It has animal sounds, generative sleepy music, Normal and Nightmare modes, Undo, Hint and Auto play. It is a Progressive Web App deployed to GitHub Pages.
+Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same tile to grow a bigger one). Players pick an animal (or plain numbers); every tile is an animated, original SVG drawing. It has animal sounds, generative sleepy music, Dream and Nightmare modes, Undo, Hint and Auto play. It is a Progressive Web App deployed to GitHub Pages.
 
 ## Hard rules
 
@@ -13,7 +13,7 @@ Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same til
 - **Respect consent.** All saving goes through `Store` in `src/js/storage.js`. Never call `localStorage`, `sessionStorage`, `indexedDB` or `document.cookie` directly from other files. `Store.set` silently does nothing until the player allows saving.
 - **Original art only.** Characters are drawn in code in `src/animals/`. Do not add copyrighted or trademarked characters, or lookalikes of them.
 - **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md`, and give it a `credit` in its animal file (or, for Nightmare effects, a line in the `#credits` dialog).
-- Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
+- Keep it kid-friendly: big touch targets, simple words, nothing scary in Dream mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
 - **Easy to read and use for everyone.** Words need a WCAG contrast of 4.5:1 (big title text 3:1). Every animal's `acc` and `ok` carry white button text, so each needs 4.5:1 with `#fff`; `accd`/`okd` stay darker. `bg1`/`bg2` must give `--mut` 4.5:1. `npm run check` enforces these for animals. Every control works with Tab, Enter/Space and Escape, shows the `:focus-visible` ring, and has a name for screen readers.
 
 ## Commands
@@ -72,7 +72,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 ### Saved data
 
-`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best` and `best-nightmare`, `stickers` {animal id: bitmask of earned levels, bit 0 = level 1}, `game` and `game-nightmare` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Stickers are earned in `earn()` in `game.js` when a merge makes a level of the current animal for the first time (level 1 when a game starts), never during Auto play. Undo keeps up to 50 steps in memory but only the last 20 are saved. Normal and Nightmare each keep their own game and best score (`GK`/`BK` in `game.js`). `switchMode()` puts the current game away (in `away`, so it also works with saving off) and brings the other one back, or starts a new game. A saved game is restored only if its `nightmare` flag matches its mode. Before this, the one `game` key held either mode; `start()` moves an old Nightmare game to `game-nightmare`. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
+`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best` and `best-nightmare`, `stickers` {animal id: bitmask of earned levels, bit 0 = level 1}, `game` and `game-nightmare` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Stickers are earned in `earn()` in `game.js` when a merge makes a level of the current animal for the first time (level 1 when a game starts), never during Auto play. Undo keeps up to 50 steps in memory but only the last 20 are saved. Dream and Nightmare each keep their own game and best score (`GK`/`BK` in `game.js`). `switchMode()` puts the current game away (in `away`, so it also works with saving off) and brings the other one back, or starts a new game. A saved game is restored only if its `nightmare` flag matches its mode. Before this, the one `game` key held either mode; `start()` moves an old Nightmare game to `game-nightmare`. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
 
 ### Service worker
 
@@ -84,7 +84,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 - `animals`: the checker accepts the guide's example cat and rejects each mistake in the guide's "When the check says no" table (no browser)
 - `stickers`: earning stickers, the sticker book, the golden sticker, consent and saving
-- `modes`: Normal and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves; Nightmare reverses keys, WASD and swipes, and Hint names the key to press
+- `modes`: Dream and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves; Nightmare reverses keys, WASD and swipes, and Hint names the key to press
 - `layout`: fits one screen at 320x568, 360x640, 390x844, 844x390 and 1280x800 in both modes; a ninth animal (the guide's cat) keeps the board size; Credits order; every sound plays
 - `a11y`: contrast for every animal and mode, keyboard order/rings/Escape/focus return, the accessibility tree and `say()` announcements
 - `windows`: sticker book Close at the top, tap outside closes windows
@@ -100,11 +100,11 @@ CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux, 
 - tiles slide and merge with arrow keys and swipes (swipes are caught only on the board)
 - the whole game fits one screen with no page scrolling: check a phone (e.g. 360x640 and 390x844), a landscape phone (844x390) and a desktop. On short landscape screens the side panels may scroll inside themselves
 - each animal renders and animates; tapping a tile plays its sound; Sound and Music toggles work independently
-- Normal / Nightmare switch starts a new game; Hint shows an arrow; Auto play runs and stops
+- Dream / Nightmare switch starts a new game; Hint shows an arrow; Auto play runs and stops
 - first visit shows the consent layer; with "No thanks" nothing but `sleepy2048.consent` is in localStorage; with "Allow saving" a reload restores the board
 - keyboard only: Tab reaches every control in page order with a visible ring (in both modes), Enter/Space press them, Escape closes every dialog and focus goes back to the button that opened it
 - screen reader: in DevTools > Accessibility (or the accessibility tree), buttons have names, Sound/Music/characters/mode show pressed state, and `#say` gets the new sticker, hint and game over messages
-- contrast: white text on New game, Hint and the chosen mode reads at 4.5:1 or more for every animal, in Normal and Nightmare
+- contrast: white text on New game, Hint and the chosen mode reads at 4.5:1 or more for every animal, in Dream and Nightmare
 - with DevTools > Application: the manifest is valid, the service worker is active, and the game reloads while offline
 
 ## Deploy

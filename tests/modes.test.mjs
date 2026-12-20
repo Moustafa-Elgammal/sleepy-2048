@@ -1,4 +1,4 @@
-// Normal and Nightmare keep separate games: switching modes brings back where you left off, with its own best score,
+// Dream and Nightmare keep separate games: switching modes brings back where you left off, with its own best score,
 // after a reload too, and (in memory) when saving is off. Games saved before this change still come back.
 import { browserTest, until } from './lib.mjs';
 
@@ -21,7 +21,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('Nightmare starts its own game with its own best score', fresh.nightmare && fresh.moves === 0 && fresh.score === 0 && fresh.best === 0, J(fresh));
     const night = await p.ev(play(C));
     await p.ev(mode(0));
-    ok('switching back to Normal brings back its board, score, moves and best score', await p.ev(STATE) === normal, J({ normal, now: await p.ev(STATE) }));
+    ok('switching back to Dream brings back its board, score, moves and best score', await p.ev(STATE) === normal, J({ normal, now: await p.ev(STATE) }));
     ok('and its Undo steps', await p.ev("!document.getElementById('undo').disabled&&hist.length===2"));
     await p.ev(mode(1));
     ok('switching to Nightmare again brings back the Nightmare game', await p.ev(STATE) === night, J({ night, now: await p.ev(STATE) }));
@@ -31,13 +31,13 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.open(url);
     ok('a reload in Nightmare restores the Nightmare game', await p.ev('nightmare') && await p.ev(STATE) === night);
     await p.ev(mode(0));
-    ok('after a reload, switching to Normal restores the saved Normal game', await p.ev(STATE) === normal && await p.ev('hist.length') === 2);
+    ok('after a reload, switching to Dream restores the saved Dream game', await p.ev(STATE) === normal && await p.ev('hist.length') === 2);
 
     // a game saved before each mode had its own place: the one 'game' key held a Nightmare game
     await p.ev(`(()=>{const g=Store.get('game-nightmare');localStorage.removeItem('sleepy2048.game-nightmare');localStorage.removeItem('sleepy2048.best-nightmare');
       Store.set('game',g);Store.set('settings',{...Store.get('settings'),nightmare:false})})()`);
     await p.open(url);
-    ok('an older saved Nightmare game does not show in Normal', !(await p.ev('nightmare')) && await p.ev('moves') === 0);
+    ok('an older saved Nightmare game does not show in Dream', !(await p.ev('nightmare')) && await p.ev('moves') === 0);
     await p.ev(mode(1));
     const old = await p.ev('({moves,score,best})');
     ok('switching to Nightmare brings the older saved game back', old.moves === 1 && old.score === 4 && old.best === 4, J(old));
@@ -45,7 +45,7 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
-  // ---- Nightmare reverses the player's keys, WASD and swipes (Normal doesn't); Hint names the key to press
+  // ---- Nightmare reverses the player's keys, WASD and swipes (Dream doesn't); Hint names the key to press
   {
     const p = await tab({ w: 390, h: 844 }); await p.open(url);
     // one tile in a corner: only the reversed direction can move it, so the wrong way changes nothing
@@ -58,7 +58,7 @@ await browserTest(async ({ ok, url, tab }) => {
     let r;
     await p.ev(mode(0)); // the part above left Nightmare saved as the mode
     await put(TL); await p.key('ArrowRight'); r = await after();
-    ok('Normal: the right arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    ok('Dream: the right arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
     await p.ev(mode(1));
     await put(TL); await p.key('ArrowLeft'); r = await after();
     ok('Nightmare: the left arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
@@ -79,7 +79,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('Nightmare: the board tells screen readers the controls are reversed', /reversed/.test(await p.ev("document.getElementById('board').getAttribute('aria-label')")));
     await p.ev(mode(0));
     await put(TL); await swipe(80, 0); r = await after();
-    ok('back in Normal, a swipe to the right slides the tiles right again', r.moves === 1 && r.m[3] === 2, J(r));
+    ok('back in Dream, a swipe to the right slides the tiles right again', r.moves === 1 && r.m[3] === 2, J(r));
     ok('no page errors (controls)', !p.errs.length, p.errs.join());
     p.close();
   }
@@ -91,7 +91,7 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev("document.getElementById('cs-no').click()");
     const normal = await p.ev(play(A));
     await p.ev(mode(1)); await p.ev(play(C)); await p.ev(mode(0));
-    ok('with No thanks, switching back to Normal still brings back its game', await p.ev(STATE) === normal, J({ normal, now: await p.ev(STATE) }));
+    ok('with No thanks, switching back to Dream still brings back its game', await p.ev(STATE) === normal, J({ normal, now: await p.ev(STATE) }));
     ok('with No thanks, nothing but the choice is stored', J(await p.ev('Object.keys(localStorage).sort()')) === '["sleepy2048.consent"]', J(await p.ev('Object.keys(localStorage)')));
     ok('no page errors (saving off)', !p.errs.length, p.errs.join());
     p.close();

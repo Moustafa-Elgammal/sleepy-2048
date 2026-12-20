@@ -31,7 +31,7 @@ Then open http://localhost:8080.
 - **Ask before saving.** All saving goes through `Store` in `src/js/storage.js`, which does nothing until the player agrees.
 - **Original art only.** No copyrighted characters or lookalikes.
 - **Free sounds only.** Recordings must be CC0, public domain, or CC-BY with credit.
-- **Kid-friendly.** Big buttons, simple words, and nothing scary in Normal mode. Nightmare can be spooky, but never gory.
+- **Kid-friendly.** Big buttons, simple words, and nothing scary in Dream mode. Nightmare can be spooky, but never gory.
 - **Easy to read and use.** Text needs a contrast of at least 4.5 to 1 (WCAG AA). White words sit on each animal's `acc` and `ok`, so `npm run check` measures them. Everything works with a keyboard and has a name for screen readers.
 
 ## Project structure
@@ -112,7 +112,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | --- | --- |
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide |
 | `stickers` | Earning stickers, the sticker book, the golden sticker, and what is saved with and without consent |
-| `modes` | Normal and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD and swipes |
+| `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD and swipes |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
 | `windows` | Closing windows with Close, Escape or a tap outside |
@@ -125,7 +125,7 @@ The tests can't hold a real phone or listen like a person, so also run `npm run 
 
 - arrow keys on a computer and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
-- Normal and Nightmare modes, Hint, Undo and Auto play
+- Dream and Nightmare modes, Hint, Undo and Auto play
 - the keyboard only: Tab through every button (each shows a ring), press Enter or Space, and close every window with Escape. Focus should go back to the button that opened it.
 - a screen reader, or the Accessibility pane in the browser's developer tools: buttons have names, and new stickers, hints and the end of a game are read out
 - every animal in the picker, including the ladder of 11 looks

@@ -31,7 +31,7 @@ await browserTest(async ({ ok, url, tab }) => {
       const g = await p.ev(GEO), n = `${p.n}${night ? ' Nightmare' : ''}`;
       ok(`${n}: the page fits the screen (no scrolling)`, g.fit, J(g));
       ok(`${n}: the board is big (at least ${MIN_BOARD[p.n]}px)`, g.board >= MIN_BOARD[p.n], J(g));
-      // WCAG asks for 24px; the Normal/Nightmare switch (36px tall) and the characters on a 320px phone (34px wide) are the smallest today
+      // WCAG asks for 24px; the Dream/Nightmare switch (36px tall) and the characters on a 320px phone (34px wide) are the smallest today
       ok(`${n}: every button is big enough to tap (32px or more, the star 38px)`, g.smallest >= 32 && g.star >= 38 && g.starHit, J(g));
       // on short screens the side panel may scroll inside itself: Credits must be reachable without scrolling the page
       const credits = await p.ev("(()=>{const c=document.getElementById('open-credits'),s=c.closest('.side');c.scrollIntoView({block:'nearest'});const b=c.getBoundingClientRect().bottom,page=document.documentElement.scrollTop;if(s)s.scrollTop=0;return {b:Math.round(b),page}})()");

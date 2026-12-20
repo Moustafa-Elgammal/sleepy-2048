@@ -21,7 +21,7 @@ await browserTest(async ({ ok, url, tab }) => {
         const nb=document.getElementById('new'),hb=document.getElementById('hintb'),seg=document.querySelector('#mode button.on'),snd=document.getElementById('snd'),h1=document.querySelector('h1 span'),
           bg1=__c.rgb(g(document.body).getPropertyValue('--bg1').trim()),bg2=__c.rgb(g(document.body).getPropertyValue('--bg2').trim()),card=g(document.getElementById('help')).backgroundColor,
           mut=g(document.getElementById('open-help')).color,gold=document.querySelector('#sub b.gold'),pair=e=>__c.cr(g(e).color,g(e).backgroundColor);
-        out.push({mode:n?'Nightmare':'Normal',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),
+        out.push({mode:n?'Nightmare':'Dream',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),
           'grey words':Math.min(__c.cr(mut,card),__c.cr(mut,bg1),__c.cr(mut,bg2)),title:Math.min(__c.cr(g(h1).color,bg1),__c.cr(g(h1).color,bg2)),
           gold:gold?Math.min(__c.cr(g(gold).color,card),__c.cr(g(gold).color,bg1),__c.cr(g(gold).color,bg2)):99})}}
       setMode(false);b.hidden=true;return out})()`);
@@ -130,7 +130,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('there is a polite live region for announcements', nodes.some((x) => role(x) === 'status' && props(x).live === 'polite'));
     ok('moves are not announced', !nodes.some((x) => props(x).live && /^\d+$/.test(name(x))) && await p.ev("!document.getElementById('moves').hasAttribute('aria-live')"));
     ok('characters are named and say which one is chosen', ['Butterflies', 'Bunnies', 'Numbers'].every((nm) => find('button', nm)) && props(find('button', 'Butterflies')).pressed === 'true');
-    ok('Normal and Nightmare say which one is on', props(find('button', 'Normal')).pressed === 'true' && props(find('button', 'Nightmare')).pressed === 'false');
+    ok('Dream and Nightmare say which one is on', props(find('button', 'Dream')).pressed === 'true' && props(find('button', 'Nightmare')).pressed === 'false');
     const unnamed = nodes.filter((x) => ['image', 'graphics-document', 'graphics-object', 'graphics-symbol', 'img', 'svg', 'SvgRoot'].includes(role(x)) && !name(x).trim());
     ok('drawings without a name are hidden from screen readers', !unnamed.length, unnamed.map(role).join());
     ok('the ladder names each look and says which are not made yet', imgs.filter((x) => /not made yet/.test(name(x))).length === 10);

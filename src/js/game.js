@@ -17,7 +17,7 @@ function say(s){const e=$('say');say.q=(say.q?say.q+' ':'')+s;e.textContent='';c
 
 // ---------- saving (only when the player agreed, see storage.js) ----------
 function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare})}
-// Normal and Nightmare each keep their own game and best score. Switching modes puts one game away and brings the other back.
+// Dream and Nightmare each keep their own game and best score. Switching modes puts one game away and brings the other back.
 // The game put away also stays in memory (away), so switching back works when saving is off.
 const GK=n=>n?'game-nightmare':'game',BK=n=>n?'best-nightmare':'best';
 let away={};

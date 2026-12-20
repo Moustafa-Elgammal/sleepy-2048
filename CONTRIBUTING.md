@@ -22,7 +22,7 @@ GitHub checks, builds and tests every pull request automatically. Only changes m
 
 - Draw everything yourself in code. Don't copy or imitate characters from films, games, toys or brands.
 - Recordings must be CC0, public domain, or CC-BY. Put a `credit` in the animal file and a row in [CREDITS.md](CREDITS.md) with a link to the source.
-- Keep Normal mode gentle. Nightmare mode can be spooky, but never gory.
+- Keep Dream mode gentle. Nightmare mode can be spooky, but never gory.
 
 ## License
 
