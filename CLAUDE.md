@@ -4,36 +4,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same tile to grow a bigger one). Players pick a character theme; every tile is an animated, original SVG drawing. It has animal sounds, generative sleepy music, Normal and Nightmare modes, Undo, Hint and Auto play. It is a Progressive Web App deployed to GitHub Pages.
+Sleepy 2048: a calm, kid-friendly sliding-tile puzzle (match two of the same tile to grow a bigger one). Players pick an animal (or plain numbers); every tile is an animated, original SVG drawing. It has animal sounds, generative sleepy music, Normal and Nightmare modes, Undo, Hint and Auto play. It is a Progressive Web App deployed to GitHub Pages.
 
 ## Hard rules
 
 - **Plain HTML, CSS and JavaScript only.** No frameworks, bundlers, TypeScript or npm dependencies. `package.json` only holds scripts that use Node built-ins.
 - **No external requests.** No CDNs, web fonts, analytics or remote images/sounds. Everything must load from the site itself so it works offline. `npm run check` fails on external URLs. The only exception is a plain `<a href="https://...">` link that the player taps.
 - **Respect consent.** All saving goes through `Store` in `src/js/storage.js`. Never call `localStorage`, `sessionStorage`, `indexedDB` or `document.cookie` directly from other files. `Store.set` silently does nothing until the player allows saving.
-- **Original art only.** Characters are drawn in code in `src/js/themes.js`. Do not add copyrighted or trademarked characters, or lookalikes of them.
-- **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md` and to the `#credits` dialog.
+- **Original art only.** Characters are drawn in code in `src/animals/`. Do not add copyrighted or trademarked characters, or lookalikes of them.
+- **Sounds need a free license.** Recordings in `src/assets/sounds/` must be CC0 or public domain (or CC-BY with credit). Add every new file to `CREDITS.md`, and give it a `credit` in its animal file (or, for Nightmare effects, a line in the `#credits` dialog).
 - Keep it kid-friendly: big touch targets, simple words, nothing scary in Normal mode. Nightmare can be spooky (ghosts, bats, glowing eyes) but never gory.
 
 ## Commands
 
 ```bash
 npm run check   # must pass before committing (CI runs it too)
-npm run build   # src/ -> dist/, stamps sw.js with a version and the offline file list
+npm run build   # checks animals, src/ -> dist/, writes animals/list.json, stamps sw.js with a version and the offline file list
 npm run dev     # build + serve dist/ at http://localhost:8080 (PORT env var to change)
 npm run preview # serve the existing dist/ without rebuilding
 ```
 
-Requires Node 20+. There is no test runner and no linter. `check` only verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, and no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed). Opening `src/index.html` from disk works for quick play, but the service worker needs `npm run dev`.
+Requires Node 20+. There is no test runner and no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
 
 ## Architecture
 
 Classic `defer` scripts (not ES modules) in strict mode that share top-level `const`/`let`/`function` globals. The JS is written in a dense, compact style (many one-line functions, short names); match it rather than reformatting whole files. `.editorconfig`: 2 spaces, LF. Load order in `src/index.html` matters:
 
 1. `storage.js` - `Store` (consent-aware storage). `Store.setConsent` fires `consentchange` on `window`. The `datacleared` event comes from the delete button in `consent.js`, not from `Store.clear()`.
-2. `themes.js` - `$`, `N`, the `T` object of themes, `theme`, `bf(level)`, `bfT(theme, level)`, `TH()`, `nm(level)`.
+2. `themes.js` - `$`, `N`, drawing helpers, `addAnimal`, the `T` object of animals, `animals()` (ids in picker order), `theme`, `bf(level)`, `bfT(theme, level)`, `TH()`, `nm(level)`.
+   Then `animals/*.js` - one file per animal, loaded at runtime by `animalsReady` from the build's `animals/list.json`.
 3. `engine.js` - pure logic on flat 16-cell arrays: `sim`, `idx`, `lg`, `evalB`, `adversary` (Nightmare), `solveMove` (minimax with alpha-beta, used by Hint and Auto play). Reads the global `nightmare`.
-4. `audio.js` - `ac()` creates the AudioContext lazily after a user gesture; `voice(theme, level)`, `popSnd`, music `startMusic`/`stopMusic`. Music has its own output bus, separate from effects.
+4. `audio.js` - `ac()` creates the AudioContext lazily after a user gesture; `voice(theme, level)` (plays the animal's `sound` or `voice`), `NIGHT` recordings, `popSnd`, music `startMusic`/`stopMusic`. Music has its own output bus, separate from effects.
 5. `game.js` - state (`grid`, `score`, `moves`, `topLv`, `hist`...), rendering, input, saving, and the start-up restore.
 6. `consent.js` - consent banner + Privacy & storage dialog.
 7. `pwa.js` - service worker registration, install button (and iOS steps), "new version" prompt.
@@ -47,15 +48,18 @@ Nightmare mode is the only scary part. Everything scary is gated on `body.hard` 
 
 Use `var(--card)` instead of `#fff` for new UI surfaces so they turn dark in Nightmare.
 
-Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every theme defines 11 looks.
+Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every animal defines 11 looks.
 
-### Adding a character theme
+### Adding an animal
 
-1. In `src/js/themes.js`, add an entry to `T` with `key` (one letter, unique), `one`, `many`, `title`, `vars` (page colors), `sub`, `win`, 11 `names`, an 11-entry `pal` (one color array per level; element `[3]` of each array is the tile background that `game.js` applies) and `svg(lv)` returning the drawing via `wrap('bf-<x>', lv, size, body)`.
-2. If it uses gradients, add its key to the list that builds `DEFS` (gradient ids are `<key>gr` and `<key>gg`).
-3. Add its animations in `src/css/animations.css` under a `.bf-<x>` block.
-4. Give it a sound: a recording in `SAMPLES` or a synthesized entry in `VOICE` (both in `src/js/audio.js`).
-5. The picker (`.pick` in `src/css/base.css`) shows 8 per row in the stacked phone layout, 2 on wide screens and 4 on short landscape screens. A ninth theme wraps to a second row on phones, so check that the game still fits one screen. Keep labels short.
+Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (defined in `themes.js`). Nothing lists them by hand: `scripts/build.mjs` writes `dist/animals/list.json`, `animalsReady` in `themes.js` fetches it and adds a script per file, and `start()` in `game.js` waits for `animalsReady` before building the picker. `scripts/animals.mjs` runs each file in a Node `vm` sandbox (with stand-ins for `document`, `fetch`, `tone` and `burst`) and checks it; `npm run check` and the build both fail on problems. `docs/adding-an-animal.md` is the full guide, with a working example, every option, the helpers, the moves and the check's messages. Keep it in step with `addAnimal` and `animals.mjs`.
+
+- Required: `id` (= file name), `one`, `many`, `vars` (page colors), 11 `names`, 11 `pal` color sets (`[3]` is the tile background) and `draw(lv,colors)`, which returns SVG shapes for a 100x100 view box. `themes.js` wraps them in `<svg class="bf bf-<id>">`.
+- A sound: `sound` + `credit` (recording) and/or `voice(t,p,L)` built from `tone()` and `burst()`. If a recording fails to load, `voice` is played instead.
+- Optional with defaults in `addAnimal`: `title`, `sub`, `win`, `order` (picker position; existing 10-70, numbers 900, default 100), `size(lv)`, `css` (`&` becomes `.bf-<id>`; reuse the keyframes in `animations.css`).
+- Shared gradients are `url(#rainbow)`, `url(#gold)` and `url(#ocean)` (`GRAD` in `themes.js`).
+- The Credits window lists animal recordings from their `credit` (built in `game.js`). Every file in `src/assets/sounds/` must also be in CREDITS.md; `check` enforces it.
+- More than 8 animals: `.pick.many` turns the phone picker into one row that scrolls sideways, so the board keeps its size. Wide screens fit as many as needed.
 
 ### Saved data
 
@@ -71,7 +75,7 @@ There are no automated UI tests. After changes, run `npm run check`, then `npm r
 
 - tiles slide and merge with arrow keys and swipes (swipes are caught only on the board)
 - the whole game fits one screen with no page scrolling: check a phone (e.g. 360x640 and 390x844), a landscape phone (844x390) and a desktop. On short landscape screens the side panels may scroll inside themselves
-- each theme renders and animates; tapping a tile plays its sound; Sound and Music toggles work independently
+- each animal renders and animates; tapping a tile plays its sound; Sound and Music toggles work independently
 - Normal / Nightmare switch starts a new game; Hint shows an arrow; Auto play runs and stops
 - first visit shows the consent layer; with "No thanks" nothing but `sleepy2048.consent` is in localStorage; with "Allow saving" a reload restores the board
 - with DevTools > Application: the manifest is valid, the service worker is active, and the game reloads while offline

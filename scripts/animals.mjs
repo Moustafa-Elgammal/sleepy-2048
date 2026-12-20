@@ -1,0 +1,167 @@
+// Finds and checks the animal files in src/animals/ (see "Add an animal" in DEVELOPMENT.md). No dependencies.
+// - animalFiles: used by the build to write dist/animals/list.json, which js/themes.js reads to load every animal
+// - checkAnimals: runs each file in a sandbox, draws all 11 looks, tries the sound, and explains what is missing
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import vm from 'node:vm';
+
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const OPTIONS = ['id', 'one', 'many', 'title', 'order', 'vars', 'sub', 'win', 'names', 'pal', 'size', 'draw', 'css', 'sound', 'credit', 'voice'];
+const PAGE_COLORS = ['bg1', 'bg2', 'panel', 'cell', 'acc', 'accd', 'ok', 'okd'];
+const MAX_SOUND_KB = 100;
+
+export const animalFiles = (src) => readdirSync(join(src, 'animals')).filter((f) => f.endsWith('.js')).sort();
+
+
+const isText = (s) => typeof s === 'string' && s.trim() !== '';
+const isHex = (c) => typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
+const isColor = (c) => isHex(c) || (typeof c === 'string' && /^rgba?\([\d., %]+\)$/.test(c));
+const freeLicense = (s) => /CC0|public domain|CC[ -]BY(?![ -]*(NC|ND|SA))/i.test(s);
+
+function svgProblem(svg) {
+  if (!isText(svg)) return 'returns nothing (is a "return" missing?)';
+  const bad = svg.match(/\b(undefined|NaN|Infinity|null)\b|\[object/);
+  if (bad) return `contains "${bad[0]}", so a color or number is missing`;
+  if (/<(script|image|foreignObject|use)\b|\son\w+=/i.test(svg)) return 'may only use plain shapes (no script, image, foreignObject, use or on... attributes)';
+  const open = [];
+  const rest = svg.replace(/<(\/?)([a-zA-Z]+)((?:\s+[\w:-]+="[^"<>]*")*)\s*(\/?)>/g, (_, end, tag, attrs, self) => {
+    if (end) { if (open.pop() !== tag) open.push(`/${tag}`); } else if (!self) open.push(tag);
+    return '';
+  });
+  if (/[<>]/.test(rest)) return `has a broken tag near "${rest.slice(Math.max(0, rest.search(/[<>]/) - 5)).trim().slice(0, 50)}"`;
+  if (open.length) return `has a tag that is not closed or opened correctly: <${open.pop()}>`;
+  return '';
+}
+
+export function checkAnimals(src) {
+  const errors = [], used = { many: {}, keyframes: {} };
+  const files = animalFiles(src);
+  if (!files.length) errors.push('src/animals/ has no animal files');
+  const shared = new Set([...readFileSync(join(src, 'css/animations.css'), 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+  const themes = readFileSync(join(src, 'js/themes.js'), 'utf8');
+
+  for (const file of files) {
+    const err = (m) => errors.push(`Animal src/animals/${file}: ${m}`);
+    const id = file.slice(0, -3);
+    if (!/^[a-z]+(-[a-z]+)*$/.test(id)) { err('the file name may only use small letters and dashes, like "polar-bear.js"'); continue; }
+
+    // A tiny stand-in for the browser: just enough for themes.js, the drawings and the sounds.
+    const calls = [], sounds = [];
+    const record = (name) => (...a) => { sounds.push([name, a]); };
+    const ctx = vm.createContext({ document: { body: { insertAdjacentHTML() {} }, head: { insertAdjacentHTML() {} }, getElementById: () => null, createElement: () => ({}) },
+      fetch: () => new Promise(() => {}),
+      tone: record('tone'), burst: record('burst') });
+    const run = (fn) => { ctx.__run = fn; return vm.runInContext('__run()', ctx, { timeout: 2000 }); };
+    vm.runInContext(themes, ctx, { filename: 'themes.js' });
+    const add = ctx.addAnimal;
+    ctx.addAnimal = (a) => { calls.push(a); };
+    try { vm.runInContext(readFileSync(join(src, 'animals', file), 'utf8'), ctx, { filename: file, timeout: 2000 }); }
+    catch (e) { err(`does not run: ${e.name}: ${e.message}`); continue; }
+    const a = calls[0];
+    if (calls.length !== 1 || !a || typeof a !== 'object') { err(`must call addAnimal({...}) once (found ${calls.length})`); continue; }
+
+    // ---- names and texts
+    for (const k of Object.keys(a)) if (!OPTIONS.includes(k)) err(`unknown option "${k}" (allowed: ${OPTIONS.join(', ')})`);
+    if (a.id !== id) err(`id must be '${id}', the same as the file name`);
+    if (!isText(a.many)) err('needs many, the name in the picker, like \'Cats\'');
+    else {
+      if (a.many.length > 12) err(`many is too long for the picker: "${a.many}" (12 letters at most)`);
+      if (used.many[a.many]) err(`many "${a.many}" is already used by ${used.many[a.many]}`);
+      used.many[a.many] = file;
+    }
+    if (typeof a.one !== 'string') err('needs one, the name of a single animal, like \'cat\'');
+    else if (!a.one.trim() && !(isText(a.title) && isText(a.sub) && isText(a.win))) err('one may only be empty when title, sub and win are set');
+    for (const k of ['title', 'sub', 'win']) if (a[k] !== undefined && !isText(a[k])) err(`${k} must be a text`);
+    if (a.order !== undefined && !Number.isFinite(a.order)) err('order must be a number');
+    if (!Array.isArray(a.names) || a.names.length !== 11 || !a.names.every(isText)) err(`needs 11 names, one per level (found ${Array.isArray(a.names) ? a.names.filter(isText).length : 0})`);
+    else if (new Set(a.names).size !== 11) err(`every level needs its own name (used twice: ${a.names.find((n, i) => a.names.indexOf(n) !== i)})`);
+
+    // ---- colors
+    const missing = PAGE_COLORS.filter((k) => !isHex(a.vars?.[k]));
+    if (missing.length) err(`vars needs these page colors as hex, like '#ff8fab': ${missing.join(', ')}`);
+    if (a.vars?.ov !== undefined && !isColor(a.vars.ov)) err('vars.ov must be a color');
+    for (const k of Object.keys(a.vars || {})) if (![...PAGE_COLORS, 'ov'].includes(k)) err(`vars has an unknown color "${k}"`);
+    const grads = vm.runInContext('Object.keys(GRAD)', ctx);
+    let palOk = Array.isArray(a.pal) && a.pal.length === 11 && a.pal.every(Array.isArray);
+    if (!palOk) err(`pal needs 11 color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})`);
+    else a.pal.forEach((set, i) => {
+      if (!isHex(set[3])) { palOk = false; err(`pal, level ${i + 1}: the 4th color is the tile background and must be a hex color`); }
+      for (const c of set) if (c !== undefined && !isColor(c) && !grads.some((g) => c === `url(#${g})`)) { palOk = false; err(`pal, level ${i + 1}: "${c}" is not a color (use hex or ${grads.map((g) => `url(#${g})`).join(', ')})`); }
+    });
+
+    // ---- drawings
+    let art = '';
+    if (typeof a.draw !== 'function') err('needs draw(lv,colors), which returns the SVG shapes for a level');
+    if (a.size !== undefined && typeof a.size !== 'function') err('size must be a function, like lv=>60+lv*3');
+    if (typeof a.draw === 'function' && palOk) {
+      const looks = [];
+      for (const lv of LEVELS) {
+        let svg;
+        try { svg = run(() => a.draw(lv, a.pal[lv - 1])); } catch (e) { err(`draw fails at level ${lv}: ${e.message}`); break; }
+        const p = svgProblem(svg);
+        if (p) { err(`draw, level ${lv}: ${p}`); break; }
+        const ref = [...svg.matchAll(/url\(#([\w-]+)\)/g)].find((m) => !grads.includes(m[1]) && !svg.includes(`id="${m[1]}"`));
+        if (ref) { err(`draw, level ${lv}: the gradient "${ref[1]}" does not exist (shared ones: ${grads.join(', ')})`); break; }
+        const same = looks.indexOf(svg);
+        if (same >= 0) { err(`levels ${same + 1} and ${lv} look exactly the same`); break; }
+        looks.push(svg);
+        art += svg;
+      }
+      if (typeof a.size === 'function') for (const lv of LEVELS) {
+        let s; try { s = run(() => a.size(lv)); } catch (e) { err(`size fails at level ${lv}: ${e.message}`); break; }
+        if (!(s >= 30 && s <= 100)) { err(`size at level ${lv} is ${s}, but must be 30 to 100 (percent of the tile)`); break; }
+      }
+    }
+
+    // ---- animations
+    if (a.css !== undefined) {
+      const css = typeof a.css === 'string' ? a.css.replace(/\/\*[\s\S]*?\*\//g, '') : '';
+      const own = [];
+      const rules = css.replace(/@keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, (_, n) => { own.push(n); return ''; });
+      if (!css.trim()) err('css must be a text with rules');
+      for (const n of own) {
+        const by = shared.has(n) ? 'css/animations.css' : used.keyframes[n];
+        if (by) err(`css: the animation "${n}" already exists in ${by}, so pick another name`);
+        used.keyframes[n] = file;
+      }
+      for (const [, sel, body] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        for (const s of sel.split(',')) if (!/^&(?![\w-])/.test(s.trim())) err(`css: "${s.trim()}" must start with & so it only changes this animal`);
+        if (art) for (const [, c] of sel.matchAll(/\.([\w-]+)/g)) if (!['glow', 'bf'].includes(c) && !new RegExp(`class="([^"]* )?${c}[ "]`).test(art)) err(`css: no drawing has a part with class "${c}"`);
+        for (const [, v] of body.matchAll(/(?:^|;)\s*animation(?:-name)?\s*:([^;]*)/g)) {
+          if (!v.trim().startsWith('none') && !v.split(/[\s,]+/).some((w) => shared.has(w) || own.includes(w))) err(`css: unknown animation in "animation:${v.trim()}" (shared ones are in css/animations.css)`);
+        }
+      }
+      if (rules.replace(/[^{}]+\{[^{}]*\}/g, '').trim()) err('css has a missing or extra { or }');
+    }
+
+    // ---- sound
+    if (a.sound === undefined && a.voice === undefined) err('needs a sound: a recording (sound and credit) or voice(t,p,L) made with tone() and burst()');
+    if (a.sound !== undefined) {
+      if (typeof a.sound !== 'string' || !/^assets\/sounds\/[\w-]+\.mp3$/.test(a.sound)) err('sound must look like \'assets/sounds/cat.mp3\'');
+      else if (!existsSync(join(src, a.sound))) err(`the recording src/${a.sound} does not exist`);
+      else {
+        const kb = statSync(join(src, a.sound)).size / 1024, head = readFileSync(join(src, a.sound)).subarray(0, 3);
+        if (kb > MAX_SOUND_KB) err(`the recording is ${Math.round(kb)} KB, but ${MAX_SOUND_KB} KB is the most (trim it to about a second)`);
+        if (!(head.toString('latin1') === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0))) err(`src/${a.sound} is not an MP3 file`);
+      }
+      if (!isText(a.credit) || !freeLicense(a.credit)) err('a recording needs credit: who made it, where it is from and its free license (CC0, public domain or CC-BY)');
+    } else if (a.credit !== undefined) err('credit is only for recordings, so it needs sound too');
+    if (a.voice !== undefined) {
+      if (typeof a.voice !== 'function') err('voice must be a function: voice(t,p,L){...}');
+      else for (const lv of LEVELS) {
+        sounds.length = 0;
+        try { run(() => a.voice(1, (1.15 - (lv - 1) * 0.03) * 0.7, lv)); } catch (e) { err(`voice fails at level ${lv}: ${e.message}`); break; }
+        if (!sounds.length) { err(`voice is silent at level ${lv} (use tone() or burst())`); break; }
+        const ok = sounds.every(([n, [x, y, z, w, v]]) => n === 'tone'
+          ? [y, z, w].every(Number.isFinite) && z > 0 && w > 0 && Array.isArray(v) && v.length > 0 && v.every(([dt, f]) => Number.isFinite(dt) && f > 0)
+          : [x, y, z, w, v].every(Number.isFinite) && y > 0 && z > 0 && w > 0);
+        if (!ok) { err(`voice passes a missing or zero number to tone() or burst() at level ${lv}`); break; }
+      }
+    }
+    // the real addAnimal must accept it too
+    if (!errors.some((e) => e.startsWith(`Animal src/animals/${file}:`))) {
+      try { run(() => add(a)); vm.runInContext(`bfT(${JSON.stringify(id)},11)`, ctx); } catch (e) { err(`cannot be added to the game: ${e.message}`); }
+    }
+  }
+  return { errors, count: files.length };
+}

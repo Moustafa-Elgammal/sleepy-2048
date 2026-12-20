@@ -1,4 +1,5 @@
 // Builds the static site into dist/ for GitHub Pages. No dependencies.
+// - checks the animal files and lists them in dist/animals/list.json, so a new file in src/animals/ is in the game right away
 // - copies src/ to dist/
 // - stamps dist/sw.js with a version (git commit or time) and the list of files to cache offline
 // - writes the same version into dist/index.html (shown in the How to play dialog)
@@ -6,13 +7,18 @@
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { execSync } from 'node:child_process';
+import { animalFiles, checkAnimals } from './animals.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const src = join(root, 'src');
 const dist = join(root, 'dist');
 
+const { errors } = checkAnimals(src);
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+
 rmSync(dist, { recursive: true, force: true });
 cpSync(src, dist, { recursive: true });
+writeFileSync(join(dist, 'animals/list.json'), JSON.stringify(animalFiles(src)));
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);

@@ -24,7 +24,7 @@ The National Park Service (NPS) sound libraries state that their files are in th
 
 ## Made for this project
 
-- All character drawings (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, numbers) are original SVG drawn in code (`src/js/themes.js`).
+- All character drawings (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, numbers) are original SVG drawn in code (one file per animal in `src/animals/`).
 - Butterfly, turtle and number sounds, and most Nightmare effects, are synthesized live with the Web Audio API (`src/js/audio.js`).
 - The sleepy music is an original generative lullaby, also synthesized live (`src/js/audio.js`).
 - App icons (`src/assets/icons/`) are original.

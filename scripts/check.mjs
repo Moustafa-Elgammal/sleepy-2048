@@ -3,9 +3,12 @@
 // 3. every local file referenced from index.html and the manifest exists
 // 4. no external URLs in src (the game must work offline and load nothing from other sites);
 //    plain links that the player taps, <a href="https://...">, are fine because they load nothing
+// 5. every animal in src/animals/ has what it needs (scripts/animals.mjs)
+// 6. every recording is listed in CREDITS.md
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { checkAnimals } from './animals.mjs';
 
 const src = new URL('../src', import.meta.url).pathname;
 const errors = [];
@@ -36,5 +39,13 @@ for (const f of files.filter((f) => ['.js', '.css', '.html', '.webmanifest'].inc
   if (ext) errors.push(`External URL in ${f} (keep everything local): ${ext[0]}`);
 }
 
+const animals = checkAnimals(src);
+errors.push(...animals.errors);
+
+const credits = readFileSync(join(src, '../CREDITS.md'), 'utf8');
+for (const f of readdirSync(join(src, 'assets/sounds')).filter((f) => !f.startsWith('.'))) {
+  if (!credits.includes(`\`${f}\``)) errors.push(`Recording src/assets/sounds/${f} is not listed in CREDITS.md (add its source, author and license)`);
+}
+
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`All checks passed (${files.length} files).`);
+console.log(`All checks passed (${files.length} files, ${animals.count} animals).`);

@@ -1,5 +1,5 @@
 /* Sleepy 2048 - game state, board rendering and UI wiring.
- * Depends on: themes.js (T, theme, bf, bfT, TH, nm, $), engine.js (sim, idx, lg, adversary, solveMove),
+ * Depends on: themes.js (T, animals, theme, bf, bfT, TH, nm, $) with the files in src/animals/, engine.js (sim, idx, lg, adversary, solveMove),
  * audio.js (voice, popSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
  * Load order is set in index.html.
  */
@@ -65,11 +65,13 @@ const ARW=['←','→','↑','↓'],NUD=['translateX(-14px)','translateX(14px)',
 function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const h=$('hint');h.textContent=ARW[d];h.style.setProperty('--n',NUD[d]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
 
 // ---------- characters, mode, sound and music ----------
-function setTheme(t){if(!T[t])t='butterfly';theme=t;
+function setTheme(t){if(!Object.hasOwn(T,t))t=animals()[0];theme=t;
   const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
   barColor();
   $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;$('evot').textContent=th.title+' ladder';
-  document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    // with many animals the phone picker is a row that scrolls sideways: keep the chosen one in view
+    if(on){const p=$('pick'),r=b.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollLeft+=r.left-q.left-(q.width-r.width)/2}});
   if(grid){load(flat());ui();endText()}
   saveSettings()}
 // the browser bar color follows the page: the theme's color, or night dark in Nightmare
@@ -77,8 +79,14 @@ function barColor(){document.querySelector('meta[name="theme-color"]').setAttrib
 function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);barColor();
   document.querySelectorAll('#mode button').forEach(x=>{const on=(x.dataset.m==='1')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
 
-$('pick').innerHTML=Object.keys(T).map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span>${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
+// the picker and the Credits window are built once the animal files have loaded (see start)
+function buildPicker(){$('pick').classList.toggle('many',animals().length>8);
+$('pick').innerHTML=animals().map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span>${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);voice(b.dataset.t,3)});
+// Credits window: recordings from the animal files first, then the sounds made inside the game
+(()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),li=(b,s)=>{const e=document.createElement('li'),h=document.createElement('b');h.textContent=b+':';e.append(h,' '+s);return e};
+  ul.prepend(...animals().filter(k=>T[k].sound).map(k=>li(T[k].title,T[k].credit)));
+  const s=[...own,'the sleepy music'].join(', ').replace(/, (?=[^,]*$)/,' and ');ul.append(li(s[0].toUpperCase()+s.slice(1),'made inside the game'))})()}
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
@@ -104,16 +112,18 @@ bd.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[
 addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame()}});
 addEventListener('datacleared',()=>{best=score;ui();if(Store.allowed()){saveSettings();saveGame()}});
 
-// ---------- start: restore saved progress if the player allowed saving ----------
-(function start(){
-  const s=Store.get('settings',{});
+// ---------- start: wait for the animals, then restore saved progress if the player allowed saving ----------
+animalsReady.then(function start(){
+  if(!animals().length){$('mt').textContent='No animals found';$('ms').textContent='Start the game with npm run dev.';$('msg').classList.add('show');return}
+  buildPicker();
+  const s=Store.get('settings',{});theme=animals()[0];
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
   best=+Store.get('best',0)||0;
-  soundBtn();musicBtn();setTheme(s.theme||'butterfly');
+  soundBtn();musicBtn();setTheme(s.theme);
   const g=Store.get('game',null);
   if(g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===nightmare){
     load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));won=!!g.won;
     hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];
     ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false);
   }else init();
-})();
+});
