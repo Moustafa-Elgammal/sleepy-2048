@@ -60,6 +60,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 .seg{display:inline-flex;background:var(--card);border-radius:12px;box-shadow:0 2px 0 var(--panel);padding:3px;gap:2px}
 .seg button{box-shadow:none;min-height:36px;padding:6px 11px;border-radius:9px;background:transparent}
 .seg button.on{background:var(--acc);color:#fff}
+/* the small moon (Dream) and ghost (Nightmare) before the words; screen readers only hear the words */
+.seg .mi{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:5px;flex:none}
 .seg button[data-m="1"].on{background:#3b2a4a}
 .tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:46px;padding:8px 11px}
 .tog svg{width:22px;height:22px;flex:none}
@@ -110,7 +112,7 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 @media (max-width:420px){footer{gap:2px 4px}footer button{font-size:min(12px,3.15vw);padding:4px 3px;white-space:nowrap}
   .bar-set{gap:5px;flex-wrap:nowrap}.seg{min-width:0}.seg button{padding:6px 8px;font-size:min(16px,3.9vw);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tog{min-width:42px;padding:8px 9px;flex:none}}
-@media (max-width:340px){.bar-set{gap:4px}.seg button{padding:6px 6px}.tog{min-width:38px;padding:7px 7px}}
+@media (max-width:340px){.bar-set{gap:4px}.seg button{padding:6px 4px}.seg .mi{margin-right:2px;width:.9em;height:.9em}.tog{min-width:38px;padding:7px 7px}}
 /* short phone screens: keep the board big by hiding the ladder */
 @media (max-height:740px){.ladder{display:none}}
 
