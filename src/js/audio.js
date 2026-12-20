@@ -32,6 +32,8 @@ function voice(th,lv){if(!soundOn||!ac())return;const t=AC.currentTime+.02,L=Mat
  if(A.sound)playSample(A.sound,t,(1.12-(L-1)*.026)*dn,.9,syn);else if(syn)syn(t);
  if(lv>=11)fanfare(t+1.2)}
 function fanfare(t){[523,659,784,1046].forEach((f,i)=>tone('triangle',t+i*.12,i===3?.6:.2,.18,[[0,f]]))}
+// a new sticker: two soft, bright notes after the animal's own sound
+function stickerSnd(){if(!soundOn||!ac())return;const t=AC.currentTime+.45;tone('triangle',t,.25,.1,[[0,1318.5]]);tone('triangle',t+.12,.5,.1,[[0,1760]]);tone('sine',t+.12,.6,.04,[[0,3520]])}
 function popSnd(lv){if(nightmare){spook('merge',lv);return}if(!soundOn||!ac())return;const t=AC.currentTime+.01;tone('sine',t,.08,.09,[[0,420+lv*40],[.06,700+lv*50]])}
 // ---------- nightmare effects (synthesized, plus a few real recordings) ----------
 // a wobbly ghost wail: a sine that glides around with a fast vibrato

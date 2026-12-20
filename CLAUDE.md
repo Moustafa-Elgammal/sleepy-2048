@@ -63,7 +63,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 
 ### Saved data
 
-`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best`, `game` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Undo keeps up to 50 steps in memory but only the last 20 are saved. A saved game is restored only if its `nightmare` flag matches the saved setting. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
+`Store` keys (prefixed `sleepy2048.`): `consent`, `settings` {theme, sound, music, nightmare}, `best`, `stickers` {animal id: bitmask of earned levels, bit 0 = level 1}, `game` {v:1, grid, score, moves, topLv, won, nightmare, hist}. Stickers are earned in `earn()` in `game.js` when a merge makes a level of the current animal for the first time (level 1 when a game starts), never during Auto play. Undo keeps up to 50 steps in memory but only the last 20 are saved. A saved game is restored only if its `nightmare` flag matches the saved setting. If you change the `game` shape, bump `v` and handle old data in `start()` in `game.js`. If you change what is stored or why, update the consent text in `index.html` and bump `VERSION` in `storage.js` so players are asked again.
 
 ### Service worker
 

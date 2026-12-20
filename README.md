@@ -31,6 +31,11 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 - **Normal** is gentle and made for kids
 - **Nightmare** is for grown-ups: the computer puts every new tile in the worst spot, with ghosts, bats, glowing eyes and spooky sounds
 
+### Stickers
+
+- **Collect them all:** the first time you make each animal, you get its sticker
+- **A sticker book** shows every sticker you have, and dark shapes for the ones still to find
+
 ### A little help
 
 - **Hint** shows a good move

@@ -33,7 +33,10 @@
 @keyframes swish{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
 @keyframes peek{0%,100%{transform:translateX(0)}40%,60%{transform:translateX(-5px)}}
 @keyframes paddle{50%{transform:rotate(18deg)}}
-.mini svg,.mini svg *{animation:none!important}
+.mini svg,.mini svg *,.st svg,.st svg *{animation:none!important}
+/* a new sticker lands with a little bounce */
+#toast.stk.show span{animation:stick .5s ease-out}
+@keyframes stick{0%{transform:scale(1.6) rotate(-20deg);opacity:0}60%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:rotate(-6deg)}}
 /* ---------- Nightmare mode (only when body has .hard) ----------
  * Eyes peek out of empty cells, tiles shiver, the board throbs like a heartbeat (in time with the nightmare music),
  * the title flickers. #spooky (behind the game): moon, cobwebs, ghosts, spider, fog. #bats (in front, no clicks): bats fly across. */

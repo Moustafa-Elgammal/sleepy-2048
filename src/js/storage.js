@@ -7,11 +7,12 @@
  *   consent   {save:boolean, v:number, at:ISO date}   - the player's choice
  *   settings  {theme, sound, music, nightmare}
  *   best      number                                  - best score
+ *   stickers  {animal id: number}                      - stickers earned, one bit per level (bit 0 = level 1)
  *   game      {v, grid[16], score, moves, topLv, won, nightmare, hist[]}
  */
 'use strict';
 const Store=(()=>{
-  const P='sleepy2048.',CK=P+'consent',VERSION=1;
+  const P='sleepy2048.',CK=P+'consent',VERSION=2;
   let consent=null;
   try{consent=JSON.parse(localStorage.getItem(CK))}catch(e){consent=null}
   if(consent&&consent.v!==VERSION)consent=null; // ask again if the policy text changes

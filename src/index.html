@@ -61,6 +61,7 @@
       <span class="seg" id="mode" role="group" aria-label="Game mode"><button type="button" data-m="0" class="on">Normal</button><button type="button" data-m="1">Nightmare</button></span>
       <button type="button" class="tog" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Sound</span></button>
       <button type="button" class="tog" id="mus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/><path class="x" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Music</span></button>
+      <button type="button" class="tog" id="open-stickers" aria-label="Sticker book" title="Sticker book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl">Stickers</span><b class="badge" id="stk-badge" hidden>0</b></button>
     </div>
   </div>
   <footer>
@@ -77,6 +78,7 @@
   <p id="help-sub"></p>
   <p>Swipe on the board, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
   <p>Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
+  <p>The first time you make each animal, you get its <b>sticker</b>. Press the <b>star</b> to see your sticker book. Can you collect them all?</p>
   <p><b>Normal</b> mode always gives you the smallest one, in a random spot. <b>Nightmare</b> mode is for grown-ups: the computer picks the worst spot for every new tile (it gets a colored ring).</p>
   <p class="ver">Version <span id="ver">dev</span></p>
   <div class="dlg-row"><button type="button" class="p" id="help-close">Got it</button></div>
@@ -97,10 +99,17 @@
   <div class="dlg-row"><button type="button" class="p" id="credits-close">Close</button></div>
 </dialog>
 
+<dialog id="stickers" aria-labelledby="st-title">
+  <h2 id="st-title">My sticker book</h2>
+  <p id="st-sum"></p>
+  <div id="st-book"></div>
+  <div class="dlg-row"><button type="button" class="p" id="stickers-close">Close</button></div>
+</dialog>
+
 <!-- Consent layer: shown on the first visit (js/consent.js) -->
 <section class="consent" id="consent" hidden role="dialog" aria-labelledby="cs-title" aria-describedby="cs-text">
   <h2 id="cs-title">Save your game on this device?</h2>
-  <p id="cs-text">Sleepy 2048 can remember your progress, best score and settings in this browser's local storage, so you can carry on later. Nothing is sent anywhere: no tracking cookies, no ads, no analytics. You can change this any time in <b>Privacy &amp; storage</b>.</p>
+  <p id="cs-text">Sleepy 2048 can remember your progress, stickers, best score and settings in this browser's local storage, so you can carry on later. Nothing is sent anywhere: no tracking cookies, no ads, no analytics. You can change this any time in <b>Privacy &amp; storage</b>.</p>
   <div class="row">
     <button type="button" class="p" id="cs-yes">Allow saving</button>
     <button type="button" id="cs-no">No thanks</button>
@@ -113,7 +122,7 @@
   <p>This game runs entirely in your browser. It never sends your data anywhere.</p>
   <ul>
     <li><b>Your choice</b> about saving is always remembered, so we don't ask every time.</li>
-    <li><b>Game progress and settings</b> (board, score, best score, character, mode, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
+    <li><b>Game progress and settings</b> (board, score, best score, stickers, character, mode, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
     <li><b>Offline files:</b> the app keeps a copy of its own files (pictures, sounds, code) so it works without internet and can be installed. They contain no personal data.</li>
     <li>No cookies are used for tracking or advertising.</li>
   </ul>

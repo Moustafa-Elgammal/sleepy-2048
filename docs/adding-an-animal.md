@@ -216,6 +216,10 @@ Run `npm run dev`, open http://localhost:8080 and pick the new animal. Then chec
 - Nightmare mode: the animal should still look friendly on the dark page
 - a small phone in your browser's developer tools (360x640): with more than 8 animals, the picker becomes a row you swipe sideways
 
+## Stickers
+
+Every animal gets its own 11 stickers automatically, one per level, in the sticker book. There is nothing to add. They use your drawings, so make each level easy to tell apart.
+
 ## Changing or removing an animal
 
 - Don't rename an animal's `id` once it's published. The game saves the player's choice by id, so a new id sends players back to the first animal.
