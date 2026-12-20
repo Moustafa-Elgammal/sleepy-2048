@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "A calm, kid-friendly sliding puzzle with animated animals, animal sounds and sleepy music. Plain HTML, CSS and JavaScript; installable as a PWA.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",

@@ -38,7 +38,7 @@ Classic `defer` scripts (not ES modules) in strict mode that share top-level `co
 6. `consent.js` - consent banner + Privacy & storage dialog.
 7. `pwa.js` - service worker registration, install button (and iOS steps), "new version" prompt.
 
-Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh,760px)`, so the board is the largest square that fits, up to 760px. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text lives in the `#help` dialog, and the author, AI and sound credits in the `#credits` dialog.
+Layout (`src/css/base.css`): `#app` is a CSS grid exactly one screen tall (`100dvh`). `.stage` is a size container and `#board` is `min(100cqw,100cqh,760px)`, so the board is the largest square that fits, up to 760px. Phones use a stacked layout where `.side` is `display:contents`. Wide or landscape screens (`min-width:600px` and `min-aspect-ratio:5/4`) switch to three columns: `.side.left` (characters, ladder), the board in the middle, `.side.right` (scores, controls, footer). The How to play text lives in the `#help` dialog, and the author, AI and sound credits and the link to the code in the `#credits` dialog.
 
 Nightmare mode is the only scary part. Everything scary is gated on `body.hard` (CSS) or the global `nightmare` (JS):
 - **Colors:** `body.hard` overrides the color variables, including `--card` and `--glass` used for cards and panels.

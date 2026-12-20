@@ -54,3 +54,7 @@ Want to run the game yourself, change it or add a character? See the [developer 
 Made by [Moustafa Elgammal](https://github.com/Moustafa-Elgammal). Built with Claude, the AI assistant from Anthropic.
 
 Sound sources and licenses are in [CREDITS.md](CREDITS.md).
+
+## License
+
+The code and drawings are free to use under the [MIT License](LICENSE). The sound recordings keep their own licenses, listed in [CREDITS.md](CREDITS.md).
