@@ -3,6 +3,7 @@
 // - copies src/ to dist/
 // - stamps dist/sw.js with a version (git commit or time) and the list of files to cache offline
 // - writes the same version into dist/index.html (shown in the How to play dialog)
+// - adds preload links for the animal list and files to dist/index.html, so a first visit downloads them with the page
 // - adds .nojekyll so GitHub Pages serves every file as-is
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -18,7 +19,8 @@ if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 
 rmSync(dist, { recursive: true, force: true });
 cpSync(src, dist, { recursive: true });
-writeFileSync(join(dist, 'animals/list.json'), JSON.stringify(animalFiles(src)));
+const animals = animalFiles(src);
+writeFileSync(join(dist, 'animals/list.json'), JSON.stringify(animals));
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);
@@ -45,7 +47,13 @@ writeFileSync(swPath, sw);
 const pagePath = join(dist, 'index.html');
 const page = readFileSync(pagePath, 'utf8');
 if (!page.includes('<span id="ver">dev</span>')) throw new Error('index.html has no version placeholder');
-writeFileSync(pagePath, page.replace('<span id="ver">dev</span>', `<span id="ver">${version}</span>`));
+if (!page.includes('</head>')) throw new Error('index.html has no </head>');
+// js/themes.js fetches the list and then adds the animal scripts. Preloading them here starts both downloads
+// while the page is still loading instead of one after the other once the scripts have run.
+// crossorigin makes the list's preload match fetch() (mode cors), so the browser reuses it instead of fetching twice.
+const preload = ['<link rel="preload" href="animals/list.json" as="fetch" crossorigin>',
+  ...animals.map((f) => `<link rel="preload" href="animals/${f}" as="script">`)].join('\n');
+writeFileSync(pagePath, page.replace('<span id="ver">dev</span>', `<span id="ver">${version}</span>`).replace('</head>', `${preload}\n</head>`));
 writeFileSync(join(dist, '.nojekyll'), '');
 
 if (!existsSync(join(dist, 'index.html'))) throw new Error('dist/index.html missing');

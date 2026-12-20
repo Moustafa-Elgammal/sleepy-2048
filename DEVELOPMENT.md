@@ -66,13 +66,13 @@ The code style is compact. Please match it instead of reformatting whole files.
 
 **The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
 
-**The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game.
+**The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game. So that a first visit doesn't wait for the list and then for the animals, the build adds preload links for both to `dist/index.html`, and the browser downloads them together with the page.
 
 **The build** (`npm run build` or `npm run dev`):
 
 1. checks every animal file and stops if one has a problem
 2. copies `src/` to `dist/`
-3. writes `dist/animals/list.json` with every file in `src/animals/`
+3. writes `dist/animals/list.json` with every file in `src/animals/`, and adds a preload link for the list and for every animal file to `dist/index.html`
 4. gives this build a version: the commit and the time, like `3b0ac030-mxwaf9cx`
 5. writes the version and the list of every file into `dist/sw.js`, so the game can work offline, and shows the version in How to play
 
