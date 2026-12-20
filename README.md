@@ -1,69 +1,56 @@
 # Sleepy 2048
 
-A calm, kid-friendly sliding puzzle. Pick a character (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles or plain numbers), slide the tiles, and match two of the same to grow a bigger one, all the way to a golden one.
+A calm, kid-friendly sliding puzzle with animated animals, real animal sounds and sleepy music.
 
-- Animated characters, each with its own sound when a new level appears (tap any tile to hear it)
-- Sleepy background music with its own on/off switch, separate from the game sounds
-- **Normal** mode for kids, **Nightmare** mode where the computer places every new tile in the worst spot
-- Undo, Hint and Auto play
-- Installable on phones and desktops (Progressive Web App) and playable offline
-- Remembers progress and settings on the device, only after the player agrees in the consent layer
+**[Play it now](https://elgx.me/sleepy-2048/)** in your browser. It's free, with no ads and no sign-up.
 
-Plain HTML, CSS and JavaScript: no frameworks, no dependencies, no external requests.
+## How to play
 
-## Run locally
+Swipe the board or use the arrow keys to slide all the tiles. When two of the same touch, they become a new, bigger one. Keep matching until you reach the golden one!
 
-Requires Node.js 20 or newer.
+## Features
 
-```bash
-npm run dev      # builds into dist/ and serves it at http://localhost:8080
-npm run check    # syntax, manifest and file-reference checks (also run in CI)
-npm run build    # builds dist/ only
-```
+### Characters
 
-Opening `src/index.html` directly from disk also works for quick play, but offline mode and installing need `npm run dev` (service workers require http://localhost or https).
+- **Eight to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles or plain numbers
+- **Eleven looks each**, all animated and drawn just for this game
+- **Switch any time**, even in the middle of a game
 
-## Deploy to GitHub Pages
+### Sounds and music
 
-1. Create a GitHub repository and push this folder to the `main` branch.
-2. In the repository, go to **Settings > Pages > Build and deployment** and set **Source** to **GitHub Actions**.
-3. Every push to `main` runs `.github/workflows/deploy.yml`: it checks, builds and publishes the site. Pull requests are checked and built but not published.
+- **Every character has its own sound:** tap a tile to hear it
+- **Sleepy music** that is made live as you play, so it never repeats exactly
+- **Separate buttons** for sound and music
 
-The site uses relative paths, so it works at `https://<user>.github.io/<repo>/` as well as on a custom domain.
+### Two modes
 
-## Installing on a phone
+- **Normal** is gentle and made for kids
+- **Nightmare** is for grown-ups: the computer puts every new tile in the worst spot, with ghosts, bats, glowing eyes and spooky sounds
 
-- **Android (Chrome):** tap **Install app** at the bottom of the game, or use the browser menu, then **Install app**.
-- **iPhone / iPad (Safari):** tap Share, then **Add to Home Screen**. The game's **Install app** button shows these steps.
+### A little help
 
-After a new deploy, players see a small "A new version is ready" message with a **Refresh** button.
+- **Hint** shows a good move
+- **Undo** takes a move back
+- **Auto play** lets the game play itself
 
-## Privacy
+### Play anywhere
 
-Nothing leaves the browser. On the first visit a consent layer asks whether progress may be saved. If the player agrees, the board, scores and settings are kept in `localStorage` under keys starting with `sleepy2048.`. If they decline, nothing is saved except the choice itself. **Privacy & storage** at the bottom of the page lets them change their mind or delete saved data. No cookies are used.
+- **Fits any screen:** phones, tablets and computers, with no scrolling
+- **Works offline** after the first visit
+- **Installs like an app:** tap **Install app** at the bottom of the game
+- **Easy updates:** the game tells you when a new version is ready
 
-## Project structure
+### Private by design
 
-```
-src/                     the website (copied to dist/ by the build)
-  index.html             page markup, consent layer and dialogs
-  manifest.webmanifest   PWA manifest
-  sw.js                  service worker (offline cache, update flow)
-  css/base.css           layout, colors, UI
-  css/animations.css     all animations (tiles and characters)
-  js/storage.js          consent-aware localStorage wrapper
-  js/themes.js           characters: colors, names, SVG drawings per level
-  js/engine.js           board logic, Nightmare adversary, Hint/Auto play solver
-  js/audio.js            sound effects and sleepy music (Web Audio)
-  js/game.js             game state, rendering, input, saving
-  js/consent.js          consent banner and Privacy & storage dialog
-  js/pwa.js              service worker registration, install button, update prompt
-  assets/sounds/         real recordings (see CREDITS.md)
-  assets/icons/          app icons
-scripts/                 build, check and local server (Node, no dependencies)
-.github/workflows/       GitHub Pages CI
-```
+- **You decide** whether the game saves your progress, best score and settings
+- **Everything stays on your device:** no tracking and no ads
+
+## For developers
+
+Want to run the game yourself, change it or add a character? See the [developer guide](DEVELOPMENT.md).
 
 ## Credits
 
-Made by [Moustafa Elgammal](https://github.com/Moustafa-Elgammal), built with Claude, the AI assistant from Anthropic. Sound sources and licenses are in [CREDITS.md](CREDITS.md).
+Made by [Moustafa Elgammal](https://github.com/Moustafa-Elgammal). Built with Claude, the AI assistant from Anthropic.
+
+Sound sources and licenses are in [CREDITS.md](CREDITS.md).
