@@ -45,6 +45,45 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
+  // ---- Nightmare reverses the player's keys, WASD and swipes (Normal doesn't); Hint names the key to press
+  {
+    const p = await tab({ w: 390, h: 844 }); await p.open(url);
+    // one tile in a corner: only the reversed direction can move it, so the wrong way changes nothing
+    const put = (cells) => p.ev(`(()=>{stopSolve();load([${cells}]);over=false;moves=0;hist=[];document.getElementById('msg').classList.remove('show')})()`);
+    const after = () => p.ev(`(async()=>{for(let i=0;i<50&&!document.querySelector('#inner .t.new');i++)await new Promise(r=>setTimeout(r,20));return {moves,m:flat()}})()`);
+    const swipe = (dx, dy) => p.ev(`(()=>{const b=document.getElementById('board'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,
+      t=(cx,cy)=>new Touch({identifier:1,target:b,clientX:cx,clientY:cy});
+      b.dispatchEvent(new TouchEvent('touchstart',{touches:[t(x,y)],bubbles:true}));b.dispatchEvent(new TouchEvent('touchend',{changedTouches:[t(x+${dx},y+${dy})],bubbles:true}))})()`);
+    const TL = '2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0', BR = '0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2';
+    let r;
+    await p.ev(mode(0)); // the part above left Nightmare saved as the mode
+    await put(TL); await p.key('ArrowRight'); r = await after();
+    ok('Normal: the right arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    await p.ev(mode(1));
+    await put(TL); await p.key('ArrowLeft'); r = await after();
+    ok('Nightmare: the left arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await p.key('ArrowUp'); r = await after();
+    ok('Nightmare: the up arrow slides the tiles down', r.moves === 1 && r.m[12] === 2, J(r));
+    await put(BR); await p.key('d'); r = await after();
+    ok('Nightmare: D slides the tiles left', r.moves === 1 && r.m[12] === 2, J(r));
+    await put(BR); await p.key('s'); r = await after();
+    ok('Nightmare: S slides the tiles up', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await swipe(-80, 0); r = await after();
+    ok('Nightmare: a swipe to the left slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(BR); await swipe(0, 80); r = await after();
+    ok('Nightmare: a swipe down slides the tiles up', r.moves === 1 && r.m[3] === 2, J(r));
+    await put('2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0');
+    r = await p.ev("(()=>{document.getElementById('hintb').click();const d=solveMove(flat());return {d,arrow:document.getElementById('hint').textContent,said:say.q}})()");
+    const want = ['right', 'left', 'down', 'up'][r.d];
+    ok('Nightmare: Hint shows and says the key to press, the opposite of where the tiles go', r.arrow === '→←↓↑'[r.d] && r.said === 'Hint: press ' + want, J(r));
+    ok('Nightmare: the board tells screen readers the controls are reversed', /reversed/.test(await p.ev("document.getElementById('board').getAttribute('aria-label')")));
+    await p.ev(mode(0));
+    await put(TL); await swipe(80, 0); r = await after();
+    ok('back in Normal, a swipe to the right slides the tiles right again', r.moves === 1 && r.m[3] === 2, J(r));
+    ok('no page errors (controls)', !p.errs.length, p.errs.join());
+    p.close();
+  }
+
   // ---- with saving off, switching still keeps both games for this visit
   {
     const p = await tab({ w: 390, h: 844 }); await p.open(url); await p.ev('localStorage.clear()'); await p.open(url);

@@ -82,7 +82,8 @@ export const NO_SW = "Object.defineProperty(Navigator.prototype,'serviceWorker',
 export const NO_INSTALL_PROMPT = "addEventListener('beforeinstallprompt',e=>e.stopImmediatePropagation(),true);";
 
 const KEYS = { Tab: ['Tab', 9], Enter: ['Enter', 13, '\r'], Escape: ['Escape', 27], ' ': ['Space', 32, ' '], PageDown: ['PageDown', 34], PageUp: ['PageUp', 33],
-  ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38] };
+  ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38],
+  w: ['KeyW', 87, 'w'], a: ['KeyA', 65, 'a'], s: ['KeyS', 83, 's'], d: ['KeyD', 68, 'd'] };
 
 // starts headless Chrome with a fresh profile on a free port. Always call close() (in finally).
 export async function chrome() {

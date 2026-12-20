@@ -112,7 +112,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | --- | --- |
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide |
 | `stickers` | Earning stickers, the sticker book, the golden sticker, and what is saved with and without consent |
-| `modes` | Normal and Nightmare each keep their own game and best score, after a reload and with saving off |
+| `modes` | Normal and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD and swipes |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
 | `windows` | Closing windows with Close, Escape or a tap outside |
