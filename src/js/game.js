@@ -5,6 +5,8 @@
  */
 'use strict';
 let grid,els,score=0,moves=0,over=false,won=false,nid=1,nightmare=false,best=0,hist=[],topLv=1;
+// Auto play makes one move every AUTO milliseconds: slow enough to watch each move
+const AUTO=500;
 let solving=false,solveT=null;
 // stickers: per animal id, a number whose bits are the levels earned (bit 0 = level 1). stkNew counts the ones not seen in the book yet.
 let stk={},stkNew=0,goalNew=false;
@@ -31,7 +33,7 @@ function validGrid(a){return Array.isArray(a)&&a.length===16&&a.every(v=>v===0||
 
 // ---------- auto play ----------
 function stopSolve(){solving=false;clearTimeout(solveT);const b=$('solve');b.textContent='Auto play';b.classList.remove('p')}
-function solveStep(){if(!solving)return;if(over||msgShown()){stopSolve();return}const d=solveMove(flat());if(d<0){stopSolve();return}move(d);solveT=setTimeout(solveStep,300)}
+function solveStep(){if(!solving)return;if(over||msgShown()){stopSolve();return}const d=solveMove(flat());if(d<0){stopSolve();return}move(d);solveT=setTimeout(solveStep,AUTO)}
 
 // ---------- board ----------
 function mk(r,c,v,cls){const t={id:nid++,r,c,v};const e=document.createElement('div');e.className='t '+(cls||'');e.innerHTML='<div aria-hidden="true"></div>';$('inner').appendChild(e);els[t.id]=e;paint(t);return t}

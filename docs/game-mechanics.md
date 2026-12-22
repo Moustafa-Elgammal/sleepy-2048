@@ -68,7 +68,7 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 
 - **Hint** points to a good move. It looks a few moves ahead, and it says the direction out loud for screen readers.
 - **Undo** takes back a move, up to 50 in a row.
-- **Auto play** makes a move every 0.3 seconds until it is stopped, or the game is over or won.
+- **Auto play** makes a move every 0.5 seconds until it is stopped, or the game is over or won.
 - **Switching animals** in the middle of a game keeps the board and draws it with the new animal.
 
 ## Modes
