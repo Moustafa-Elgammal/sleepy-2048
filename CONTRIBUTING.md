@@ -6,6 +6,7 @@ Thank you for helping with Sleepy 2048! New animals, fixes and ideas are all wel
 
 - Read the [developer guide](DEVELOPMENT.md), especially its rules: no frameworks or dependencies, nothing loaded from other sites, original art, free sounds, and kid-friendly.
 - To add an animal, follow [Adding an animal](docs/adding-an-animal.md). It's usually one file.
+- To add a level, follow [Adding a level](docs/adding-a-level.md). It's one entry in `src/js/top-levels.js`.
 - For a bigger change, open an issue first, so we can agree on it before you put in the work.
 
 ## Making a change

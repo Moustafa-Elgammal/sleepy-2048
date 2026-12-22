@@ -1,7 +1,7 @@
 /* Sleepy 2048 - all animations.
  * Tile effects (pop, appear, hint nudge) and the character animations.
  * Each animal says which parts move in its own file (css in src/animals/*.js), using the moves listed here.
- * Parts any animal can use: .ey eyes blink, .ns nose sniffs, .sp sparkles twinkle, .glow golden tile (.glow.dia the diamond one).
+ * Parts any animal can use: .ey eyes blink, .ns nose sniffs, .sp sparkles twinkle, .glow the top levels (their color is --glow, from TOPS in js/top-levels.js).
  * --d is a random delay per tile so they don't move in sync.
  * Everything stops for people who ask their device for reduced motion.
  */
@@ -14,8 +14,7 @@
 .bf .sp:nth-of-type(2n){animation-delay:-.7s}
 .bf .ey{transform-box:fill-box;transform-origin:center;animation:blink 3.6s infinite;animation-delay:var(--d,0s)}
 .bf .ns{transform-box:fill-box;transform-origin:center;animation:sniff .6s ease-in-out infinite}
-.bf.glow{filter:drop-shadow(0 0 6px #ffd54f)}
-.bf.glow.dia{filter:drop-shadow(0 0 6px #74c0fc)}
+.bf.glow{filter:drop-shadow(0 0 6px var(--glow))}
 @keyframes tw{50%{opacity:.15}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 /* moves for animals: whole body (bob, hop, sway, wobble) and parts (the rest) */

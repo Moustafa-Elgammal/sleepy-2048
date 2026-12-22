@@ -61,6 +61,8 @@ Want to run the game yourself or change it? See the [developer guide](DEVELOPMEN
 
 Want to add an animal? Each one is a single file. [Adding an animal](docs/adding-an-animal.md) shows you how, with a complete example.
 
+Want to add a level? The top levels (King, Diamond...) are one list in `src/js/top-levels.js`, shared by every animal. [Adding a level](docs/adding-a-level.md) shows you how.
+
 To suggest a change, see [Contributing](CONTRIBUTING.md).
 
 ## Credits

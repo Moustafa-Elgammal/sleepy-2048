@@ -1,13 +1,14 @@
 // Finds and checks the animal files in src/animals/ (see "Add an animal" in DEVELOPMENT.md). No dependencies.
 // - animalFiles: used by the build to write dist/animals/list.json, which js/themes.js reads to load every animal
-// - checkAnimals: runs each file in a sandbox, draws all 12 looks, tries the sound, and explains what is missing
+// - checkAnimals: checks the top levels (TOPS in js/top-levels.js), then runs each file in a sandbox, draws every level, tries the sound,
+//   and explains what is missing. The number of levels comes from js/top-levels.js (OWN and TOPS), so nothing here counts them.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-// level 1 is the 2 tile, level 12 the 4096 tile (LV in js/themes.js)
-const LV = 12, LEVELS = Array.from({ length: LV }, (_, i) => i + 1);
-const OPTIONS = ['id', 'one', 'many', 'title', 'order', 'vars', 'sub', 'win', 'names', 'pal', 'size', 'draw', 'css', 'sound', 'credit', 'voice'];
+const OPTIONS = ['id', 'one', 'many', 'title', 'order', 'vars', 'sub', 'win', 'names', 'pal', 'top', 'size', 'draw', 'css', 'sound', 'credit', 'voice'];
+// what every top level (an entry in TOPS) needs, besides its name
+const TOP_COLORS = ['coat', 'solid', 'tile', 'pale', 'blush', 'mid', 'deep', 'spark', 'glow', 'crown', 'ink', 'night'];
 const PAGE_COLORS = ['bg1', 'bg2', 'panel', 'cell', 'acc', 'accd', 'ok', 'okd'];
 const MAX_SOUND_KB = 100;
 // WCAG 2 contrast: white words on acc and ok buttons, and small grey words on the page, need 4.5 to 1; the big title word needs 3 to 1
@@ -44,22 +45,49 @@ export function checkAnimals(src) {
   const files = animalFiles(src);
   if (!files.length) errors.push('src/animals/ has no animal files');
   const shared = new Set([...readFileSync(join(src, 'css/animations.css'), 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
-  const themes = readFileSync(join(src, 'js/themes.js'), 'utf8');
-  const mut = readFileSync(join(src, 'css/base.css'), 'utf8').match(/:root\{[^}]*--mut:(#[0-9a-f]{3,6})/i)?.[1] || '#5b6f8e';
+  const levels = readFileSync(join(src, 'js/top-levels.js'), 'utf8'), themes = readFileSync(join(src, 'js/themes.js'), 'utf8');
+  const baseCss = readFileSync(join(src, 'css/base.css'), 'utf8');
+  const mut = baseCss.match(/:root\{[^}]*--mut:(#[0-9a-f]{3,6})/i)?.[1] || '#5b6f8e';
+  const night = [...(baseCss.match(/body\.hard\{([^}]*)\}/)?.[1] || '').matchAll(/--bg[12]:(#[0-9a-f]{3,6})/gi)].map((m) => m[1]);
+
+  // A tiny stand-in for the browser: just enough for top-levels.js, themes.js, the drawings and the sounds.
+  const sandbox = (record = () => () => {}) => {
+    const ctx = vm.createContext({ document: { body: { insertAdjacentHTML() {} }, head: { insertAdjacentHTML() {} }, getElementById: () => null, createElement: () => ({}) },
+      fetch: () => new Promise(() => {}),
+      tone: record('tone'), burst: record('burst') });
+    vm.runInContext(levels, ctx, { filename: 'top-levels.js' });
+    vm.runInContext(themes, ctx, { filename: 'themes.js' });
+    return ctx;
+  };
+
+  // ---- the top levels, the same for every animal
+  const lv0 = sandbox(), OWN = vm.runInContext('OWN', lv0), TOPS = vm.runInContext('TOPS', lv0), LV = vm.runInContext('LV', lv0);
+  const grads = vm.runInContext('Object.keys(GRAD)', lv0), gems = vm.runInContext('Object.keys(GEMS)', lv0);
+  const isPaint = (c) => isColor(c) || grads.some((g) => c === `url(#${g})`);
+  const goal = TOPS[TOPS.length - 1];
+  {
+    const terr = (m) => errors.push(`Top levels (TOPS in src/js/top-levels.js): ${m}`);
+    if (!TOPS.length) terr('needs at least one top level: the last one is the goal');
+    TOPS.forEach((t, i) => {
+      const at = `level ${OWN + i + 1} (${isText(t.name) ? t.name : `entry ${i + 1}`})`;
+      if (!isText(t.name)) terr(`${at} needs a name`);
+      else if (TOPS.findIndex((u) => u.name === t.name) !== i) terr(`${at}: the name is used twice`);
+      for (const k of TOP_COLORS) if (!isPaint(t[k])) terr(`${at}: ${k} must be a color (hex) or ${grads.map((g) => `url(#${g})`).join(', ')} (found ${t[k]})`);
+      for (const k of ['solid', 'tile', 'ink', 'night']) if (isPaint(t[k]) && !isHex(t[k])) terr(`${at}: ${k} must be a hex color`);
+      if (!gems.includes(t.gem)) terr(`${at}: gem must be one of ${gems.join(', ')} (found ${t.gem})`);
+    });
+    if (isHex(goal?.night)) for (const bg of night) if (contrast(goal.night, bg) < MIN_TEXT) terr(`the goal's night color ${goal.night} is hard to read on the Nightmare page ${bg} (contrast ${ratio(contrast(goal.night, bg))}, needs at least ${MIN_TEXT} to 1). Pick a lighter night.`);
+  }
 
   for (const file of files) {
     const err = (m) => errors.push(`Animal src/animals/${file}: ${m}`);
     const id = file.slice(0, -3);
     if (!/^[a-z]+(-[a-z]+)*$/.test(id)) { err('the file name may only use small letters and dashes, like "polar-bear.js"'); continue; }
 
-    // A tiny stand-in for the browser: just enough for themes.js, the drawings and the sounds.
     const calls = [], sounds = [];
-    const record = (name) => (...a) => { sounds.push([name, a]); };
-    const ctx = vm.createContext({ document: { body: { insertAdjacentHTML() {} }, head: { insertAdjacentHTML() {} }, getElementById: () => null, createElement: () => ({}) },
-      fetch: () => new Promise(() => {}),
-      tone: record('tone'), burst: record('burst') });
+    const ctx = sandbox((name) => (...a) => { sounds.push([name, a]); });
     const run = (fn) => { ctx.__run = fn; return vm.runInContext('__run()', ctx, { timeout: 2000 }); };
-    vm.runInContext(themes, ctx, { filename: 'themes.js' });
+    const LEVELS = Array.from({ length: LV }, (_, i) => i + 1), topOf = (lv) => (lv > OWN ? TOPS[lv - OWN - 1] : null);
     const add = ctx.addAnimal;
     ctx.addAnimal = (a) => { calls.push(a); };
     try { vm.runInContext(readFileSync(join(src, 'animals', file), 'utf8'), ctx, { filename: file, timeout: 2000 }); }
@@ -77,11 +105,19 @@ export function checkAnimals(src) {
       used.many[a.many] = file;
     }
     if (typeof a.one !== 'string') err('needs one, the name of a single animal, like \'cat\'');
-    else if (!a.one.trim() && !(isText(a.title) && isText(a.sub) && isText(a.win))) err('one may only be empty when title, sub and win are set');
+    else if (!a.one.trim() && !(isText(a.title) && isText(a.sub))) err('one may only be empty when title and sub are set');
     for (const k of ['title', 'sub', 'win']) if (a[k] !== undefined && !isText(a[k])) err(`${k} must be a text`);
+    if (isText(a.sub) && !a.sub.includes('{goal}')) err(`sub must name the goal with {goal}, like "Can you reach the {goal}?", so it stays right when a level is added`);
     if (a.order !== undefined && !Number.isFinite(a.order)) err('order must be a number');
-    if (!Array.isArray(a.names) || a.names.length !== LV || !a.names.every(isText)) err(`needs ${LV} names, one per level (found ${Array.isArray(a.names) ? a.names.filter(isText).length : 0})`);
-    else if (new Set(a.names).size !== LV) err(`every level needs its own name (used twice: ${a.names.find((n, i) => a.names.indexOf(n) !== i)})`);
+    let names = null;
+    if (typeof a.names === 'function') {
+      try { names = LEVELS.map((lv) => String(run(() => a.names(lv)))); } catch (e) { err(`names fails: ${e.message}`); }
+      if (names && !names.every(isText)) { err('names(lv) must give a name for every level'); names = null; }
+    } else if (!Array.isArray(a.names) || a.names.length < OWN || a.names.length > LV || !a.names.every(isText)) {
+      const n = Array.isArray(a.names) ? a.names.filter(isText).length : 0;
+      err(`needs ${OWN} names, one per level (found ${n})${n > OWN ? `. Levels ${OWN + 1} and up are named in TOPS in js/top-levels.js; extra names rename them for this animal, up to ${LV} in all` : ''}`);
+    } else names = [...a.names, ...TOPS.slice(a.names.length - OWN).map((t) => t.name)];
+    if (names && new Set(names).size !== names.length) err(`every level needs its own name (used twice: ${names.find((n, i) => names.indexOf(n) !== i)})`);
 
     // ---- colors
     const missing = PAGE_COLORS.filter((k) => !isHex(a.vars?.[k]));
@@ -95,23 +131,29 @@ export function checkAnimals(src) {
       if (contrast(v[k], mut) < MIN_TEXT) err(`vars.${k} ${v[k]} is too dark: the small grey words on the page are hard to read (contrast ${ratio(contrast(v[k], mut))}, needs at least ${MIN_TEXT} to 1). Pick a lighter ${k}.`);
       else if (isHex(v.acc) && contrast(v.acc, '#fff') >= MIN_TEXT && contrast(v.acc, v[k]) < MIN_TITLE) err(`vars.acc ${v.acc} is hard to see on ${k} ${v[k]} in the title (contrast ${ratio(contrast(v.acc, v[k]))}, needs at least ${MIN_TITLE} to 1). Pick a darker acc.`);
     }
-    const grads = vm.runInContext('Object.keys(GRAD)', ctx);
-    let palOk = Array.isArray(a.pal) && a.pal.length === LV && a.pal.every(Array.isArray);
-    if (!palOk) err(`pal needs ${LV} color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})`);
-    else a.pal.forEach((set, i) => {
-      if (!isHex(set[3])) { palOk = false; err(`pal, level ${i + 1}: the 4th color is the tile background and must be a hex color`); }
-      for (const c of set) if (c !== undefined && !isColor(c) && !grads.some((g) => c === `url(#${g})`)) { palOk = false; err(`pal, level ${i + 1}: "${c}" is not a color (use hex or ${grads.map((g) => `url(#${g})`).join(', ')})`); }
+    if (isHex(goal?.ink)) for (const k of ['bg1', 'bg2']) if (isHex(v[k]) && contrast(goal.ink, v[k]) < MIN_TEXT) err(`the goal's name (ink ${goal.ink} in TOPS) is hard to read on ${k} ${v[k]} (contrast ${ratio(contrast(goal.ink, v[k]))}, needs at least ${MIN_TEXT} to 1). Pick a lighter ${k}, or a darker ink for every animal.`);
+    let pal = null, palOk = Array.isArray(a.pal) && a.pal.length === OWN && a.pal.every(Array.isArray);
+    if (!palOk) err(`pal needs ${OWN} color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})${Array.isArray(a.pal) && a.pal.length > OWN ? `. Levels ${OWN + 1} and up get their colors from top(t)` : ''}`);
+    if (typeof a.top !== 'function') { palOk = false; err(`needs top(t), which gives the colors of the top levels (${TOPS.map((t) => t.name).join(', ')}) from t, like top:t=>[t.coat,t.blush,t.spark,t.tile]`); }
+    else if (palOk) {
+      try { pal = [...a.pal, ...TOPS.map((t) => run(() => a.top(t)))]; } catch (e) { palOk = false; err(`top fails: ${e.message}`); }
+      if (pal && !pal.every(Array.isArray)) { palOk = false; err('top(t) must give a list of colors, like the sets in pal'); }
+    }
+    if (palOk) pal.forEach((set, i) => {
+      const from = i < OWN ? 'pal' : 'top', at = `${from}, level ${i + 1}${i < OWN ? '' : ` (${TOPS[i - OWN].name})`}`;
+      if (!isHex(set[3])) { palOk = false; err(`${at}: the 4th color is the tile background and must be a hex color`); }
+      for (const c of set) if (c !== undefined && !isPaint(c)) { palOk = false; err(`${at}: "${c}" is not a color (use hex or ${grads.map((g) => `url(#${g})`).join(', ')})`); }
     });
 
     // ---- drawings
     let art = '';
-    if (typeof a.draw !== 'function') err('needs draw(lv,colors), which returns the SVG shapes for a level');
+    if (typeof a.draw !== 'function') err('needs draw(lv,colors,t), which returns the SVG shapes for a level');
     if (a.size !== undefined && typeof a.size !== 'function') err('size must be a function, like lv=>60+lv*3');
     if (typeof a.draw === 'function' && palOk) {
       const looks = [];
       for (const lv of LEVELS) {
         let svg;
-        try { svg = run(() => a.draw(lv, a.pal[lv - 1])); } catch (e) { err(`draw fails at level ${lv}: ${e.message}`); break; }
+        try { svg = run(() => a.draw(lv, pal[lv - 1], topOf(lv))); } catch (e) { err(`draw fails at level ${lv}: ${e.message}`); break; }
         const p = svgProblem(svg);
         if (p) { err(`draw, level ${lv}: ${p}`); break; }
         const ref = [...svg.matchAll(/url\(#([\w-]+)\)/g)].find((m) => !grads.includes(m[1]) && !svg.includes(`id="${m[1]}"`));
@@ -140,7 +182,7 @@ export function checkAnimals(src) {
       }
       for (const [, sel, body] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         for (const s of sel.split(',')) if (!/^&(?![\w-])/.test(s.trim())) err(`css: "${s.trim()}" must start with & so it only changes this animal`);
-        if (art) for (const [, c] of sel.matchAll(/\.([\w-]+)/g)) if (!['glow', 'dia', 'bf'].includes(c) && !new RegExp(`class="([^"]* )?${c}[ "]`).test(art)) err(`css: no drawing has a part with class "${c}"`);
+        if (art) for (const [, c] of sel.matchAll(/\.([\w-]+)/g)) if (!['glow', 'bf'].includes(c) && !new RegExp(`class="([^"]* )?${c}[ "]`).test(art)) err(`css: no drawing has a part with class "${c}"`);
         for (const [, v] of body.matchAll(/(?:^|;)\s*animation(?:-name)?\s*:([^;]*)/g)) {
           if (!v.trim().startsWith('none') && !v.split(/[\s,]+/).some((w) => shared.has(w) || own.includes(w))) err(`css: unknown animation in "animation:${v.trim()}" (shared ones are in css/animations.css)`);
         }
@@ -174,8 +216,7 @@ export function checkAnimals(src) {
     }
     // the real addAnimal must accept it too
     if (!errors.some((e) => e.startsWith(`Animal src/animals/${file}:`))) {
-      try { run(() => add(a)); vm.runInContext(`bfT(${JSON.stringify(id)},${LV})`, ctx);
-      if (vm.runInContext('LV', ctx) !== LV) err('js/themes.js and scripts/animals.mjs disagree on the number of levels (LV)'); } catch (e) { err(`cannot be added to the game: ${e.message}`); }
+      try { run(() => add(a)); vm.runInContext(`bfT(${JSON.stringify(id)},LV)`, ctx); } catch (e) { err(`cannot be added to the game: ${e.message}`); }
     }
   }
   return { errors, count: files.length };

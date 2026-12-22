@@ -47,7 +47,7 @@ await browserTest(async ({ ok, url, tab }) => {
         return {want:[...animals().filter(k=>T[k].sound).map(k=>T[k].title),'Owl and wolf','Creaky door','Crow',own[0].toUpperCase()+own.slice(1)].join('|'),
           got:[...document.querySelectorAll('#snd-credits li b')].map(b=>b.textContent.replace(/:$/,'')).join('|')}})()`);
       ok('Credits lists the recordings in picker order, then the sounds made in the game', c.got === c.want, J(c));
-      const v = await p.ev("(async()=>{const out=[];for(const k of animals())for(const lv of [1,6,11,12]){try{voice(k,lv)}catch(e){out.push(k+lv+': '+e.message)}}await new Promise(r=>setTimeout(r,1500));return out.join()})()");
+      const v = await p.ev("(async()=>{const out=[];for(const k of animals())for(let lv=1;lv<=LV;lv++){try{voice(k,lv)}catch(e){out.push(k+lv+': '+e.message)}}await new Promise(r=>setTimeout(r,1500));return out.join()})()");
       ok('every animal sound plays without errors', !v, v);
     }
     ok(`${p.n}: no page errors`, !p.errs.length, p.errs.join());
@@ -69,8 +69,8 @@ await browserTest(async ({ ok, url, tab }) => {
       if (w < 600) ok(`${n}: the phone picker is one row that swipes sideways`, g.pickRows === 1 && g.pickScrolls, J(g));
       if (w === 360) {
         await p.ev("document.querySelector('#pick [data-t=cat]').click()"); await p.ev(wait(200));
-        const c = await p.ev("JSON.stringify({theme,title:document.getElementById('hw').textContent,tile:document.querySelector('.t svg').className.baseVal,anim:getComputedStyle(document.querySelector('.t svg')).animationName,ladder:document.querySelectorAll('#evo .mini svg.bf-cat').length})");
-        ok(`${n}: choosing the cat changes the title, tiles, moves and ladder`, c === J({ theme: 'cat', title: 'Cat', tile: 'bf bf-cat', anim: 'wobble', ladder: 12 }), c);
+        const c = await p.ev("JSON.stringify({theme,title:document.getElementById('hw').textContent,tile:document.querySelector('.t svg').className.baseVal,anim:getComputedStyle(document.querySelector('.t svg')).animationName,ladder:document.querySelectorAll('#evo .mini svg.bf-cat').length===LV})");
+        ok(`${n}: choosing the cat changes the title, tiles, moves and ladder`, c === J({ theme: 'cat', title: 'Cat', tile: 'bf bf-cat', anim: 'wobble', ladder: true }), c);
         await p.open(srv.url, "document.readyState==='complete'&&!!document.querySelector('#pick button.on')");
         ok(`${n}: after reopening, the chosen cat is scrolled into view in the picker`, (await p.ev(GEO)).chosenVisible);
         await p.shot('layout-extra-animal-360x640');

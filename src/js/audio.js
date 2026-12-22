@@ -30,7 +30,7 @@ function playSample(url,t,rate,peak=.9,alt){loadSample(url).then(b=>{if(!b){if(a
 function voice(th,lv){if(!soundOn||!ac())return;const t=AC.currentTime+.02,L=Math.min(lv,LV),dn=nightmare?.7:1;
  const A=T[th],syn=A.voice&&(at=>A.voice(at,(1.15-(L-1)*.03)*dn,L));
  if(A.sound)playSample(A.sound,t,(1.12-(L-1)*.026)*dn,.9,syn);else if(syn)syn(t);
- if(lv>=11)fanfare(t+1.2)}
+ if(lv>OWN)fanfare(t+1.2)}
 function fanfare(t){[523,659,784,1046].forEach((f,i)=>tone('triangle',t+i*.12,i===3?.6:.2,.18,[[0,f]]))}
 // a new sticker: two soft, bright notes after the animal's own sound
 function stickerSnd(){if(!soundOn||!ac())return;const t=AC.currentTime+.45;tone('triangle',t,.25,.1,[[0,1318.5]]);tone('triangle',t+.12,.5,.1,[[0,1760]]);tone('sine',t+.12,.6,.04,[[0,3520]])}

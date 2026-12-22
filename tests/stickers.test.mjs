@@ -1,4 +1,4 @@
-// Stickers and saving: earning stickers, the sticker book, the diamond sticker, and what is (and isn't) saved.
+// Stickers and saving: earning stickers, the sticker book, the goal (the last level in TOPS) and its sticker, and what is (and isn't) saved.
 import { browserTest, wait, until } from './lib.mjs';
 
 // puts two tiles of value v side by side and slides them together (left)
@@ -31,9 +31,9 @@ await browserTest(async ({ ok, url, tab }) => {
     const b = await p.ev(`({sum:document.getElementById('st-sum').textContent,first:document.querySelector('.st-row h3').textContent,rows:document.querySelectorAll('.st-row').length,
       got:document.querySelectorAll('.st.got').length,cells:document.querySelectorAll('.st').length,badge:document.getElementById('stk-badge').hidden,
       label:document.querySelector('.st-row .st').getAttribute('aria-label'),missing:document.querySelector('.st-row .st:not(.got)').getAttribute('aria-label'),
-      n:animals().length,wide:document.getElementById('stickers').scrollWidth<=document.getElementById('stickers').clientWidth})`);
+      n:animals().length,lv:LV,wide:document.getElementById('stickers').scrollWidth<=document.getElementById('stickers').clientWidth})`);
     ok('sticker book: count, current animal first, earned and missing stickers',
-      b.sum === `You have 5 of ${b.n * 12} stickers. Make a new animal to get its sticker!` && b.first === 'Foxes 2 of 12' && b.rows === b.n && b.got === 5 && b.cells === b.n * 12 &&
+      b.sum === `You have 5 of ${b.n * b.lv} stickers. Make a new animal to get its sticker!` && b.first === `Foxes 2 of ${b.lv}` && b.rows === b.n && b.got === 5 && b.cells === b.n * b.lv &&
       b.label === 'Ember' && b.missing === 'Sticker 3, not found yet' && b.wide, J(b));
     ok('opening the book clears the badge', b.badge);
     await p.shot('stickers-book');
@@ -41,19 +41,22 @@ await browserTest(async ({ ok, url, tab }) => {
 
     await p.open(url);
     ok('stickers come back after a reload', J(await p.ev('stk')) === '{"butterfly":7,"fox":3}', J(await p.ev('stk')));
-    r = await p.ev(`(async()=>{load([1024,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
-      return {msg:msgShown(),won,tt:document.getElementById('tt').textContent,stk:stk.fox}})()`);
-    ok('the golden king (2048) earns a sticker but does not win yet', !r.msg && !r.won && r.tt === 'New sticker: King fox!' && r.stk === (3 | 1024), J(r));
+    // the level below the goal (2048) earns its sticker but doesn't win; the goal (4096) wins. Both come from TOPS.
+    const LV = await p.ev('LV'), G = await p.ev('TOPS[TOPS.length-1]'), below = 2 ** (LV - 2), goal = 2 ** (LV - 1);
+    r = await p.ev(`(async()=>{load([${below},${below},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
+      return {msg:msgShown(),won,tt:document.getElementById('tt').textContent,want:'New sticker: '+T.fox.names[LV-2]+' fox!',stk:stk.fox}})()`);
+    ok('the level below the goal earns a sticker but does not win yet', !r.msg && !r.won && r.tt === r.want && r.stk === (3 | goal / 2), J(r));
     await p.ev(wait(2400));
-    r = await p.ev(`(async()=>{load([2048,2048,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
-      return {ms:document.getElementById('ms').textContent,mt:document.getElementById('mt').textContent,tile:document.querySelector('#inner .t[aria-label="Diamond fox"]')?.querySelector('svg').getAttribute('class'),stk:stk.fox}})()`);
-    ok('the diamond fox (4096) wins, and its sticker is announced on the win screen', r.mt === 'Diamond fox!' && r.ms === 'You did it! Amazing! The diamond sticker is in your book!' &&
-      r.tile === 'bf bf-fox glow dia' && r.stk === (3 | 1024 | 2048), J(r));
-    // when 2048 was the win, a game could be saved after winning: it can still win at 4096
-    await p.ev("Store.set('game',{v:1,grid:[2048,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:30000,moves:900,topLv:11,won:true,nightmare:false,hist:[]})"); await p.open(url);
-    ok('a game saved after winning at 2048 can still win at 4096', await p.ev('moves===900&&!won'));
-    await p.ev("Store.set('game',{v:1,grid:[4096,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:50000,moves:1200,topLv:12,won:true,nightmare:false,hist:[]})"); await p.open(url);
-    ok('a game saved after winning at 4096 does not win again', await p.ev('moves===1200&&won'));
+    r = await p.ev(`(async()=>{load([${goal},${goal},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
+      const t=document.querySelector('#inner .t[aria-label="${G.name} fox"] svg');
+      return {ms:document.getElementById('ms').textContent,mt:document.getElementById('mt').textContent,cls:t&&t.getAttribute('class'),glow:t&&t.style.getPropertyValue('--glow'),stk:stk.fox}})()`);
+    ok(`the goal (${G.name} fox, ${goal * 2}) wins, and its sticker is announced on the win screen`, r.mt === `${G.name} fox!` && r.ms === `You did it! Amazing! The ${G.name.toLowerCase()} sticker is in your book!` &&
+      r.cls === 'bf bf-fox glow' && r.glow === G.glow && r.stk === (3 | goal / 2 | goal), J(r));
+    // when a level is added the goal moves up: a game saved after winning at the old goal can win again at the new one
+    await p.ev(`Store.set('game',{v:1,grid:[${goal},${below},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:30000,moves:900,topLv:${LV - 1},won:true,nightmare:false,hist:[]})`); await p.open(url);
+    ok('a game saved after winning at an older goal can win at the new one', await p.ev('moves===900&&!won'));
+    await p.ev(`Store.set('game',{v:1,grid:[${goal * 2},0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:50000,moves:1200,topLv:${LV},won:true,nightmare:false,hist:[]})`); await p.open(url);
+    ok('a game saved after winning at the goal does not win again', await p.ev('moves===1200&&won'));
     await p.ev("(()=>{document.getElementById('open-privacy').click();document.getElementById('pv-delete').click();document.getElementById('pv-close').click()})()");
     ok('Delete saved data removes the stickers', J(await p.ev('stk')) === '{}' && await p.ev("JSON.stringify(Store.get('stickers'))") === '{}');
     ok('no page errors (stickers)', !p.errs.length, p.errs.join());

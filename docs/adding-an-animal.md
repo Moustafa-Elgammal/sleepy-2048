@@ -23,15 +23,17 @@ This file works as it is. Save it as `src/animals/cat.js` and the game gets a ni
 addAnimal({
  id:'cat',one:'cat',many:'Cats',
  vars:{bg1:'#fff5f0',bg2:'#f0f4ff',panel:'#f2c9b8',cell:'#fbe5dc',acc:'#ca4773',accd:'#a32a55',ok:'#198663',okd:'#0d6047'},
- names:['Socks','Ginger','Peaches','Smoky','Mittens','Cocoa','Midnight','Lilac','Bluebell','Rainbow','King','Diamond'],
+ names:['Socks','Ginger','Peaches','Smoky','Mittens','Cocoa','Midnight','Lilac','Bluebell','Rainbow'],
  // one color set per level: [fur, inner ear and cheeks, accessory, tile]
- pal:[['#f4f4f4','#ffc9d6','#ff8fab','#fffaf7'],['#f4a259','#ffd8c2','#4dabf7','#fff3ea'],['#ffc4a8','#ff9fb2','#7c5cff','#fff1ec'],['#a7adba','#f5b6c8','#ffd43b','#f2f4f8'],['#e9d5b5','#f7b2a6','#20c997','#fbf5ec'],['#8a5a3c','#e8a98f','#ff6b6b','#f6ede6'],['#4b4458','#e2a3bd','#63e6be','#efedf4'],['#cdb8ff','#ffb8d9','#ff6fae','#f5f0ff'],['#9cc8f2','#ffc0d6','#ffd43b','#eef6ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff'],['url(#gold)','#ffc9a0','#e03131','#fff8d6'],['url(#diamond)','#ffc0d6','#4dabf7','#e6f4ff']],
- draw(lv,[fur,pink,acc]){const dark=lv===7;
+ pal:[['#f4f4f4','#ffc9d6','#ff8fab','#fffaf7'],['#f4a259','#ffd8c2','#4dabf7','#fff3ea'],['#ffc4a8','#ff9fb2','#7c5cff','#fff1ec'],['#a7adba','#f5b6c8','#ffd43b','#f2f4f8'],['#e9d5b5','#f7b2a6','#20c997','#fbf5ec'],['#8a5a3c','#e8a98f','#ff6b6b','#f6ede6'],['#4b4458','#e2a3bd','#63e6be','#efedf4'],['#cdb8ff','#ffb8d9','#ff6fae','#f5f0ff'],['#9cc8f2','#ffc0d6','#ffd43b','#eef6ff'],['url(#rainbow)','#ffc0d6','#ffffff','#fdf2ff']],
+ // the top levels (King, Diamond...) take their colors from the level
+ top:t=>[t.coat,t.blush,t.spark,t.tile],
+ draw(lv,[fur,pink,acc],t){const dark=lv===7;
   const ear=(x1,x2,x3,cls)=>`<g class="${cls}"><path d="M${x1} 48L${x2} 16L${x3} 40Z" fill="${fur}" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x1+(x2-x1)*.3} 42L${x2} 24L${x3-(x3-x2)*.35} 39Z" fill="${pink}"/></g>`;
   let extra='';
-  if(lv>=3&&lv<11)extra+=bow(68,38,acc);
-  if(lv>=8)extra+=sparkles(lv===12?'#339af0':lv===11?'#ffb300':lv===10?'#da77f2':acc);
-  if(lv>=11)extra+=crown(-17,0,lv===12);
+  if(lv>=3&&!t)extra+=bow(68,38,acc);
+  if(lv>=8)extra+=sparkles(t?t.spark:lv===10?'#da77f2':acc);
+  if(t)extra+=crown(-17,0,t);
   return `<g class="hd">${ear(22,26,46,'el')}${ear(78,74,54,'er')}<circle cx="50" cy="58" r="29" fill="${fur}" stroke="${OL}" stroke-width="2.6"/><ellipse cx="34" cy="66" rx="5" ry="3.2" fill="${pink}" opacity=".85"/><ellipse cx="66" cy="66" rx="5" ry="3.2" fill="${pink}" opacity=".85"/>${eyes(39,61,54,dark)}<path class="ns" d="M46.5 63h7l-3.5 3.5z" fill="#ff8fab" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><path d="M50 66.5v2.5M50 69q-3 3-6 .5M50 69q3 3 6 .5" stroke="${OL}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M18 62l13 2M18 69l13-1M82 62l-13 2M82 69l-13-1" stroke="${dark?'#e9e4f2':OL}" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>${extra}</g>`},
  css:`
   &{animation:wobble 3s ease-in-out infinite}
@@ -54,9 +56,10 @@ These are the options every animal must have. `npm run check` tells you if one i
 | `one` | The name of one animal, like `'cat'`. Used in "New: Mittens cat!" and "Your biggest was Mittens the cat." |
 | `many` | The label in the character picker, like `'Cats'`. 12 letters at most. |
 | `vars` | The page colors while this animal is chosen. All are hex colors, like `'#ca4773'`. See [Colors](#colors). |
-| `names` | 12 names, one per level, from the smallest to the diamond one. Each must be different. The animals call level 11 `'King'` and level 12 `'Diamond'`. |
-| `pal` | 12 color sets, one per level. See [Colors](#colors). |
-| `draw(lv,colors)` | Returns the drawing for level `lv` (1 to 12). See [Drawing](#drawing). |
+| `names` | 10 names, one for each of the animal's own levels, from the smallest up. Each must be different. The top levels are named for you. See [Levels](#levels). |
+| `pal` | 10 color sets, one for each of the animal's own levels. See [Colors](#colors). |
+| `top(t)` | The color set for a top level, made from the level's colors `t`. See [Levels](#levels). |
+| `draw(lv,colors,t)` | Returns the drawing for level `lv`. `t` is the top level, or `null` for the animal's own levels. See [Drawing](#drawing). |
 | a sound | A made-up `voice`, a recording (`sound` and `credit`), or both. See [Sound](#sound). |
 
 ## Optional
@@ -66,8 +69,8 @@ Leave these out and the game uses the default.
 | Option | Default | What it is |
 | --- | --- | --- |
 | `title` | `one` with a capital letter | The title, as in "Cat 2048" and "Cat ladder" |
-| `sub` | "Slide the cats. When two of the **same** cat meet, they become a new, bigger one! Can you reach the **diamond cat**?" | The short text beside the board and in How to play. It may use `<b>`. |
-| `win` | "Diamond cat!" | The heading when a player makes the level 12 tile (4096), which wins the game |
+| `sub` | "Slide the cats. When two of the **same** cat meet, they become a new, bigger one! Can you reach the {goal}?" | The short text beside the board and in How to play. It may use `<b>`. Write `{goal}` where the goal goes: the game puts in its name, like "**diamond cat**", so the text stays right when a level is added. |
+| `win` | The goal's name, like "Diamond cat!" | The heading when a player makes the goal and wins. Leave it out, so it always names the goal. |
 | `order` | 100 | The place in the picker, smallest first. The current animals use 10 to 90, and Numbers is last at 900. Animals with the same number are sorted by id. |
 | `size` | `lv=>Math.min(68+lv*2.8,98)` | How much of the tile the drawing fills, in percent (30 to 100), so animals grow with their level |
 | `css` | none | Animations. See [Moves](#moves). |
@@ -89,13 +92,37 @@ Nightmare mode replaces these with its own dark colors, so you don't need night 
 
 **Easy to read.** Buttons in `acc` and `ok` have white words, so both colors must be dark enough: a contrast of at least **4.5 to 1** with white (the WCAG AA rule for normal text). `accd` and `okd` are the button shadows, so keep them darker still. `bg1` and `bg2` must stay light, so the small grey words on the page are easy to read (4.5 to 1), and the title word in `acc` needs 3 to 1 on them. `npm run check` measures all of this and tells you the number. To fix a color, keep its hue and make it darker (or lighter, for a background) until the check passes. Any contrast checker in a browser shows the same numbers.
 
-**Level colors (`pal`)** are 12 lists of colors, one per level. Your `draw` function receives that level's list, so you choose what each position means. Write it in a comment, like `// [fur, inner ear and cheeks, accessory, tile]`. The 4th color is always the tile background, because the game uses it too.
+**Level colors (`pal`)** are 10 lists of colors, one for each of the animal's own levels. Your `draw` function receives that level's list, so you choose what each position means. Write it in a comment, like `// [fur, inner ear and cheeks, accessory, tile]`. The 4th color is always the tile background, because the game uses it too.
 
-Colors are hex. For the top levels you can also use the shared gradients `url(#rainbow)`, `url(#gold)`, `url(#diamond)` and `url(#ocean)`. The other animals use rainbow at level 10, gold at level 11 and diamond at level 12.
+Colors are hex. You can also use the shared gradients `url(#rainbow)` and `url(#ocean)`. The other animals use rainbow at level 10.
+
+## Levels
+
+Level `lv` is the tile 2 to the power `lv`: level 1 is 2, level 10 is 1024. Those 10 levels are the animal's own. The levels above them are the **top levels**. They are the same for every animal and are listed once, in `TOPS` in [`src/js/top-levels.js`](../src/js/top-levels.js): King (2048) and Diamond (4096). The last one is the goal: making it wins. A level added there (see [Adding a level](adding-a-level.md)) reaches every animal without any change to its file.
+
+So an animal only says how a top level looks on it:
+
+- **Names.** Each top level brings its own name, so tiles say "King cat" and "Diamond cat". To rename one for your animal, add names after the 10th: the butterfly's 11th name, `'Golden'`, makes its King the "Golden butterfly". `names` can also be a function of the level, like Numbers' `names:lv=>2**lv`.
+- **Colors.** `top(t)` returns the color set for top level `t`, in the same order as your `pal` sets. Pick from the level's colors (these are the ones animals use; every field is described in `top-levels.js`):
+
+| Color | What it is | King | Diamond |
+| --- | --- | --- | --- |
+| `t.coat` | The main color, like fur | gold | diamond |
+| `t.tile` | The tile background | pale yellow | pale blue |
+| `t.pale` | Light details: spots, stripes, inner ears | cream | white |
+| `t.blush` | Cheeks and inner ears | peach | pink |
+| `t.mid` | A middle shade, like fins | yellow | blue |
+| `t.deep` | Dark edges, like wing edges | dark orange | dark blue |
+| `t.spark` | Sparkles | orange | blue |
+| `t.solid` | A plain color like the coat, for flat looks | yellow | pale blue |
+| `t.ink` | Dark words, like the Numbers text | brown | dark blue |
+
+  For example `top:t=>[t.coat,t.blush,t.spark,t.tile]` for `[fur, cheeks, accessory, tile]`.
+- **Drawing.** `draw` gets `t` as its third value, and `null` for your own levels. Draw the crown with `crown(dy,dx,t)` and the sparkles in `t.spark`, and leave out what a top level doesn't wear, like the bow (`if(lv>=3&&!t)`). Don't test for level numbers like `lv===11`: they change when a level is added.
 
 ## Drawing
 
-`draw(lv,colors)` returns SVG shapes as text, drawn on a 100 by 100 square. The game puts them inside the `<svg>` for you. Use plain shapes like `<circle>`, `<ellipse>`, `<path>`, `<rect>` and `<g>`. Scripts, images and links are not allowed.
+`draw(lv,colors,t)` returns SVG shapes as text, drawn on a 100 by 100 square. The game puts them inside the `<svg>` for you. Use plain shapes like `<circle>`, `<ellipse>`, `<path>`, `<rect>` and `<g>`. Scripts, images and links are not allowed.
 
 These helpers keep the animals looking like one family:
 
@@ -105,14 +132,14 @@ These helpers keep the animals looking like one family:
 | `eyes(x1,x2,y,dark)` | Two eyes that blink, at `(x1,y)` and `(x2,y)`. Set `dark` to `true` on a dark-colored level, so the eyes are white with dark pupils. |
 | `bow(x,y,color)` | A small bow centered at `(x,y)` |
 | `sparkles(color)` | Four twinkling dots in the corners |
-| `crown(dy,dx,dia)` | The golden crown, moved down by `dy` and right by `dx` (both can be negative). With `dia` set to `true`, the diamond crown. |
+| `crown(dy,dx,t)` | The crown of top level `t`, moved down by `dy` and right by `dx` (both can be negative) |
 
 Most animals follow the same pattern, so players can see the levels grow:
 
 - a new color each level, and the drawing gets a little bigger (`size`)
 - a bow from level 3, and small dots from level 5
 - sparkles from level 8
-- rainbow at level 10, gold with a crown at level 11, diamond with the diamond crown at level 12
+- rainbow at level 10, then every top level in its coat with its crown
 
 `npm run check` makes sure every level draws, every level looks different, no color is missing (it would show up as "undefined"), and every tag is closed.
 
@@ -162,7 +189,7 @@ The animal makes its sound when a player reaches a new level, taps a tile or pic
 
 - `t`: the time to start, which you pass on to `tone` and `burst`
 - `p`: a pitch factor. It is about 1.15 at level 1 and gets lower for bigger levels and in Nightmare, so multiply every pitch by it.
-- `L`: the level, 1 to 12
+- `L`: the level, from 1 up to the goal
 
 Build the sound from two helpers:
 
@@ -182,9 +209,9 @@ If an animal has both, the voice plays whenever the recording can't load.
 
 - the file runs, calls `addAnimal` once, and has no unknown or misspelled options
 - the id matches the file name, and the picker label is short and not used by another animal
-- 12 different names, 12 color sets, all page colors, and real colors everywhere
+- 10 names and 10 color sets, `top(t)` for the top levels, different names for every level, all page colors, and real colors everywhere
 - white words are easy to read on `acc` and `ok`, and the page background is light enough for the small grey words
-- all 12 drawings work, look different, have no missing colors and no broken tags
+- every level, top levels included, draws, and the drawings work, look different, have no missing colors and no broken tags
 - the animations only change this animal, use moves that exist, and move parts that are in the drawing
 - a voice makes a sound at every level, and a recording exists, is an MP3 under 100 KB, has a free license in `credit` and is listed in CREDITS.md
 
@@ -196,7 +223,9 @@ It can't see what the animal looks or sounds like, so always play with it too.
 | --- | --- |
 | `id must be 'cat', the same as the file name` | Make `id` and the file name the same |
 | `unknown option "nmaes"` | A name is misspelled. The message lists the allowed ones. |
-| `needs 12 names, one per level (found 11)` | Add the missing name |
+| `needs 10 names, one per level (found 9)` | Add the missing name. With more than 10, the extra ones rename the top levels; there can't be more names than levels. |
+| `needs top(t), which gives the colors of the top levels` | Add `top`, see [Levels](#levels) |
+| `sub must name the goal with {goal}` | Write `{goal}` in `sub` where the goal's name goes |
 | `vars needs these page colors as hex` | Add the colors it lists, written like `'#ca4773'` |
 | `vars.acc #f2994a is too light: white words on it are hard to read (contrast 2.22 to 1, needs at least 4.5 to 1)` | Pick a darker `acc` (or `ok`) with the same hue, like `'#b26202'`, and make `accd` (or `okd`) darker than that |
 | `vars.bg1 ... is too dark: the small grey words on the page are hard to read` | Pick a lighter `bg1` or `bg2` |
@@ -216,7 +245,7 @@ It can't see what the animal looks or sounds like, so always play with it too.
 
 Run `npm run dev`, open http://localhost:8080 and pick the new animal. Then check:
 
-- every level: play a while, or use the ladder under the picker, which shows all 12 looks
+- every level: play a while, or use the ladder under the picker, which shows every look
 - the moves, the sound (tap a tile) and the win heading
 - Nightmare mode: the animal should still look friendly on the dark page
 - the keyboard: press Tab to reach your animal in the picker and Enter to pick it
@@ -224,7 +253,7 @@ Run `npm run dev`, open http://localhost:8080 and pick the new animal. Then chec
 
 ## Stickers
 
-Every animal gets its own 12 stickers automatically, one per level, in the sticker book. There is nothing to add. They use your drawings, so make each level easy to tell apart.
+Every animal gets its own stickers automatically, one per level, top levels included, in the sticker book. There is nothing to add. They use your drawings, so make each level easy to tell apart.
 
 ## Changing or removing an animal
 

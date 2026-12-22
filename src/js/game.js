@@ -1,5 +1,5 @@
 /* Sleepy 2048 - game state, board rendering and UI wiring.
- * Depends on: themes.js (T, animals, theme, bf, bfT, TH, nm, $) with the files in src/animals/, engine.js (sim, idx, lg, adversary, solveMove),
+ * Depends on: top-levels.js (LV), themes.js (T, animals, theme, bf, bfT, TH, nm, $) with the files in src/animals/, engine.js (sim, idx, lg, adversary, solveMove),
  * audio.js (voice, popSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
  * Load order is set in index.html.
  */
@@ -7,7 +7,7 @@
 let grid,els,score=0,moves=0,over=false,won=false,nid=1,nightmare=false,best=0,hist=[],topLv=1;
 let solving=false,solveT=null;
 // stickers: per animal id, a number whose bits are the levels earned (bit 0 = level 1). stkNew counts the ones not seen in the book yet.
-let stk={},stkNew=0,diaNew=false;
+let stk={},stkNew=0,goalNew=false;
 const flat=()=>grid.map(t=>t?t.v:0);
 // a drawing inside something that already has a name: screen readers skip the drawing itself
 const hid=svg=>svg.replace('<svg ','<svg aria-hidden="true" ');
@@ -42,10 +42,10 @@ function paint(t){const e=els[t.id];e.style.transform=`translate(${t.c*100}%,${t
 function board(){const inn=$('inner');inn.innerHTML='';for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bg';b.style.transform=`translate(${(i%4)*100}%,${Math.floor(i/4)*100}%)`;b.innerHTML='<i></i>';inn.appendChild(b)}els={}}
 function load(vals){board();grid=Array(16).fill(null);vals.forEach((v,i)=>{if(v)grid[i]=mk(Math.floor(i/4),i%4,v)})}
 function init(){stopSolve();board();
-  grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;diaNew=false;
+  grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;goalNew=false;
   for(let k=0;k<2;k++)spawn(true);earn(1);ui();$('msg').classList.remove('show');saveGame()}
-function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));over=false;diaNew=false;
-  // the win used to be at 2048: a game saved after that win has not won yet if it has no 4096
+function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));over=false;goalNew=false;
+  // a game marked as won with no tile at the goal (the goal is the last top level) can win again
   won=!!g.won&&topLv>=LV;
   hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];$('msg').classList.remove('show');$('hint').classList.remove('show');
   earn(1);ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false)}
@@ -85,7 +85,7 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
   let newTop=0,fresh=0;
   grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv<=LV&&earn(lv))fresh=Math.max(fresh,lv);if(lv>topLv){topLv=lv;newTop=lv}if(lv===LV&&!won){won=true;setTimeout(()=>end(true),300)}}}});
   if(fresh>=2&&fresh<LV)toast(fresh,true);else if(newTop>=3&&newTop<LV)toast(newTop);
-  if(fresh===LV)diaNew=true;
+  if(fresh===LV)goalNew=true;
   if(fresh>=2)stickerSnd();
   if(newTop>=2)voice(theme,newTop);else if(dead.length)popSnd(Math.max(...dead.map(([,l])=>lg(l.v))));
   score+=gain;moves++;if(score>best)best=score;
@@ -93,7 +93,7 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
 function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);score=h.score;moves=h.moves;topLv=h.topLv;over=false;$('msg').classList.remove('show');$('hint').classList.remove('show');ui();saveGame()}
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=nightmare?'The nightmare got you!':'No more moves!';$('ms').textContent=TH().one?`Great try! Your biggest was ${nm(topLv)} the ${TH().one}.`:`Great try! Your biggest number was ${nm(topLv)}.`}
-  else{$('mbf').innerHTML=bf(LV);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'+(diaNew?' The diamond sticker is in your book!':'')}}
+  else{$('mbf').innerHTML=bf(LV);$('mt').textContent=TH().win;$('ms').textContent='You did it! Amazing!'+(goalNew?` The ${nm(LV).toLowerCase()} sticker is in your book!`:'')}}
 function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
   ui();$('msg').classList.add('show');endText();say($('mt').textContent+' '+$('ms').textContent);
   // keyboard players land on the next step: Keep going after a win, Play again when the game is over

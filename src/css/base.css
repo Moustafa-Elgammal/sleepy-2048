@@ -82,7 +82,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 .t.pop>div{animation:pop .22s ease-out}
 .t.new>div{animation:ap .25s ease-out}
 
-/* the ladder: every look from smallest to diamond */
+/* the ladder: every look from the smallest to the goal */
 .evo-t{margin:0 0 5px;font-weight:700;font-size:13px;display:none}
 #evo{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:4px 8px;border:2px solid var(--panel)}
 #evo .mini{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.25;transition:opacity .3s}
@@ -217,12 +217,10 @@ dialog summary{cursor:pointer;font-weight:700}
 .st.got:nth-child(2n){transform:rotate(3deg)}
 .st.got:nth-child(3n){transform:rotate(-1deg)}
 .st.got svg.bf{filter:none;opacity:1}
-.st.got svg.bf.glow{filter:drop-shadow(0 0 4px #ffd54f)}
-.st.got svg.bf.glow.dia{filter:drop-shadow(0 0 4px #74c0fc)}
+.st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
 body.hard .st svg.bf{filter:brightness(0) invert(1)}
 body.hard .st.got svg.bf{filter:none}
-body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px #ffd54f)}
-body.hard .st.got svg.bf.glow.dia{filter:drop-shadow(0 0 4px #74c0fc)}
+body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
 #credits h3{margin:12px 0 0;font-size:15px}
 #credits a{display:inline-block;padding:6px 0;color:var(--acc);font-weight:700;overflow-wrap:anywhere}
 #help .ver{font-size:12px;color:var(--mut)}
@@ -236,8 +234,8 @@ body.hard .st.got svg.bf.glow.dia{filter:drop-shadow(0 0 4px #74c0fc)}
 /* keyboard focus: a ring in the text color, so it shows on every button color and in both modes */
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .pick.many button:focus-visible{outline-offset:-3px}
-/* the "diamond" words in the help text: dark enough to read on the light pages */
-.dia{color:#1864ab}
+/* the goal's name in the help text, in its colors from TOPS in js/top-levels.js (npm run check measures them on every page) */
+.goal{color:var(--ink)}
 
 /* ---------- Nightmare mode: night colors and a spooky frame ----------
  * Dream mode never shows any of this. The moving parts (eyes, ghosts, bats, spider...) are in css/animations.css. */
@@ -246,7 +244,7 @@ body.hard{--bg1:#120a1c;--bg2:#2b0d22;--panel:#3b2352;--cell:#23142f;--text:#f1e
 body.hard button.g{color:#0f2418}
 /* the night pink is too light for white words, so its buttons get dark words, like the green ones */
 body.hard button.p,body.hard .seg button.on,body.hard .badge{color:#120a1c}
-body.hard .dia{color:#74c0fc}
+body.hard .goal{color:var(--night)}
 body.hard .seg button[data-m="1"].on{background:var(--acc);box-shadow:0 0 14px rgba(255,59,107,.7)}
 body.hard h1 span{text-shadow:0 0 10px rgba(255,59,107,.8)}
 body.hard .t>div{filter:saturate(.7) brightness(.88);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 14px rgba(140,80,255,.25)}

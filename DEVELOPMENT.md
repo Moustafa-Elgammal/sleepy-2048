@@ -1,6 +1,6 @@
 # Developer guide
 
-How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md).
+How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md), and to add a level, [Adding a level](docs/adding-a-level.md).
 
 The game is plain HTML, CSS and JavaScript, with no frameworks and no dependencies. There is nothing to install except [Node.js](https://nodejs.org/) 26 (the version in `.nvmrc`; 22 or newer works), which runs the small build scripts and tests.
 
@@ -45,6 +45,7 @@ src/                     the website (copied to dist/ by the build)
   css/animations.css     all animations
   animals/               one file per animal: names, colors, drawing, moves and sound
   js/storage.js          saving, only with the player's consent
+  js/top-levels.js       the top levels (King, Diamond...), the same for every animal: add a level here
   js/themes.js           shared drawing helpers, addAnimal() and loading the animals
   js/engine.js           board logic, Nightmare opponent, Hint and Auto play
   js/audio.js            sound effects and music
@@ -54,6 +55,8 @@ src/                     the website (copied to dist/ by the build)
   assets/sounds/         recordings
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
+  adding-an-animal.md    how to add an animal
+  adding-a-level.md      how to add a top level
 tests/                   npm test: one file per area, helpers in lib.mjs
 scripts/
   build.mjs              builds dist/ (see How it works)
@@ -68,9 +71,11 @@ The code style is compact. Please match it instead of reformatting whole files.
 
 ## How it works
 
-**The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
+**The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `top-levels.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
 
-**The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game. So that a first visit doesn't wait for the list and then for the animals, the build adds preload links for both to `dist/index.html`, and the browser downloads them together with the page.
+**The levels.** Level `lv` is the tile 2 to the power `lv`. Levels 1 to `OWN` (10) are each animal's own looks. The levels above are the **top levels**, the same for every animal, listed in `TOPS` in `top-levels.js`: King (2048), then Diamond (4096). The last one is the goal, and making it wins. `LV` is the number of levels. The game, the checks and the tests all read these from `top-levels.js`, so no other file counts levels. Stickers are saved by level number, so levels are only ever added at the end of `TOPS`.
+
+**The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults, adds the top levels (their names from `TOPS`, their colors from the animal's `top(t)`), and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game. So that a first visit doesn't wait for the list and then for the animals, the build adds preload links for both to `dist/index.html`, and the browser downloads them together with the page.
 
 **The build** (`npm run build` or `npm run dev`):
 
@@ -87,10 +92,19 @@ Nothing generated is saved in `src/`, so `dist/` is never committed.
 Every animal is one file in `src/animals/`, and adding one means adding a file:
 
 1. Create `src/animals/cat.js`, starting from the example in the guide or from an animal that is close to yours.
-2. Run `npm run check`. It draws all 11 looks, tries the sound, and says exactly what is missing.
+2. Run `npm run check`. It draws every level, tries the sound, and says exactly what is missing.
 3. Run `npm run dev` and play with it.
 
 **[Adding an animal](docs/adding-an-animal.md)** is the full guide. It has a complete example that works as it is, every option, the drawing helpers and moves, sounds, and what to do when the check says no.
+
+## Add a level
+
+Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (2048) and Diamond (4096), are the same for every animal and live in one file, `src/js/top-levels.js`. The last one is the goal that wins the game.
+
+1. Add an entry at the end of `TOPS` in `src/js/top-levels.js`, with its name and colors.
+2. Run `npm run check` and `npm test`, then `npm run dev` and look at it on every animal.
+
+No animal file changes: every animal, the stickers, the ladder, the win and the texts follow. **[Adding a level](docs/adding-a-level.md)** is the full guide, with an example.
 
 ## Add a recording
 
@@ -110,8 +124,9 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 
 | Test file | What it checks |
 | --- | --- |
-| `animals` | The animal check accepts the example cat and catches each mistake in the guide |
-| `stickers` | Earning stickers, the sticker book, the golden sticker, and what is saved with and without consent |
+| `animals` | The animal check accepts the example cat and catches each mistake in the guide; a new top level passes for every animal, and a broken one is caught |
+| `stickers` | Earning stickers, the sticker book, the goal's win and sticker, and what is saved with and without consent |
+| `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, and fits the sticker book and the phone ladder |
 | `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD and swipes |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
@@ -128,7 +143,7 @@ The tests can't hold a real phone or listen like a person, so also run `npm run 
 - Dream and Nightmare modes, Hint, Undo and Auto play
 - the keyboard only: Tab through every button (each shows a ring), press Enter or Space, and close every window with Escape. Focus should go back to the button that opened it.
 - a screen reader, or the Accessibility pane in the browser's developer tools: buttons have names, and new stickers, hints and the end of a game are read out
-- every animal in the picker, including the ladder of 11 looks
+- every animal in the picker, including its ladder of every look
 - tapping tiles to hear them, and the Sound and Music buttons
 - a first visit with **No thanks** (nothing is saved except that choice) and with **Allow saving** (a reload brings the board back)
 - offline: load the game once, turn off the network in the browser's developer tools, then reload
