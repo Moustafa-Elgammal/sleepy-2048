@@ -152,7 +152,7 @@ function buildPicker(){$('pick').classList.toggle('many',animals().length>8);
 $('pick').innerHTML=animals().map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span aria-hidden="true">${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);voice(b.dataset.t,3)});
 // Credits window: recordings from the animal files first, then the sounds made inside the game (the recordings' own credits stay as written)
-(()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),li=(b,s,en)=>{const e=document.createElement('li'),h=document.createElement('b'),c=document.createElement(en?'bdi':'span');e.className='own';h.textContent=b+':';c.textContent=s;if(en)c.lang='en';e.append(h,' ',c);return e};
+(()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),li=(b,s,en)=>{const e=document.createElement('li'),h=document.createElement('b'),c=document.createElement(en?'bdi':'span');e.className='own';h.textContent=b+tx('colon');c.textContent=s;if(en)c.lang='en';e.append(h,' ',c);return e};
   ul.querySelectorAll('.own').forEach(e=>e.remove());
   ul.prepend(...animals().filter(k=>T[k].sound).map(k=>li(T[k].title,T[k].credit,true)));
   ul.append(li(cap(list([...own,tx('credits.music')])),tx('credits.inside')))})()}

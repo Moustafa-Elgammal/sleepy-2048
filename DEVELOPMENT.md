@@ -45,7 +45,7 @@ src/                     the website (copied to dist/ by the build)
   css/base.css           layout and colors
   css/animations.css     all animations
   animals/               one file per animal: names, colors, drawing, moves and sound
-  lang/                  one file per language: en.js (the game's English messages), ar.js...
+  lang/                  one file per language: en.js (the game's English messages), ar.js, fr.js...
   js/storage.js          saving, only with the player's consent
   js/i18n.js             languages: tx() gives a text in the chosen language, addLang(), setLang()
   js/top-levels.js       the top levels (King, Diamond...), the same for every animal: add a level here
@@ -169,7 +169,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | Test file | What it checks |
 | --- | --- |
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide; a new top level passes for every animal, and a broken one is caught |
-| `i18n` | An Arabic browser starts in Arabic, every text is translated, the animals' words, the Language window, the saved choice, right to left with the board's real directions, and Arabic fits the screen |
+| `i18n` | An Arabic or French browser starts in its language, every text is translated, the animals' words (masculine and feminine), the Language window, the saved choice, right to left with the board's real directions, and every language fits the screen |
 | `langs` | The language check accepts the game's languages and catches each mistake in the guide |
 | `stickers` | Earning stickers, the sticker book, the goal's win and sticker, a complete row's celebration and ribbon, and what is saved with and without consent |
 | `consent` | Asked again after a new privacy text: "Allow saving" brings back the old stickers, best scores, games and settings, before or after playing; "No thanks" deletes them; a first-time player is not changed |

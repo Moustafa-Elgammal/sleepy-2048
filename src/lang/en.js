@@ -15,6 +15,8 @@ addLang({
     // joining words: "King bear, Diamond bear and Star bear"
     'list.sep': ', ',
     'list.and': ' and ',
+    // after a label, like "Bunny:" in Credits and "Sound: On" (French puts a space before it)
+    'colon': ':',
     // How to play names the top levels and the goal
     'help.top': (v) => `The biggest ones are ${v.tops}. Make ${v.one ? 'the ' : ''}<b>${v.goal}</b> to win, then keep going if you like!`,
     'board.reversed': 'In Nightmare they are reversed: up moves the tiles down, left moves them right.',

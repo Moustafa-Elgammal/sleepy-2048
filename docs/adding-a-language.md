@@ -1,6 +1,6 @@
 # Adding a language
 
-Sleepy 2048 speaks English and Arabic. Every language is one file in `src/lang/`, like `src/lang/ar.js`. To add a language, you add a file. There is no list to update: the build finds every file in that folder and adds it to the game.
+Sleepy 2048 speaks English, Arabic and French. Every language is one file in `src/lang/`, like `src/lang/ar.js` or `src/lang/fr.js`. To add a language, you add a file. There is no list to update: the build finds every file in that folder and adds it to the game.
 
 The game starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists every language in its own words.
 
@@ -64,6 +64,7 @@ addLang({
 - Keep the HTML of the English: `<b>` stays `<b>`. The check stops you from adding tags the English doesn't have.
 - `{name}` in a text is filled in by the game. Use the same ones as the English. Texts about an animal may use any of its words: `{name}` (a level's name, "Rosy"), `{one}` ("bunny"), `{look}` (the two together, "Rosy bunny"), `{many}` ("Bunnies") and `{title}` ("Bunny"). This lets a language put the words in its own order.
 - A text may be a function of those words, like `'help.top'` in `en.js`, when the grammar needs more than a pattern.
+- Follow the language's own punctuation. French puts a space before `:`, `!`, `?` and `;`: `src/lang/fr.js` makes it a no-break space, so the sign never starts a line alone. The `colon` text is the colon after a label, like "Bunny:" in the Credits window.
 - Brand and product names stay as they are: Sleepy 2048, Claude, Anthropic, GitHub, iPhone, Android, WASD.
 - The sound credits in the Credits window stay in English, because they are the recordings' license details.
 - Keep the words simple: the players are children.
@@ -82,9 +83,9 @@ Each animal needs:
 | `form` | Optional. Which word of a top level in `tops` this animal uses (0 is the first). | `1` for feminine animals |
 | `win` | Optional. The win heading. The default is the goal's name and "!". | |
 
-A tile is named by its **look**: the level's name and the animal together. In English that is the name, then the animal ("Rosy bunny"). A language can change the order with `look`. Arabic puts the animal first ("أرنب وردي").
+A tile is named by its **look**: the level's name and the animal together. In English that is the name, then the animal ("Rosy bunny"). A language can change the order with `look`. Arabic and French put the animal first ("أرنب وردي", "lapin rose").
 
-In some languages the words change with the animal. In Arabic, the level's name is an adjective that is masculine or feminine like the animal ("دب ماسي", "بقرة ماسية"). So `tops` gives a list for each top level, `[masculine, feminine]`, and the feminine animals have `form: 1`. Their own `names` are already written in the right form.
+In some languages the words change with the animal. In Arabic, the level's name is an adjective that is masculine or feminine like the animal ("دب ماسي", "بقرة ماسية"). So `tops` gives a list for each top level, `[masculine, feminine]`, and the feminine animals have `form: 1`. Their own `names` are already written in the right form. French does the same: "lapin royal", "vache royale". When a word is the same for every animal, like "de diamant", give just the word.
 
 The ladder and the sticker book name a level by its name alone ("Rosy"). When a name can't stand alone, like an Arabic adjective, set `bare: false`, and they use the whole look instead.
 
@@ -92,7 +93,7 @@ The ladder and the sticker book name a level by its name alone ("Rosy"). When a 
 
 English uses Comic Sans, which has only Latin letters. The game brings its own font for Arabic, Baloo Bhaijaan 2, in `src/assets/fonts/`, so Arabic looks and fits the same on every device.
 
-A language with Latin letters (French, Spanish...) needs nothing more. For another alphabet, check how it looks on a phone and on Linux. If it takes much more room or looks very different there, add a free font for it the same way:
+A language with Latin letters needs nothing more. French is one: `src/lang/fr.js` has no font of its own. For another alphabet, check how it looks on a phone and on Linux. If it takes much more room or looks very different there, add a free font for it the same way:
 
 1. Keep only its letters, as WOFF2, so it stays small (`pyftsubset` from fonttools does this).
 2. Put it in `src/assets/fonts/` with its license file, and list it in [CREDITS.md](../CREDITS.md). The check fails until it's listed.

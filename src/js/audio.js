@@ -77,6 +77,6 @@ function musicTick(){if(!musicOn||!AC)return;while(nextBar<AC.currentTime+1.5){b
 function startMusic(){if(!ac())return;musicBus();const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setValueAtTime(MUS.out.gain.value,t);MUS.out.gain.linearRampToValueAtTime(.5,t+2.5);
  if(nextBar<t)nextBar=t+.1;clearInterval(musicT);musicT=setInterval(musicTick,250);musicTick()}
 function stopMusic(){clearInterval(musicT);musicT=null;if(!AC||!MUS)return;const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setValueAtTime(MUS.out.gain.value,t);MUS.out.gain.linearRampToValueAtTime(0,t+1.2);nextBar=0}
-function togBtn(b,on){b.classList.toggle('g',on);b.setAttribute('aria-pressed',on);b.title=b.getAttribute('aria-label')+': '+tx(on?'on':'off')}
+function togBtn(b,on){b.classList.toggle('g',on);b.setAttribute('aria-pressed',on);b.title=b.getAttribute('aria-label')+tx('colon')+' '+tx(on?'on':'off')}
 function musicBtn(){togBtn($('mus'),musicOn)}
 function soundBtn(){togBtn($('snd'),soundOn)}
