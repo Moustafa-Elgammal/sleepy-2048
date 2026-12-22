@@ -56,6 +56,7 @@ src/                     the website (copied to dist/ by the build)
   js/consent.js          consent banner and Privacy & storage dialog
   js/pwa.js              install button and update message
   assets/sounds/         recordings
+  assets/fonts/          the Arabic letters' font (Baloo Bhaijaan 2) and its license
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
   screenshots/           the README pictures, made by npm run screenshots

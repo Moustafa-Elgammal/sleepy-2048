@@ -7,8 +7,8 @@ import { root, browserTest, serve, copyDist, wait } from './lib.mjs';
 
 const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 800]];
 // the smallest board we accept (px). On a Mac with Comic Sans the boards are 243, 336, 366, 374 and 602.
-// Linux (and Android) have no Comic Sans and use wider fonts: there the links at the bottom take two lines,
-// and the boards are about 214, 284, 366, 374 and 600. A control row that wraps again costs about 50px, which these catch.
+// Linux (and Android) have no Comic Sans and use wider fonts: the links at the bottom shrink a little to stay on one row (fitFoot),
+// but other rows are taller, and the boards are smaller. A control row that wraps again costs about 50px, which these catch.
 const MIN_BOARD = { '320x568': 200, '360x640': 270, '390x844': 340, '844x390': 330, '1280x800': 540 };
 const J = JSON.stringify;
 

@@ -143,8 +143,17 @@ function langBtn(){const b=$('open-langs'),n=LANGS[lang].name;b.hidden=langList(
 function buildLangs(){const l=$('langs-list');l.innerHTML=langList().map(c=>`<button type="button" data-l="${c}" lang="${c}" dir="${LANGS[c].dir||'ltr'}" class="${c===lang?'on':''}" aria-pressed="${c===lang}">${LANGS[c].name}</button>`).join('');
   l.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=$('langs');d.close?d.close():d.removeAttribute('open');setLanguage(b.dataset.l)})}
 // writes the whole game again in another language; the board, the game and the stickers stay as they are
+// narrow phones: the links at the bottom stay on one row. Fonts differ by phone and language (Comic Sans has no Arabic),
+// so if they wrap, their words shrink half a pixel at a time, down to 9px; if even that doesn't fit, they keep their size on two rows
+const foot=document.querySelector('footer');
+function fitFoot(){foot.style.removeProperty('--ff');if(innerWidth>420)return;
+  const bs=[...foot.querySelectorAll('button:not([hidden])')],rows=()=>new Set(bs.map(b=>{const r=b.getBoundingClientRect();return Math.round((r.top+r.bottom)/8)})).size;
+  if(rows()<2)return;for(let s=parseFloat(getComputedStyle(bs[0]).fontSize)-.5;s>=9;s-=.5){foot.style.setProperty('--ff',s+'px');if(rows()<2)return}foot.style.removeProperty('--ff')}
+// again when the screen turns, the language changes, Install app shows up or a font finishes loading
+addEventListener('resize',fitFoot);let footW=0;new ResizeObserver(()=>{const w=innerWidth+'/'+foot.querySelectorAll('button:not([hidden])').length+'/'+lang;if(w!==footW){footW=w;fitFoot()}}).observe(foot);
+document.fonts?.addEventListener?.('loadingdone',fitFoot);
 function setLanguage(c){setLang(c);animalWords();langBtn();buildPicker();setMode(nightmare);stkBadge();soundBtn();musicBtn();
-  if(solving)$('solve').textContent=tx('stop');setTheme(theme);say(tx('langs.now'))}
+  if(solving)$('solve').textContent=tx('stop');setTheme(theme);fitFoot();say(tx('langs.now'))}
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};

@@ -4,7 +4,7 @@
 // 4. no external URLs in src (the game must work offline and load nothing from other sites);
 //    plain links that the player taps, <a href="https://...">, are fine because they load nothing
 // 5. every animal in src/animals/ has what it needs (scripts/animals.mjs)
-// 6. every recording is listed in CREDITS.md
+// 6. every recording and font is listed in CREDITS.md
 // 7. every language in src/lang/ has every text and the words of every animal (scripts/langs.mjs)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -49,6 +49,9 @@ errors.push(...langs.errors);
 const credits = readFileSync(join(src, '../CREDITS.md'), 'utf8');
 for (const f of readdirSync(join(src, 'assets/sounds')).filter((f) => !f.startsWith('.'))) {
   if (!credits.includes(`\`${f}\``)) errors.push(`Recording src/assets/sounds/${f} is not listed in CREDITS.md (add its source, author and license)`);
+}
+for (const f of readdirSync(join(src, 'assets/fonts')).filter((f) => /\.(woff2?|ttf|otf)$/.test(f))) {
+  if (!credits.includes(`\`${f}\``)) errors.push(`Font src/assets/fonts/${f} is not listed in CREDITS.md (add its source, author and license, and its license file next to it)`);
 }
 
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

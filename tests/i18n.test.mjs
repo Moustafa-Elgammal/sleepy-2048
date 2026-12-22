@@ -1,7 +1,7 @@
 // Languages: the game starts in the browser's language (Arabic here) or the saved one, every text is translated,
 // the Language window switches languages, Arabic reads right to left while the board and the keys keep their real directions,
 // the animals' words follow the language, and Arabic fits the screen like English.
-import { browserTest, wait, until, NO_SW } from './lib.mjs';
+import { browserTest, wait, until, NO_SW, NO_INSTALL_PROMPT } from './lib.mjs';
 
 const J = JSON.stringify;
 // a browser whose languages are Arabic first
@@ -56,6 +56,8 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('the right arrow slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
     await p.ev("setMode(true)"); await put(p, '2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0'); await p.key('ArrowLeft'); r = await after(p);
     ok('Nightmare still reverses the keys: left slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    r = await p.ev(`(async()=>{await document.fonts.ready;return {loaded:document.fonts.check('16px "Sleepy Arabic"','ا'),file:[...document.fonts].some(f=>f.family.replace(/"/g,'')==='Sleepy Arabic'&&f.status==='loaded')}})()`);
+    ok('Arabic letters use the game\'s own font (Baloo Bhaijaan 2), the same on every device', r.loaded && r.file, J(r));
     ok('the board tells screen readers about Nightmare in Arabic', /في الكابوس/.test(await p.ev("document.getElementById('board').getAttribute('aria-label')")));
     await p.ev("setMode(false)");
 
@@ -94,18 +96,28 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
-  // ---- Arabic fits the screen like English: no scrolling, the footer on one row on phones, and the board just as big
+  // ---- Arabic fits the screen like English: no scrolling, the footer on one row on phones, and the board just as big.
+  // Install app is kept away here (Chrome on Linux offers it at random times); the next part shows it on purpose
   for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 800]]) {
-    const p = await tab({ w, h }); await p.open(url);
+    const p = await tab({ w, h, stub: NO_INSTALL_PROMPT + NO_SW }); await p.open(url);
     const size = "(()=>{const f=[...document.querySelectorAll('footer button:not([hidden])')].map(b=>{const r=b.getBoundingClientRect();return Math.round((r.top+r.bottom)/8)});return {board:Math.round(document.getElementById('board').getBoundingClientRect().width),rows:new Set(f).size,scroll:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1}})()";
     const en = await p.ev(size);
     await p.ev("setLanguage('ar')"); await p.ev(wait(300));
     const ar = await p.ev(size);
     ok(`${w}x${h}: Arabic fits one screen, with a board as big as in English`, !ar.scroll && ar.board >= en.board - 3, J({ en, ar }));
-    // on a Mac (Comic Sans) the links are one row on phones; Linux and Android fonts are wider and take two in English too
-    if (w < 600) ok(`${w}x${h}: the links at the bottom take no more rows in Arabic than in English`, ar.rows <= en.rows && en.rows <= 2, J({ en, ar }));
+    if (w < 600) ok(`${w}x${h}: the links at the bottom stay on one row in both languages`, en.rows === 1 && ar.rows === 1, J({ en, ar }));
     await p.shot(`i18n-ar-${w}x${h}`);
     ok(`${w}x${h}: no page errors`, !p.errs.length, p.errs.join());
+    p.close();
+  }
+
+  // ---- a wider font (Android, Linux) and Install app: the links' words shrink a little so they stay on one row
+  for (const l of ['en', 'ar']) {
+    const p = await tab({ w: 360, h: 640, stub: NO_INSTALL_PROMPT + NO_SW }); await p.open(url);
+    const r = await p.ev(`(async()=>{setLanguage('${l}');document.body.style.fontFamily='"Sleepy Arabic",Verdana,"DejaVu Sans",sans-serif';document.getElementById('install').hidden=false;
+      dispatchEvent(new Event('resize'));await ${wait(300)};const bs=[...document.querySelectorAll('footer button:not([hidden])')];
+      return {rows:new Set(bs.map(b=>{const r=b.getBoundingClientRect();return Math.round((r.top+r.bottom)/8)})).size,n:bs.length,size:parseFloat(getComputedStyle(bs[0]).fontSize)}})()`);
+    ok(`${l}: with a wide font and Install app, the five links stay on one row, at 9px or more`, r.rows === 1 && r.n === 5 && r.size >= 9, J(r));
     p.close();
   }
 });

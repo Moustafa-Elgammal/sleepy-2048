@@ -54,6 +54,8 @@ addLang({
     'credits.owl': 'البومة والذئب:',
     'credits.door': 'صرير الباب:',
     'credits.crow': 'الغراب:',
+    'credits.fonts': 'الخط',
+    'credits.arabic': 'الحروف العربية:',
     'close': 'إغلاق',
     'stickers.title': 'كتاب ملصقاتي',
     'langs': 'اللغة',

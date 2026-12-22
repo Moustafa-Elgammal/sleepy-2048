@@ -88,6 +88,16 @@ In some languages the words change with the animal. In Arabic, the level's name 
 
 The ladder and the sticker book name a level by its name alone ("Rosy"). When a name can't stand alone, like an Arabic adjective, set `bare: false`, and they use the whole look instead.
 
+## Letters
+
+English uses Comic Sans, which has only Latin letters. The game brings its own font for Arabic, Baloo Bhaijaan 2, in `src/assets/fonts/`, so Arabic looks and fits the same on every device.
+
+A language with Latin letters (French, Spanish...) needs nothing more. For another alphabet, check how it looks on a phone and on Linux. If it takes much more room or looks very different there, add a free font for it the same way:
+
+1. Keep only its letters, as WOFF2, so it stays small (`pyftsubset` from fonttools does this).
+2. Put it in `src/assets/fonts/` with its license file, and list it in [CREDITS.md](../CREDITS.md). The check fails until it's listed.
+3. Add an `@font-face` to the top of `src/css/base.css`, with a `unicode-range` for its letters, and put its name first in the `font-family` of `body`. Only pages with those letters download it.
+
 ## Right to left
 
 With `dir: 'rtl'`, the page mirrors itself: the panels swap sides, and words read from the right. Some things keep their real directions, because they are about the screen, not the words:

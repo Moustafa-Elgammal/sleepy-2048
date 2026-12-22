@@ -25,6 +25,14 @@ The National Park Service (NPS) sound libraries state that their files are in th
 | `fish.mp3` | [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) (`bubbles-single2.wav`), OpenGameArt | BMacZero | CC0 |
 | `crow.mp3` | [Crow caw](https://opengameart.org/content/crow-caw), OpenGameArt | zeroisnotnull | CC0 |
 
+## Fonts (in `src/assets/fonts/`)
+
+English uses the fonts already on the player's device (Comic Sans, or a rounded font where it's missing). Arabic letters come with the game, so they look the same on every device.
+
+| File | Font | Author | License |
+| --- | --- | --- | --- |
+| `baloo-bhaijaan-2-arabic.woff2` | [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2) (only its Arabic letters, as WOFF2) | Ek Type (The Baloo 2 Project Authors) | [SIL Open Font License 1.1](src/assets/fonts/OFL.txt) |
+
 ## Made for this project
 
 - All character drawings (butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish, numbers) are original SVG drawn in code (one file per animal in `src/animals/`).
