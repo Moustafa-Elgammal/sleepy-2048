@@ -27,7 +27,9 @@ try {
   ok('the first visit does not reload itself', loads === 1, `${loads} loads`);
   await p.ev("document.getElementById('cs-yes').click()");
   await p.ev('(()=>{for(let i=0;i<8;i++)move(i%2?3:0)})()');
-  const saved = await until(() => p.ev("(()=>{const g=Store.get('game',null);return g&&g.moves>0?JSON.stringify([g.grid,g.score,g.moves]):''})()"), 'the game to be saved');
+  // a move is saved twice (after the join, then with the new tile), so wait until the moves have settled and the save matches the screen
+  await p.ev(wait(800));
+  const saved = await until(() => p.ev("(()=>{const g=Store.get('game',null),s=JSON.stringify([flat(),score,moves]);return g&&g.moves>0&&JSON.stringify([g.grid,g.score,g.moves])===s?s:''})()"), 'the game to be saved');
   await go(() => p.send('Page.reload')); s = await state();
   ok('no update message when nothing is new', !s.offer && s.v === verA, JSON.stringify(s));
 
