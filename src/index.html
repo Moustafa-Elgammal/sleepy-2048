@@ -48,7 +48,7 @@
     <div id="toast" aria-hidden="true"><span id="tbf"></span><b id="tt"></b></div>
     <!-- a whole sticker row found: stars burst out, and a card with a ribbon (js/game.js cheer()); say() reads it -->
     <div id="cheer" aria-hidden="true"><div id="cc"><b id="ct"></b></div></div>
-    <div id="msg"><div id="mbf" aria-hidden="true"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again" data-i18n="again">Play again</button><button type="button" id="mundo" data-i18n="undo">Undo</button><button type="button" id="cont" style="display:none" data-i18n="cont">Keep going</button></div></div>
+    <div id="msg"><div id="mbf" aria-hidden="true"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again" data-i18n="again">Play again</button><button type="button" id="mundo" data-i18n="undo">Undo</button><button type="button" id="cont" style="display:none" data-i18n="cont">Keep going</button><button type="button" class="g" id="next-who" style="display:none"></button></div></div>
   </div>
 </section>
 <div class="side right">
@@ -89,6 +89,9 @@
   <p id="help-sub"></p>
   <!-- the top levels and the goal of the chosen animal, from TOPS (written by setTheme in js/game.js) -->
   <p id="help-top"></p>
+  <!-- who is playing decides the goal: the same four buttons as the first-visit window (js/game.js whoList) -->
+  <h3 id="hp-who" data-i18n="who.title">Who's playing?</h3>
+  <div class="who-list" id="who-help" role="group" aria-labelledby="hp-who"></div>
   <p data-i18n="help.move">Swipe on the board, drag it with the <b>mouse</b>, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
   <p data-i18n="help.buttons">Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
   <p data-i18n="help.stickers">The first time you make each animal, you get its <b>sticker</b>. Press the <b>star</b> to see your sticker book. Can you collect them all?</p>
@@ -132,6 +135,13 @@
   <div class="dlg-row"><button type="button" class="p" id="langs-close" data-i18n="close">Close</button></div>
 </dialog>
 
+<!-- who's playing: asked on the first visit; each group has its own goal (WHO in js/top-levels.js, js/game.js askWho) -->
+<dialog id="who" aria-labelledby="who-title">
+  <h2 id="who-title" data-i18n="who.title">Who's playing?</h2>
+  <p data-i18n="who.text">Pick who is playing, so the goal is just right. You can change it any time in How to play.</p>
+  <div class="who-list" id="who-list" role="group" aria-labelledby="who-title"></div>
+</dialog>
+
 <dialog id="bedtime" aria-labelledby="bt-title">
   <h2 id="bt-title" data-i18n="bedtime">Bedtime</h2>
   <p data-i18n="bedtime.text">For grown-ups: choose how long to play before sleep. When the time is up, the music fades and the game says good night.</p>
@@ -165,7 +175,7 @@
   <p data-i18n="privacy.intro">This game runs entirely in your browser. It never sends your data anywhere.</p>
   <ul>
     <li data-i18n="privacy.choice"><b>Your choice</b> about saving is always remembered, so we don't ask every time.</li>
-    <li data-i18n="privacy.saved"><b>Game progress and settings</b> (the board and best score of each mode, stickers, character, mode, language, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
+    <li data-i18n="privacy.saved"><b>Game progress and settings</b> (the board and best score of each mode, stickers, character, who is playing, mode, language, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
     <li data-i18n="privacy.offline"><b>Offline files:</b> the app keeps a copy of its own files (pictures, sounds, code) so it works without internet and can be installed. They contain no personal data.</li>
     <li data-i18n="privacy.cookies">No cookies are used for tracking or advertising.</li>
   </ul>

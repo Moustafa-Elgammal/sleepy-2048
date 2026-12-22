@@ -97,3 +97,10 @@ const GEMS = {
 const LV = OWN + TOPS.length;
 // the TOPS entry for a level, or null for an animal's own levels
 const topOf = lv => lv > OWN && lv <= LV ? TOPS[lv - OWN - 1] : null;
+
+// ---------- who's playing: each group plays to its own goal, the level that wins ----------
+// Little ones play to 256, kids to 1024 (each animal's last own look), big kids to the King (2048) and grown-ups to the last level,
+// so a new top level raises only the grown-ups' goal. Stickers are the same for everyone. js/game.js asks who is playing and sets goalLv.
+const WHO = [{ id: 'little', lv: OWN - 2 }, { id: 'kid', lv: OWN }, { id: 'big', lv: OWN + 1 }, { id: 'grown', lv: LV }];
+// the level that wins this game: the grown-ups' goal until the player picks who is playing
+let goalLv = LV;

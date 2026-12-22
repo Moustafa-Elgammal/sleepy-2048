@@ -77,6 +77,8 @@ export function findChrome() {
 }
 
 // stops the page from registering the service worker (most tests want a plain page)
+// closes the "Who's playing?" window as soon as the game opens it, so a test starts at the game like a returning grown-up
+export const SKIP_WHO = "new MutationObserver(()=>{const d=document.getElementById('who');if(d&&d.open)d.close()}).observe(document,{subtree:true,attributes:true,attributeFilter:['open']})";
 export const NO_SW = "Object.defineProperty(Navigator.prototype,'serviceWorker',{get:()=>({register:()=>new Promise(()=>{}),addEventListener(){}})})";
 // stops Chrome's own install prompt, so the game's install window can be tested
 export const NO_INSTALL_PROMPT = "addEventListener('beforeinstallprompt',e=>e.stopImmediatePropagation(),true);";
@@ -107,8 +109,9 @@ export async function chrome() {
   proc.removeAllListeners('exit');
   const http = `http://127.0.0.1:${port}`;
 
-  // a new tab of size w x h. stub: script run before the page's own (NO_SW by default)
-  async function tab({ w = 390, h = 844, stub = NO_SW } = {}) {
+  // a new tab of size w x h. stub: script run before the page's own (NO_SW by default).
+  // The "Who's playing?" window is closed the moment it opens (the goal stays the grown-ups'), unless who is true (tests/who.test.mjs)
+  async function tab({ w = 390, h = 844, stub = NO_SW, who = false } = {}) {
     const t = await (await fetch(`${http}/json/new?about:blank`, { method: 'PUT' })).json();
     const ws = new WebSocket(t.webSocketDebuggerUrl);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -129,6 +132,7 @@ export async function chrome() {
     await send('Page.enable'); await send('Runtime.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 900 });
     if (stub) await send('Page.addScriptToEvaluateOnNewDocument', { source: stub });
+    if (!who) await send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP_WHO });
     const READY = "document.readyState==='complete'&&typeof spook==='function'&&!!document.querySelector('#pick button')";
     return {
       n: `${w}x${h}`, w, h, send, ev, errs,

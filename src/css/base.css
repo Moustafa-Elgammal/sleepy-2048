@@ -214,7 +214,7 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 #cc{position:relative;display:none;flex-direction:column;align-items:center;gap:6px;max-width:82%;padding:14px 20px;background:var(--card);color:var(--text);border:3px solid #f5a800;border-radius:20px;box-shadow:0 8px 30px rgba(43,58,85,.3);text-align:center;font-size:19px;line-height:1.3}
 #cc svg{width:64px;height:64px}
 #cheer.txt #cc{display:flex}
-#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding-block:4px;padding-inline:6px 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding-block:4px;padding-inline:6px 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:max-content;max-width:calc(100% - 16px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,-8px)}
 #toast span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
 /* a new sticker: gold edge, and the animal sits on a little white sticker */
@@ -270,6 +270,15 @@ body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
 /* the Language window: one big button per language, the chosen one marked like a chosen character. The Bedtime window's times look the same, two by two */
 .lang-list{display:grid;gap:8px;margin:12px 0}
 .bed-list{grid-template-columns:1fr 1fr}
+/* who's playing: four big buttons with the goal's picture (js/game.js whoList) */
+.who-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.who-list button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:start;padding:8px 10px;min-height:48px;border:3px solid transparent;font-weight:400}
+.who-list button.on{border-color:var(--acc)}
+.who-pic{grid-row:span 3;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.who-pic svg{width:100%;height:100%}
+.who-list b{font-size:17px}.who-list small{font-size:13px;color:var(--mut)}
+#hp-who{margin:14px 0 0;font-size:18px}
+@media (max-width:420px){.who-list{grid-template-columns:1fr;gap:6px}.who-pic{width:44px;height:44px}}
 #bed-left{font-weight:700;margin:0}
 /* Good night: a moon and twinkling stars; the board rests behind it (and Nightmare's ghosts and bats go away) */
 #goodnight{text-align:center}

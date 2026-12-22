@@ -77,7 +77,7 @@ That's all. Players now need 16384 to win, the win heading says "Star bear!", th
 
 - **Every animal** draws it, from its own `top(t)` colors, with the level's crown and sparkles.
 - **Stickers**: one more per animal in the sticker book, earned the first time a player makes it. A row that was complete loses its ribbon until the new sticker is found. Finding it celebrates the row again.
-- **The win**: the new level is the goal. Players with a saved game that already won keep playing and can win again at the new goal.
+- **The win**: the new level is the grown-ups' goal (the other groups in `WHO` keep theirs). Grown-ups with a saved game that already won keep playing and can win again at the new goal.
 - **Texts**: the win heading, the `{goal}` in each animal's text beside the board, and How to play, which names every top level and the goal.
 - **The ladder, Numbers** (named and colored by the level) and **sounds**: the fanfare plays for every top level.
 - **The checks and tests** read the number of levels from `top-levels.js`. `tests/levels.test.mjs` adds a made-up level to a copy of the game and plays it, so a level that breaks something fails there first.

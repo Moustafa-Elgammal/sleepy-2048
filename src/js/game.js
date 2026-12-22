@@ -19,7 +19,7 @@ const msgShown=()=>$('msg').classList.contains('show');
 function say(s){const e=$('say');say.q=(say.q?say.q+' ':'')+s;e.textContent='';clearTimeout(say.t);say.t=setTimeout(()=>{e.textContent=say.q;say.q=''},100)}
 
 // ---------- saving (only when the player agreed, see storage.js) ----------
-function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare,lang})}
+function saveSettings(){Store.set('settings',{theme,sound:soundOn,music:musicOn,nightmare,lang,who})}
 // Dream and Nightmare each keep their own game and best score. Switching modes puts one game away and brings the other back.
 // The game put away also stays in memory (away), so switching back works when saving is off.
 const GK=n=>n?'game-nightmare':'game',BK=n=>n?'best-nightmare':'best';
@@ -50,8 +50,8 @@ function init(){stopSolve();board();
   grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;goalNew=false;rowNew='';
   for(let k=0;k<2;k++)spawn(true);earn1();ui();$('msg').classList.remove('show');saveGame()}
 function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));over=false;goalNew=false;rowNew='';
-  // a game marked as won with no tile at the goal (the goal is the last top level) can win again
-  won=!!g.won&&topLv>=LV;
+  // a game marked as won with no tile at this player's goal (a higher goal, or a new top level) can win again
+  won=!!g.won&&topLv>=goalLv;
   hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];$('msg').classList.remove('show');$('hint').classList.remove('show');
   earn1();ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false)}
 function switchMode(n){away[nightmare]={g:snap(),best};saveGame();setMode(n);
@@ -65,7 +65,10 @@ function evo(){const e=$('evo');if(e.dataset.b!==theme+lang){let h='';for(let lv
 function ui(){$('score').textContent=score;$('best').textContent=best;$('moves').textContent=moves;$('undo').disabled=!hist.length;$('mundo').style.display=hist.length?'':'none';evo()}
 // the words about an animal's level that a text may use: {name} "Rosy", {one} "bunny", {look} "Rosy bunny", {many} "Bunnies", {title} "Bunny"
 const aw=(lv,k=theme)=>{const a=T[k];return {name:a.names[Math.min(Math.max(lv,1),LV)-1],one:a.one,look:a.look(lv),many:a.many,title:a.title}};
-function toast(lv,sticker){$('tbf').innerHTML=bf(lv);$('tt').textContent=tx(sticker?'toast.sticker':'toast.new',aw(lv));say($('tt').textContent);const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
+// little ones, kids and big kids hear a "Well done!" with it, and "Almost there!" one level before their goal
+function toast(lv,sticker){let s=tx(sticker?'toast.sticker':'toast.new',aw(lv));
+  if(who&&who!=='grown'){const p=tx('praise').split('|');s=lv===goalLv-1?tx('toast.almost',{goal:TH().look(goalLv)}):p[Math.random()*p.length|0]+' '+s}
+  $('tbf').innerHTML=bf(lv);$('tt').textContent=s;say($('tt').textContent);const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
 
 // ---------- stickers: making a level of an animal for the first time puts its sticker in the book (Auto play doesn't earn them) ----------
 function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),m=stk[theme]|0;if(m&b)return false;
@@ -103,9 +106,10 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
   grid=ng;
   for(const[t]of dead){paint(t);const e=els[t.id];setTimeout(()=>e.remove(),130)}
   let newTop=0,fresh=0,row=false,win=false;
-  grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv<=LV&&earn(lv)){fresh=Math.max(fresh,lv);row=full(theme)}if(lv>topLv){topLv=lv;newTop=lv}if(lv===LV&&!won){won=win=true;setTimeout(()=>end(true),300)}}}});
-  if(fresh>=2&&fresh<LV)toast(fresh,true);else if(newTop>=3&&newTop<LV)toast(newTop);
-  if(fresh===LV)goalNew=true;
+  grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv<=LV&&earn(lv)){fresh=Math.max(fresh,lv);row=full(theme)}if(lv>topLv){topLv=lv;newTop=lv}if(lv>=goalLv&&!won){won=win=true;setTimeout(()=>end(true),300)}}}});
+  // the win screen speaks for a winning move; past the last level there is nothing new to show
+  if(!win){if(fresh>=2)toast(fresh,true);else if(newTop>=3&&newTop<=LV)toast(newTop)}
+  if(win&&fresh===goalLv)goalNew=true;
   // a whole row: the win screen names it when this move wins, else a card does, after the animal's sound (and a top level's fanfare)
   if(row){if(win)rowNew=theme;else cheer(true,newTop>OWN?2.1:.9)}
   if(fresh>=2)stickerSnd();
@@ -115,11 +119,14 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
 function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);score=h.score;moves=h.moves;topLv=h.topLv;over=false;$('msg').classList.remove('show');$('hint').classList.remove('show');ui();saveGame()}
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=tx(nightmare?'over.nightmare':'over');$('ms').textContent=tx(TH().one?'over.animal':'over.number',aw(topLv))}
-  else{$('mbf').innerHTML=bf(LV)+(rowNew?'<span class="rib">'+RIB+'</span>':'');$('mt').textContent=TH().win;$('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(LV),name:nm(LV).toLowerCase()}):'')+(rowNew?' '+rowText(rowNew):'')}}
-function end(win){if(win){$('cont').style.display='';if(rowNew)cheer(false,1.8)}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
+  else{const nx=nextWho();$('mbf').innerHTML=bf(goalLv)+(rowNew?'<span class="rib">'+RIB+'</span>':'');$('mt').textContent=TH().win;
+    $('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(goalLv),name:nm(goalLv).toLowerCase()}):'')+(rowNew?' '+rowText(rowNew):'')+(nx?' '+tx('who.ready'):'');
+    if(nx)$('next-who').textContent=tx('who.next',{goal:TH().look(nx.lv)})}}
+function end(win){const nx=win&&nextWho();$('next-who').style.display=nx?'':'none';
+  if(win){$('cont').style.display='';if(rowNew)cheer(false,1.8)}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
   ui();$('msg').classList.add('show');endText();say($('mt').textContent+' '+$('ms').textContent);
-  // keyboard players land on the next step: Keep going after a win, Play again when the game is over
-  $(win?'cont':'again').focus()}
+  // keyboard players land on the next step: the next goal or Keep going after a win, Play again when the game is over
+  $(nx?'next-who':win?'cont':'again').focus()}
 const DIRS=['left','right','up','down'],ARW=['←','→','↑','↓'],NUD=['translateX(-14px)','translateX(14px)','translateY(-14px)','translateY(14px)'];
 // in Nightmare the hint shows the key to press, which is the opposite of where the tiles go
 function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const k=nightmare?d^1:d,h=$('hint');h.textContent=ARW[k];say(tx((nightmare?'hint.press.':'hint.go.')+DIRS[k]));h.style.setProperty('--n',NUD[k]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
@@ -179,13 +186,30 @@ document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.da
 $('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
 for(const id of['help','credits','stickers','langs','bedtime']){const d=$(id);
   // open at the top: the browser focuses the button at the bottom, which would scroll a long window down
-  $('open-'+id).onclick=()=>{if(id==='stickers')stickerBook();if(id==='langs')buildLangs();if(id==='bedtime')bedList();d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0};
+  $('open-'+id).onclick=()=>{if(id==='stickers')stickerBook();if(id==='help')whoList($('who-help'));if(id==='langs')buildLangs();if(id==='bedtime')bedList();d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0};
   $(id+'-close').onclick=()=>d.close?d.close():d.removeAttribute('open')}
 // tapping outside any window closes it (the backdrop counts as the dialog itself, so check where the tap was)
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d||!d.close)return;const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 $('cont').onclick=()=>$('msg').classList.remove('show');
+$('next-who').onclick=()=>{const nx=nextWho();if(nx)setWho(nx.id);$('msg').classList.remove('show')};
 $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent=tx('stop');$('solve').classList.add('p');solveStep()};
+
+// ---------- who's playing: little ones, kids, big kids and grown-ups each play to their own goal (WHO and goalLv in top-levels.js) ----------
+// Asked on the first visit (and once by players from before the question), changed any time in How to play, and after a win the
+// next group's goal is offered. Saved with the settings. Until the player picks, the goal is the grown-ups' (the last level)
+let who='';
+const whoOf=id=>WHO.find(w=>w.id===id),nextWho=()=>who&&who!=='grown'?WHO[WHO.findIndex(w=>w.id===who)+1]:null;
+function useWho(id){const w=whoOf(id);who=w?id:'';goalLv=w?w.lv:LV;animalWords()}
+// a new goal keeps the game: one already passed counts as won (no surprise win screen), a higher one can be won
+function setWho(id){if(!whoOf(id))return;useWho(id);setTheme(theme);if(!over)won=topLv>=goalLv;whoOn();saveSettings();
+  say(tx('who.'+id)+'. '+tx('who.goal',{goal:TH().look(goalLv)}))}
+// four big buttons, each with its goal's picture in the chosen animal: in the first-visit window and in How to play
+function whoList(el){el.innerHTML=WHO.map(w=>`<button type="button" data-w="${w.id}"><span class="who-pic" style="background:${TH().pal[w.lv-1][3]}" aria-hidden="true">${bf(w.lv)}</span><b>${tx('who.'+w.id)}</b><small>${tx('who.'+w.id+'.age')}</small><small>${tx('who.goal',{goal:TH().look(w.lv)})}</small></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{setWho(b.dataset.w);if(el.id==='who-list'){const d=$('who');d.close?d.close():d.removeAttribute('open')}});whoOn()}
+function whoOn(){document.querySelectorAll('.who-list button').forEach(b=>{const on=b.dataset.w===(who||'grown');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+// Escape or a tap outside closes it without a choice: the goal stays the grown-ups' and the question comes back next visit
+function askWho(){const d=$('who');if(document.querySelector('dialog[open]'))return;whoList($('who-list'));d.showModal?d.showModal():d.setAttribute('open','')}
 
 // ---------- bedtime: a grown-up picks 10, 15 or 20 minutes. When they are up, Auto play stops, the music fades, the game is saved
 // (the normal way, only if saving is allowed) and a calm Good night window shows. It counts real time (Date.now), so it stays right
@@ -246,10 +270,12 @@ bd.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation()}},
 addEventListener('consentchange',e=>{if(e.detail.save&&grid)welcomeBack()});
 // the settings the game started this visit with (set at the end of start), to see which ones the player changed
 let first={};
-const setts=()=>({theme,sound:soundOn,music:musicOn,nightmare,lang});
+const setts=()=>({theme,sound:soundOn,music:musicOn,nightmare,lang,who});
 function welcomeBack(){oldNight();
   const s=Store.get('settings',{}),c=setts(),ch=k=>c[k]!==first[k],cur=nightmare,live=snap(),sv=validStickers(Store.get('stickers',{}));
   for(const k in sv)stk[k]=(stk[k]|0)|sv[k];
+  // who is playing comes back first: the saved games below win against its goal
+  const wc=!ch('who')&&whoOf(s.who)&&s.who!==who;if(wc){useWho(s.who);setTheme(theme)}
   away[cur]={g:live,best};
   for(const n of[false,true]){const a=away[n],g=a&&a.g.moves>0?a.g:savedGame(n)||a?.g;
     if(g)away[n]={g,best:Math.max(+Store.get(BK(n),0)||0,a?a.best:0,+g.score||0)}}
@@ -257,7 +283,7 @@ function welcomeBack(){oldNight();
   if(typeof s.music==='boolean'&&!ch('music')&&s.music!==musicOn){musicOn=s.music;musicBtn();musicOn?startMusic():stopMusic()}
   const n=typeof s.nightmare==='boolean'&&!ch('nightmare')&&!moves?s.nightmare:cur,a=away[n];delete away[n];
   if(n!==cur)setMode(n);
-  if(a&&a.g===live){best=a.best;ui()}else if(a){best=a.best;resume(a.g)}else{best=+Store.get(BK(n),0)||0;init()}
+  if(a&&a.g===live){best=a.best;if(wc&&!over)won=topLv>=goalLv;ui()}else if(a){best=a.best;resume(a.g)}else{best=+Store.get(BK(n),0)||0;init()}
   if(!ch('theme')&&Object.hasOwn(T,s.theme))setTheme(s.theme);
   if(!ch('lang')&&LANGS[s.lang]&&s.lang!==lang)setLanguage(s.lang);
   stkBadge();saveSettings();saveGame();saveAway();saveStickers()}
@@ -270,8 +296,10 @@ animalsReady.then(function start(){
   const s=Store.get('settings',{});theme=firstTheme();
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
   stk=validStickers(Store.get('stickers',{}));
-  soundBtn();musicBtn();setTheme(s.theme);
+  useWho(whoOf(s.who)?s.who:'');soundBtn();musicBtn();setTheme(s.theme);
   oldNight();
   const g=savedGame(nightmare);best=Math.max(+Store.get(BK(nightmare),0)||0,g?+g.score||0:0);
   g?resume(g):init();first=setts();
+  // a new player, or one from before the question, picks who is playing
+  if(!who)askWho();
 });

@@ -38,16 +38,17 @@ function addAnimal(a){RAW[a.id]=a;
 // look(name,one) puts a level's name and the animal together: "Rosy bunny" (look(lv) here). A language may change the order (Arabic puts the animal first).
 // A language names the top levels in tops; when its word changes with the animal (Arabic: masculine, feminine), it gives a list and the animal its form.
 // label(lv) is how the ladder and the sticker book name a level: the name alone ("Rosy"), or the look in languages where a name can't stand alone.
-// {goal} in sub becomes the goal's name, like "diamond bear", in the goal's color.
+// {goal} in sub becomes the goal's name, like "moon bear", in the goal's color (a top level's ink and night colors, else the animal's accent).
+// The goal is goalLv (top-levels.js), which depends on who is playing, so animalWords() runs again when it changes.
 function words(id){const a=RAW[id],L=LANGS[lang]||{},w=lang!=='en'&&L.animals&&L.animals[id],s=w||a,
     join=w&&L.look||((n,o)=>(n+' '+o).trim()),
     top=t=>{const n=w?L.tops?.[t.name]:null;return n==null?t.name:Array.isArray(n)?n[w.form|0]??n[0]:n},
     ns=s.names||a.names,
     names=typeof ns==='function'?Array.from({length:LV},(_,i)=>String(ns(i+1))):[...ns,...TOPS.slice(ns.length-OWN).map(top)],
-    one=s.one??a.one,many=s.many||a.many,on=w?lang:'en',g=TOPS[TOPS.length-1],
-    at=lv=>Math.min(Math.max(lv,1),LV),look=lv=>join(names[at(lv)-1],one),goal=look(LV);
+    one=s.one??a.one,many=s.many||a.many,on=w?lang:'en',g=topOf(goalLv),
+    at=lv=>Math.min(Math.max(lv,1),LV),look=lv=>join(names[at(lv)-1],one),goal=look(goalLv);
   Object.assign(T[id],{one,many,names,look,label:lv=>w&&L.bare===false?look(lv):names[at(lv)-1],title:s.title||cap(one),
-    sub:(s.sub||tx('animal.sub',{many:many.toLowerCase(),one},on)).replace('{goal}',`<b class="goal" style="--ink:${g.ink};--night:${g.night}">${goal.toLowerCase()}</b>`),
+    sub:(s.sub||tx('animal.sub',{many:many.toLowerCase(),one},on)).replace('{goal}',`<b class="goal" style="${g?`--ink:${g.ink};--night:${g.night}`:'--ink:var(--accd);--night:var(--acc)'}">${goal.toLowerCase()}</b>`),
     win:s.win||tx('animal.win',{goal:cap(goal)},on)})}
 // writes every animal's words again, after the language changes
 function animalWords(){for(const id in RAW)words(id)}

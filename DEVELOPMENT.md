@@ -113,7 +113,7 @@ Every animal is one file in `src/animals/`, and adding one means adding a file:
 
 ## Add a level
 
-Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (2048), Diamond (4096) and Moon (8192), are the same for every animal and live in one file, `src/js/top-levels.js`. The last one is the goal that wins the game.
+Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (2048), Diamond (4096) and Moon (8192), are the same for every animal and live in one file, `src/js/top-levels.js`. The last one is the grown-ups' goal. The other players' goals are in `WHO`, in the same file.
 
 1. Add an entry at the end of `TOPS` in `src/js/top-levels.js`, with its name and colors.
 2. Run `npm run check` and `npm test`, then `npm run dev` and look at it on every animal.
@@ -181,6 +181,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
 | `windows` | Closing windows with Close, Escape or a tap outside |
+| `who` | Who is playing: the first-visit window, each group's goal and win, Next goal after a win, the cheers and "Almost there!", How to play, saving, players from before the question, Arabic and French, and the window on small screens |
 | `bedtime` | The bedtime timer: choosing a time, the time left, Good night when it ends (Auto play stops, the music fades, the game is saved), 5 more minutes, Arabic, Nightmare, every screen size, and nothing stored |
 | `update` | A new version is offered and installed, the saved game is kept, and the game works offline |
 | `disk` | Opened from disk, the page says "No animals found" |

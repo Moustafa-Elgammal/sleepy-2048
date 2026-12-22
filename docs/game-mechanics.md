@@ -1,6 +1,6 @@
 # Game mechanics
 
-How Sleepy 2048 works: the rules of play, the levels, the goal, stickers, the two modes, the bedtime timer and saving, and where each one is set up in the code. For adding content, see [Adding an animal](adding-an-animal.md) and [Adding a level](adding-a-level.md).
+How Sleepy 2048 works: the rules of play, the levels, who is playing and the goal, stickers, the two modes, the bedtime timer and saving, and where each one is set up in the code. For adding content, see [Adding an animal](adding-an-animal.md) and [Adding a level](adding-a-level.md).
 
 ## Characters
 
@@ -41,13 +41,26 @@ A top level's name joins the animal's name: "King bear", "Diamond bear", "Moon b
 
 The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` plus the number of top levels). Both are in `src/js/top-levels.js`. The game, the checks and the tests read them from there.
 
-## The goal
+## Who is playing and the goal
 
-- **The goal is the last top level:** the Moon, the 8192 tile.
-- Making the goal **wins the game**. The win screen shows the goal's look and its name, like "Moon bear!". The player can press Keep going to play on, or Play again.
-- A game is won once. Tiles can keep joining past the goal: they wear the goal's look and name.
-- When a level is added on top, it becomes the goal. A saved game that is marked as won but has no tile at the goal can win again.
-- The text beside the board names the goal ("Can you reach the moon bear?"), and so does How to play.
+The goal depends on **who is playing**. There are four groups, listed in `WHO` in `src/js/top-levels.js`:
+
+| Group | Ages | Goal |
+| --- | --- | --- |
+| Little one | about 3 to 5 | level 8, the 256 tile |
+| Kid | about 6 to 9 | level 10, the 1024 tile (the animal's last own look) |
+| Big kid | 10 and up | the King, 2048 |
+| Grown-up | the full challenge | the last top level: the Moon, 8192 |
+
+- **The question.** A new player is asked "Who's playing?" in a window with four big buttons. Each button shows its goal's picture in the chosen animal and names it ("Goal: Rainbow bunny"). Players who started before the question are asked once too. Escape or a tap outside closes it without a choice: the goal stays the grown-ups' and the question comes back on the next visit. With saving off, it asks on each visit.
+- **Changing it.** How to play shows the same four buttons, and the choice can change any time. The game on the board stays. A goal the board has already passed counts as won, so no win screen pops up. A higher goal can be won.
+- **Winning.** Making the goal **wins the game**. The win screen shows the goal's look and its name, like "Rainbow bunny!". The player can press Keep going to play on, or Play again.
+- **The next goal.** When a little one, kid or big kid wins, the win screen asks "Ready for a bigger challenge?" and offers **Next goal**, like "Next goal: King bunny". It makes them the next group up and keeps the board, so they play on toward the new goal. Grown-ups already have the last goal, so they get Keep going only.
+- **Cheering.** For little ones, kids and big kids, every "New" message starts with a cheer ("Well done!", "Great job!", "Super!", "Yay!" or "Wow!"). One level before their goal it says "Almost there! Next: Lilac bunny!" instead. Grown-ups get the plain messages.
+- A game is won once. Tiles can keep joining past the goal. Past the last level, they wear its look and name.
+- When a level is added on top, it becomes the grown-ups' goal. The other goals stay. A saved game that is marked as won but has no tile at the goal can win again.
+- The text beside the board names the goal ("Can you reach the rainbow bunny?"), and so does How to play.
+- **Stickers are the same for everyone:** a row is complete with every level up to the last top level, whatever the goal.
 
 ## Stickers
 
@@ -55,7 +68,7 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 - A sticker is earned the first time a join makes that level **while that animal is chosen**. The smallest sticker comes with starting a game or choosing an animal.
 - **Auto play earns no stickers.** Hint and Undo don't change stickers, and Undo doesn't take one back.
 - Stickers are kept for good, across games and in both modes.
-- A new sticker shows a "New sticker: Peachy butterfly!" message with a sticker sound. The goal's sticker is named on the win screen instead.
+- A new sticker shows a "New sticker: Peachy butterfly!" message with a sticker sound. On a winning move, the goal's sticker is named on the win screen instead.
 - The star button counts new stickers until the player opens the sticker book. The book lists the chosen animal first, then the others, with a dark shape for each sticker still to find.
 
 ### A complete row
@@ -118,7 +131,7 @@ The language never changes the rules. Each language is one file in `src/lang/`. 
 
 Nothing is saved until the player allows it. With saving allowed, the game keeps, in the browser's local storage:
 
-- the settings: the chosen animal, sound, music, mode and language
+- the settings: the chosen animal, who is playing, sound, music, mode and language
 - each mode's game (the board, score, moves, the biggest tile, whether it is won, and the last 20 Undo steps) and best score
 - the stickers
 
