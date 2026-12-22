@@ -10,22 +10,23 @@ await browserTest(async ({ ok, url, tab }) => {
   // ---- earning stickers, on a phone
   {
     const p = await tab({ w: 390, h: 844 }); await p.open(url);
-    const s0 = await p.ev("({badge:document.getElementById('stk-badge').textContent,hidden:document.getElementById('stk-badge').hidden,stk:JSON.stringify(stk)})");
-    ok('the first game gives the smallest sticker and the badge shows 1', !s0.hidden && s0.badge === '1' && s0.stk === '{"butterfly":1}', J(s0));
+    const s0 = await p.ev("({theme,pressed:document.querySelector('#pick button[aria-pressed=true]')?.dataset.t,firstPick:document.querySelector('#pick button').dataset.t,title:document.getElementById('hw').textContent,badge:document.getElementById('stk-badge').textContent,hidden:document.getElementById('stk-badge').hidden,stk:JSON.stringify(stk)})");
+    ok('a new player starts with Numbers, the first in the picker', s0.theme === 'numbers' && s0.pressed === 'numbers' && s0.firstPick === 'numbers' && s0.title === 'Number', J(s0));
+    ok('the first game gives the smallest sticker and the badge shows 1', !s0.hidden && s0.badge === '1' && s0.stk === '{"numbers":1}', J(s0));
     await p.ev("document.getElementById('cs-yes').click()");
     let r = await p.ev(merge(2));
-    ok('making level 2 earns its sticker with a sticker message', r.stk === 3 && /stk/.test(r.toast) && r.tt === 'New sticker: Peachy butterfly!' && r.badge === '2', J(r));
+    ok('making level 2 earns its sticker with a sticker message', r.stk === 3 && /stk/.test(r.toast) && r.tt === 'New sticker: 4!' && r.badge === '2', J(r));
     await p.ev(wait(2400)); r = await p.ev(merge(4));
-    ok('making level 3 earns the next one', r.stk === 7 && r.tt === 'New sticker: Rosie butterfly!', J(r));
+    ok('making level 3 earns the next one', r.stk === 7 && r.tt === 'New sticker: 8!', J(r));
     await p.ev(wait(2400)); r = await p.ev(merge(4));
     ok('making level 3 again gives no new sticker', r.stk === 7 && !/show/.test(r.toast), J(r));
-    r = await p.ev(`(async()=>{solving=true;load([8,8,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);solving=false;await ${wait(250)};return stk.butterfly})()`);
+    r = await p.ev(`(async()=>{solving=true;load([8,8,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);solving=false;await ${wait(250)};return stk.numbers})()`);
     ok('Auto play earns no stickers', r === 7, r);
     r = await p.ev("(()=>{setTheme('fox');return stk.fox})()");
     ok('switching animals gives only its smallest sticker', r === 1, r);
     await p.ev(merge(2));
-    ok('stickers are kept per animal', J(await p.ev('stk')) === '{"butterfly":7,"fox":3}', J(await p.ev('stk')));
-    ok('stickers are saved', await p.ev("JSON.stringify(Store.get('stickers'))") === '{"butterfly":7,"fox":3}');
+    ok('stickers are kept per animal', J(await p.ev('stk')) === '{"numbers":7,"fox":3}', J(await p.ev('stk')));
+    ok('stickers are saved', await p.ev("JSON.stringify(Store.get('stickers'))") === '{"numbers":7,"fox":3}');
 
     await p.ev("document.getElementById('open-stickers').click()");
     const b = await p.ev(`({sum:document.getElementById('st-sum').textContent,first:document.querySelector('.st-row h3').textContent,rows:document.querySelectorAll('.st-row').length,
@@ -40,7 +41,7 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev("document.getElementById('stickers-close').click()");
 
     await p.open(url);
-    ok('stickers come back after a reload', J(await p.ev('stk')) === '{"butterfly":7,"fox":3}', J(await p.ev('stk')));
+    ok('stickers come back after a reload', J(await p.ev('stk')) === '{"numbers":7,"fox":3}', J(await p.ev('stk')));
     // the level below the goal (2048) earns its sticker but doesn't win; the goal (4096) wins. Both come from TOPS.
     const LV = await p.ev('LV'), G = await p.ev('TOPS[TOPS.length-1]'), below = 2 ** (LV - 2), goal = 2 ** (LV - 1);
     r = await p.ev(`(async()=>{load([${below},${below},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};

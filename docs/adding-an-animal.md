@@ -71,7 +71,7 @@ Leave these out and the game uses the default.
 | `title` | `one` with a capital letter | The title, as in "Cat 2048" and "Cat ladder" |
 | `sub` | "Slide the cats. When two of the **same** cat meet, they become a new, bigger one! Can you reach the {goal}?" | The short text beside the board and in How to play. It may use `<b>`. Write `{goal}` where the goal goes: the game puts in its name, like "**diamond cat**", so the text stays right when a level is added. |
 | `win` | The goal's name, like "Diamond cat!" | The heading when a player makes the goal and wins. Leave it out, so it always names the goal. |
-| `order` | 100 | The place in the picker, smallest first. The current animals use 10 to 90, and Numbers is last at 900. Animals with the same number are sorted by id. |
+| `order` | 100 | The place in the picker, smallest first. Numbers is first at 0, and the current animals use 10 to 90. Animals with the same number are sorted by id. |
 | `size` | `lv=>Math.min(68+lv*2.8,98)` | How much of the tile the drawing fills, in percent (30 to 100), so animals grow with their level |
 | `css` | none | Animations. See [Moves](#moves). |
 | `vars.ov` | `bg1`, slightly see-through | The color behind the "No more moves" and win messages |
@@ -257,5 +257,5 @@ Every animal gets its own stickers automatically, one per level, top levels incl
 
 ## Changing or removing an animal
 
-- Don't rename an animal's `id` once it's published. The game saves the player's choice by id, so a new id sends players back to the first animal.
-- To remove an animal, delete its file. If it had a recording, delete the MP3 and its row in CREDITS.md too. Players who had chosen it get the first animal in the picker.
+- Don't rename an animal's `id` once it's published. The game saves the player's choice by id, so a new id sends players back to Numbers, the character new players start with.
+- To remove an animal, delete its file. If it had a recording, delete the MP3 and its row in CREDITS.md too. Players who had chosen it get Numbers.

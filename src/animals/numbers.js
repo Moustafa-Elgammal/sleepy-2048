@@ -2,7 +2,7 @@
  * How to write an animal file: see "Add an animal" in DEVELOPMENT.md. */
 'use strict';
 addAnimal({
- id:'numbers',order:900,one:'',many:'Numbers',title:'Number',
+ id:'numbers',order:0,one:'',many:'Numbers',title:'Number',
  vars:{bg1:'#f8f5ef',bg2:'#eef2f8',panel:'#cfc6b8',cell:'#e6dfd3',acc:'#b26202',accd:'#884600',ok:'#2779c4',okd:'#0459a1',ov:'rgba(248,245,239,.92)'},
  sub:'Slide the numbers. When two of the <b>same</b> number touch, they add up into one! Can you make {goal}?',
  // every level is named by its number, the top levels too

@@ -22,7 +22,8 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 ### Characters
 
-- **Ten to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish or plain numbers
+- **Ten to choose from:** plain numbers, butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows or fish
+- **New players start with plain numbers,** the first in the list. Pick an animal any time to play with it instead.
 - **Twelve looks each:** ten of its own, then the King and the Diamond, all animated and drawn just for this game
 - **Switch any time**, even in the middle of a game
 

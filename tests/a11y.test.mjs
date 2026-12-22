@@ -126,10 +126,12 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('the star button says how many stickers are new', !!find('button', 'Stickers, 1 new'), buttons.map(name).filter((x) => /Sticker/.test(x)).join());
     ok('the board is a named region', !!find('region', 'Game board. Use arrow keys or swipe.'));
     const imgs = nodes.filter((x) => role(x) === 'image');
-    ok('tiles are named images', imgs.filter((x) => /butterfly$/.test(name(x))).length === 2, imgs.map(name).join('|'));
+    // a new player starts with Numbers, so the tiles are named by their numbers
+    const tiles = await p.ev("[...document.querySelectorAll('#inner .t')].map(e=>e.getAttribute('aria-label'))");
+    ok('tiles are named images', tiles.length === 2 && tiles.every((t) => /^\d+$/.test(t) && imgs.some((x) => name(x) === t)), J({ tiles, imgs: imgs.map(name) }));
     ok('there is a polite live region for announcements', nodes.some((x) => role(x) === 'status' && props(x).live === 'polite'));
     ok('moves are not announced', !nodes.some((x) => props(x).live && /^\d+$/.test(name(x))) && await p.ev("!document.getElementById('moves').hasAttribute('aria-live')"));
-    ok('characters are named and say which one is chosen', ['Butterflies', 'Bunnies', 'Numbers'].every((nm) => find('button', nm)) && props(find('button', 'Butterflies')).pressed === 'true');
+    ok('characters are named and say which one is chosen', ['Butterflies', 'Bunnies', 'Numbers'].every((nm) => find('button', nm)) && props(find('button', 'Numbers')).pressed === 'true' && props(find('button', 'Butterflies')).pressed === 'false');
     ok('Dream and Nightmare say which one is on', props(find('button', 'Dream')).pressed === 'true' && props(find('button', 'Nightmare')).pressed === 'false');
     const unnamed = nodes.filter((x) => ['image', 'graphics-document', 'graphics-object', 'graphics-symbol', 'img', 'svg', 'SvgRoot'].includes(role(x)) && !name(x).trim());
     ok('drawings without a name are hidden from screen readers', !unnamed.length, unnamed.map(role).join());
@@ -137,7 +139,7 @@ await browserTest(async ({ ok, url, tab }) => {
 
     const said = () => p.ev(`(async()=>{await ${wait(250)};return document.getElementById('say').textContent})()`);
     await p.ev('(()=>{load([2,2,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,4]);over=false;move(0)})()');
-    let s = await said(); ok('a new sticker is announced', s === 'New sticker: Peachy butterfly!', s);
+    let s = await said(); ok('a new sticker is announced', s === 'New sticker: 4!', s);
     ok('the star button counts the new stickers', (await tree()).some((x) => role(x) === 'button' && name(x) === 'Stickers, 2 new'));
     await p.ev("document.getElementById('open-stickers').click()");
     ok('missing stickers say which one they are', (await tree()).some((x) => role(x) === 'image' && /^Sticker \d+, not found yet$/.test(name(x))));

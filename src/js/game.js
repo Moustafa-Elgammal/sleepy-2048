@@ -103,7 +103,10 @@ const DIRS=['left','right','up','down'],ARW=['←','→','↑','↓'],NUD=['tran
 function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const k=nightmare?d^1:d,h=$('hint');h.textContent=ARW[k];say((nightmare?'Hint: press ':'Hint: go ')+DIRS[k]);h.style.setProperty('--n',NUD[k]);h.classList.remove('show');void h.offsetWidth;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('show'),1900)}
 
 // ---------- characters, mode, sound and music ----------
-function setTheme(t){if(!Object.hasOwn(T,t))t=animals()[0];theme=t;
+// the character a new player starts with, also used when the saved one no longer exists (the first in the picker if it is missing too)
+const FIRST='numbers';
+const firstTheme=()=>Object.hasOwn(T,FIRST)?FIRST:animals()[0];
+function setTheme(t){if(!Object.hasOwn(T,t))t=firstTheme();theme=t;
   const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
   barColor();
   $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;
@@ -168,7 +171,7 @@ addEventListener('datacleared',()=>{best=score;away={};stk={};stkNew=0;stkBadge(
 animalsReady.then(function start(){
   if(!animals().length){$('mt').textContent='No animals found';$('ms').textContent='Start the game with npm run dev.';$('msg').classList.add('show');return}
   buildPicker();
-  const s=Store.get('settings',{});theme=animals()[0];
+  const s=Store.get('settings',{});theme=firstTheme();
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
   stk=validStickers(Store.get('stickers',{}));
   soundBtn();musicBtn();setTheme(s.theme);

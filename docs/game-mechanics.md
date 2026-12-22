@@ -2,6 +2,12 @@
 
 How Sleepy 2048 works: the rules of play, the levels, the goal, stickers, the two modes and saving, and where each one is set up in the code. For adding content, see [Adding an animal](adding-an-animal.md) and [Adding a level](adding-a-level.md).
 
+## Characters
+
+- The player picks a character: Numbers, first in the list, or one of the animals. A **new player starts with Numbers**. The game remembers the choice when saving is allowed.
+- If the saved choice no longer exists, the game starts with Numbers too.
+- The character changes the looks, names, sounds and page colors, never the rules.
+
 ## The board
 
 - The board has 4 by 4 squares. A new game starts with two tiles.
