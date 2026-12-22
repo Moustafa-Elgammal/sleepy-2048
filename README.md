@@ -10,14 +10,20 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 ## How to play
 
-Swipe the board or use the arrow keys to slide all the tiles. When two of the same touch, they become a new, bigger one. Keep matching past the golden king (2048) until you reach the diamond one (4096)!
+Swipe the board or use the arrow keys to slide all the tiles. When two of the same meet, they join into a new, bigger one.
+
+- **Every animal grows through 12 levels:** ten looks of its own (2 to 1024), then two that wear a crown: the **King** (2048) and the **Diamond** (4096).
+- **Make the Diamond to win.** Then you can keep going, or start again.
+- **The game is over** when no move is left. Undo takes moves back.
+
+The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 ## Features
 
 ### Characters
 
 - **Ten to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish or plain numbers
-- **Twelve looks each**, up to a sparkling diamond one, all animated and drawn just for this game
+- **Twelve looks each:** ten of its own, then the King and the Diamond, all animated and drawn just for this game
 - **Switch any time**, even in the middle of a game
 
 ### Sounds and music
@@ -34,8 +40,9 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 
 ### Stickers
 
-- **Collect them all:** the first time you make each animal, you get its sticker
-- **A sticker book** shows every sticker you have, and dark shapes for the ones still to find
+- **One sticker for every look:** 12 for each animal, King and Diamond included
+- **Earn one** the first time you make that look with that animal. Auto play doesn't earn stickers.
+- **A sticker book** shows every sticker you have, and dark shapes for the ones still to find. Stickers are kept in both modes.
 
 ### A little help
 
@@ -58,6 +65,8 @@ Swipe the board or use the arrow keys to slide all the tiles. When two of the sa
 ## For developers
 
 Want to run the game yourself or change it? See the [developer guide](DEVELOPMENT.md).
+
+How does the game work, exactly? [Game mechanics](docs/game-mechanics.md) defines every rule: levels, the goal, stickers, modes and saving.
 
 Want to add an animal? Each one is a single file. [Adding an animal](docs/adding-an-animal.md) shows you how, with a complete example.
 

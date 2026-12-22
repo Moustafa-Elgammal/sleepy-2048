@@ -2,6 +2,8 @@
 
 Every level above 1024 is a **top level**, the same for every animal: King (2048), then Diamond (4096). The last one is the goal: making it wins the game. A new level goes on top, so it becomes the new goal, and every animal gets a new look and a new sticker to collect.
 
+For how levels, the goal and stickers work, see [Game mechanics](game-mechanics.md).
+
 All top levels live in one file, [`src/js/top-levels.js`](../src/js/top-levels.js), in the list `TOPS`. To add one, you add one entry there. No animal file changes.
 
 ## The short version
@@ -72,7 +74,7 @@ That's all. Players now need 8192 to win, the win heading says "Star bear!", the
 - **Every animal** draws it, from its own `top(t)` colors, with the level's crown and sparkles.
 - **Stickers**: one more per animal in the sticker book, earned the first time a player makes it.
 - **The win**: the new level is the goal. Players with a saved game that already won keep playing and can win again at the new goal.
-- **Texts**: the win heading, and the `{goal}` in each animal's text beside the board.
+- **Texts**: the win heading, the `{goal}` in each animal's text beside the board, and How to play, which names every top level and the goal.
 - **The ladder, Numbers** (named and colored by the level) and **sounds**: the fanfare plays for every top level.
 - **The checks and tests** read the number of levels from `top-levels.js`. `tests/levels.test.mjs` adds a made-up level to a copy of the game and plays it, so a level that breaks something fails there first.
 
@@ -89,7 +91,7 @@ Then press the left arrow. Check, for every animal (pick each one and look at it
 - the new look is easy to tell apart from the level below
 - the crown sits right and the colors work on the tile
 - in Nightmare mode the animal still looks friendly
-- the win heading and the text beside the board name the new level
+- the win heading, the text beside the board and How to play name the new level
 
 ## Think about
 

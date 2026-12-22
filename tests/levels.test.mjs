@@ -23,9 +23,12 @@ await browserTest(async ({ ok, tab }) => {
       if(new Set(svgs).size!==LV)out.push(k+': two levels look the same');if(T[k].names.length!==LV)out.push(k+': '+T[k].names.length+' names')}return out})()`);
     ok('every animal draws the new level, different from the others', !looks.length, looks.join('; '));
     const bear = await p.ev(`(()=>{setTheme('bear');const s=bfT('bear',LV);return {name:T.bear.names[LV-1],butterfly:T.butterfly.names[LV-1],numbers:T.numbers.names[LV-1],
-      win:T.bear.win,numWin:T.numbers.win,sub:document.getElementById('sub').innerHTML,glow:/--glow:#b197fc/.test(s),ladder:document.querySelectorAll('#evo .mini').length}})()`);
+      win:T.bear.win,numWin:T.numbers.win,sub:document.getElementById('sub').innerHTML,help:document.getElementById('help-top').textContent,glow:/--glow:#b197fc/.test(s),ladder:document.querySelectorAll('#evo .mini').length}})()`);
     ok('the new level is named for every animal, and Numbers shows its number', bear.name === 'Star' && bear.butterfly === 'Star' && bear.numbers === String(2 ** lv.LV), J(bear));
     ok('the win heading and the text beside the board name the new goal', bear.win === 'Star bear!' && bear.numWin === `${2 ** lv.LV}!` && /<b class="goal"[^>]*>star bear<\/b>/.test(bear.sub), J(bear));
+    ok('How to play names every top level and the new goal', bear.help === 'The biggest ones are King bear, Diamond bear and Star bear. Make the Star bear to win, then keep going if you like!', J(bear));
+    const num = await p.ev("(()=>{setTheme('numbers');const h=document.getElementById('help-top').textContent;setTheme('bear');return h})()");
+    ok('How to play in Numbers names the numbers', num === `The biggest ones are 2048, 4096 and ${2 ** lv.LV}. Make <b>${2 ** lv.LV}</b> to win, then keep going if you like!`.replace(/<\/?b>/g, ''), num);
     ok('the new level glows in its own color, and the ladder shows it', bear.glow && bear.ladder === lv.LV, J(bear));
 
     // the old goal is now a sticker on the way; the new one wins

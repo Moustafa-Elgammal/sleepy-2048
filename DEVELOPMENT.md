@@ -1,6 +1,6 @@
 # Developer guide
 
-How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md), and to add a level, [Adding a level](docs/adding-a-level.md).
+How to run, change and publish Sleepy 2048. For what the game does, see the [README](README.md); for its exact rules, see [Game mechanics](docs/game-mechanics.md). To add an animal, see [Adding an animal](docs/adding-an-animal.md), and to add a level, [Adding a level](docs/adding-a-level.md).
 
 The game is plain HTML, CSS and JavaScript, with no frameworks and no dependencies. There is nothing to install except [Node.js](https://nodejs.org/) 26 (the version in `.nvmrc`; 22 or newer works), which runs the small build scripts and tests.
 
@@ -55,6 +55,7 @@ src/                     the website (copied to dist/ by the build)
   assets/sounds/         recordings
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
+  game-mechanics.md      the rules: levels, the goal, stickers, modes, saving
   adding-an-animal.md    how to add an animal
   adding-a-level.md      how to add a top level
 tests/                   npm test: one file per area, helpers in lib.mjs

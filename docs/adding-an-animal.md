@@ -2,7 +2,7 @@
 
 Every animal in Sleepy 2048 is one file in `src/animals/`. To add an animal, you add a file. There is no list to update: the build finds every file in that folder and the game loads them all.
 
-This guide builds a cat from start to finish. For running the game and the project rules, see the [developer guide](../DEVELOPMENT.md).
+This guide builds a cat from start to finish. For running the game and the project rules, see the [developer guide](../DEVELOPMENT.md). For how levels, the goal and stickers work, see [Game mechanics](game-mechanics.md).
 
 ## The short version
 

@@ -106,7 +106,10 @@ function hint(){if(over)return;const d=solveMove(flat());if(d<0)return;const k=n
 function setTheme(t){if(!Object.hasOwn(T,t))t=animals()[0];theme=t;
   const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
   barColor();
-  $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;$('evot').textContent=th.title+' ladder';
+  $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;
+  // How to play names the top levels and the goal, like "The biggest ones are King bear and Diamond bear. Make the Diamond bear to win"
+  {const n=lv=>(nm(lv)+' '+th.one).trim(),tops=TOPS.map((_,i)=>'<b>'+n(OWN+i+1)+'</b>').join(', ').replace(/, (?=[^,]*$)/,' and ');
+   $('help-top').innerHTML=`The biggest ones are ${tops}. Make ${th.one?'the ':''}<b>${n(LV)}</b> to win, then keep going if you like!`}$('evot').textContent=th.title+' ladder';
   document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     // with many animals the phone picker is a row that scrolls sideways: keep the chosen one in view
     if(on){const p=$('pick'),r=b.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollLeft+=r.left-q.left-(q.width-r.width)/2}});
