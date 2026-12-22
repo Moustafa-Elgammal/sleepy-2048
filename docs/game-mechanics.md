@@ -84,7 +84,7 @@ Each mode keeps **its own game and best score**. Switching modes puts the curren
 
 ## Languages
 
-The game speaks **English** and **Arabic**. It starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages that it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists each language in its own words. A new choice changes every text at once, in the middle of a game too.
+The game speaks **English**, **Arabic** and **French**. It starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages that it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists each language in its own words. A new choice changes every text at once, in the middle of a game too.
 
 Arabic reads right to left: the page mirrors, and the panels swap sides. The board keeps its real directions: the left arrow still slides the tiles left, and Nightmare still reverses them.
 
