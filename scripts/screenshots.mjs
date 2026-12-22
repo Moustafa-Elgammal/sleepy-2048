@@ -15,6 +15,7 @@ const W = 1280, H = 800;
 // file: the picture in docs/screenshots/; nightmare: the mode; theme: the character; grid: the board, row by row (0 = empty);
 // score, best, moves: the numbers shown. There is one picture per character and mode: Numbers (what a new player starts with,
 // FIRST in js/game.js) and Bunnies, in Dream and in Nightmare. Every board shows the top levels: the King (2048), the Diamond (4096) and the Moon (8192).
+// who: the "Who's playing?" window over the board, with that group chosen (who.png).
 const DREAM = { score: 61204, best: 61204, moves: 1893, grid: [2, 4, 8, 16, 2048, 1024, 512, 32, 4096, 256, 128, 8192, 2, 4, 2, 8] };
 const NIGHT = { score: 52880, best: 64120, moves: 1712, grid: [0, 2, 4, 0, 2048, 8, 0, 16, 4096, 1024, 8192, 0, 4, 32, 512, 0] };
 const SCENES = [
@@ -22,6 +23,7 @@ const SCENES = [
   { file: 'dream-bunny.png', nightmare: false, theme: 'bunny', ...DREAM },
   { file: 'nightmare-numbers.png', nightmare: true, theme: 'numbers', ...NIGHT },
   { file: 'nightmare-bunny.png', nightmare: true, theme: 'bunny', ...NIGHT },
+  { file: 'who.png', nightmare: false, theme: 'bunny', ...DREAM, who: 'kid' },
 ];
 
 // The social preview card: the title and the idea on the left, a board of mixed characters on the right, drawn by the game itself.
@@ -60,8 +62,10 @@ mkdirSync(OUT, { recursive: true });
 const srv = await serve(), br = await chrome();
 try {
   for (const s of SCENES) {
-    const p = await br.tab({ w: W, h: H });
+    const p = await br.tab({ w: W, h: H, who: !!s.who });
     await p.open(srv.url);
+    // a new player is asked who is playing: close it for now, so the banner can be answered (it opens again below for who.png)
+    if (s.who) await p.ev("document.getElementById('who').close()");
     // no saving, so nothing from an earlier run shows up. The banner asks only on the first visit, a moment after the page loads.
     await until(() => p.ev("!document.getElementById('consent').hidden"), 'the consent banner', 5000).then(() => p.ev("document.getElementById('cs-no').click()"), () => {});
     // then the mode, the animal and the board
@@ -69,6 +73,7 @@ try {
       score=${s.score};best=${s.best};moves=${s.moves};topLv=Math.max(...flat().map(v=>lg(v)));hist=[{m:flat(),score,moves,topLv}];over=false;
       stkNew=0;stkBadge();document.getElementById('msg').classList.remove('show');document.getElementById('toast').classList.remove('show');
       document.activeElement.blur();ui()})()`);
+    if (s.who) await p.ev(`(()=>{useWho('${s.who}');setTheme('${s.theme}');askWho();document.activeElement.blur()})()`);
     // let the tiles appear and the Nightmare decorations come in
     await p.ev(wait(1800));
     const r = await p.send('Page.captureScreenshot', { format: 'png' });

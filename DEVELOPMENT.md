@@ -20,7 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
-| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome (see [Update the README pictures](#update-the-readme-pictures)). |
+| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes, and the "Who's playing?" window) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome (see [Update the README pictures](#update-the-readme-pictures)). |
 | `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 | `npm run test:linux` | Runs `npm test` on Linux in Docker, like GitHub does, to catch Linux-only failures before you push. Needs Docker. `npm run test:linux -- i18n` runs one file. See [On Linux](#on-linux). |
 
@@ -150,7 +150,7 @@ When you add words the player sees anywhere else, give them a key: `data-i18n` i
 
 ## Update the README pictures
 
-The four pictures at the top of the README show Numbers and Bunnies, each in Dream and in Nightmare (`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png`). They are made by a command, not by hand:
+The four pictures at the top of the README show Numbers and Bunnies, each in Dream and in Nightmare (`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png`). A fifth, `who.png`, shows the "Who's playing?" window under How to play. They are made by a command, not by hand:
 
 ```bash
 npm run screenshots

@@ -16,6 +16,9 @@ Swipe the board, drag it with the mouse, or use the arrow keys to slide all the 
 - **Every animal grows through 13 levels:** ten looks of its own (2 to 1024), then three that wear a crown: the **King** (2048), the **Diamond** (4096) and the **Moon** (8192).
 - **Pick who is playing** for a goal that's just right: a little one plays to 256, a kid to 1024, a big kid to the King and a grown-up to the Moon. After a win, kids can take on the next goal with the same board.
 - **Little ones, kids and big kids get cheered on**, with a "Well done!" for each new tile and an "Almost there!" just before their goal.
+
+  <img src="docs/screenshots/who.png" width="640" alt="The Who's playing? window over the bunny board: four big buttons, Little one (ages about 3 to 5, goal Lilac bunny), Kid (about 6 to 9, goal Rainbow bunny, chosen), Big kid (10 and up, goal King bunny) and Grown-up (the full challenge, goal Moon bunny), each with its goal's picture">
+
 - **The game is over** when no move is left. Undo takes moves back.
 
 The full rules are in [Game mechanics](docs/game-mechanics.md).
