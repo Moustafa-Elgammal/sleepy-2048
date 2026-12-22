@@ -29,6 +29,9 @@ addLang({
     'book.sum': 'You have {n} of {total} stickers. Make a new animal to get its sticker!',
     'book.row': '{n} of {total}',
     'book.missing': 'Sticker {lv}, not found yet',
+    // a complete row (every sticker of an animal): its words in the book, and how many animals are complete
+    'book.done': 'All found!',
+    'book.done.sum': '{n} of {total} animals complete.',
     'book.missing.short': 'Not found yet',
     'over': 'No more moves!',
     'over.nightmare': 'The nightmare got you!',
@@ -36,6 +39,9 @@ addLang({
     'over.number': 'Great try! Your biggest number was {name}.',
     'win': 'You did it! Amazing!',
     'win.sticker': 'The {name} sticker is in your book!',
+    // the move that finds an animal's last sticker. Numbers have no {one}, so they get their own text
+    'cheer': 'You collected every {one} sticker!',
+    'cheer.number': 'You collected every number sticker!',
     // Hint, read by screen readers: in Dream the way the tiles go, in Nightmare the key to press
     'hint.go.left': 'Hint: go left',
     'hint.go.right': 'Hint: go right',

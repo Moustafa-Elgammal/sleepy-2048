@@ -1,6 +1,6 @@
 /* Sleepy 2048 - game state, board rendering and UI wiring.
  * Depends on: top-levels.js (LV), i18n.js (tx, list, setLang, LANGS, lang), themes.js (T, animals, theme, bf, bfT, TH, nm, $) with the files in src/animals/, engine.js (sim, idx, lg, adversary, solveMove),
- * audio.js (voice, popSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
+ * audio.js (voice, popSnd, stickerSnd, cheerSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
  * Load order is set in index.html.
  */
 'use strict';
@@ -9,7 +9,8 @@ let grid,els,score=0,moves=0,over=false,won=false,nid=1,nightmare=false,best=0,h
 const AUTO=500;
 let solving=false,solveT=null;
 // stickers: per animal id, a number whose bits are the levels earned (bit 0 = level 1). stkNew counts the ones not seen in the book yet.
-let stk={},stkNew=0,goalNew=false;
+// rowNew: the animal whose whole row the winning move completed, named on the win screen
+let stk={},stkNew=0,goalNew=false,rowNew='';
 const flat=()=>grid.map(t=>t?t.v:0);
 // a drawing inside something that already has a name: screen readers skip the drawing itself
 const hid=svg=>svg.replace('<svg ','<svg aria-hidden="true" ');
@@ -44,13 +45,13 @@ function paint(t){const e=els[t.id];e.style.transform=`translate(${t.c*100}%,${t
 function board(){const inn=$('inner');inn.innerHTML='';for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bg';b.style.transform=`translate(${(i%4)*100}%,${Math.floor(i/4)*100}%)`;b.innerHTML='<i></i>';inn.appendChild(b)}els={}}
 function load(vals){board();grid=Array(16).fill(null);vals.forEach((v,i)=>{if(v)grid[i]=mk(Math.floor(i/4),i%4,v)})}
 function init(){stopSolve();board();
-  grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;goalNew=false;
-  for(let k=0;k<2;k++)spawn(true);earn(1);ui();$('msg').classList.remove('show');saveGame()}
-function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));over=false;goalNew=false;
+  grid=Array(16).fill(null);score=0;moves=0;over=false;won=false;hist=[];topLv=1;goalNew=false;rowNew='';
+  for(let k=0;k<2;k++)spawn(true);earn1();ui();$('msg').classList.remove('show');saveGame()}
+function resume(g){stopSolve();load(g.grid);score=+g.score||0;moves=+g.moves||0;topLv=Math.max(1,...g.grid.map(v=>lg(v)));over=false;goalNew=false;rowNew='';
   // a game marked as won with no tile at the goal (the goal is the last top level) can win again
   won=!!g.won&&topLv>=LV;
   hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&validGrid(h.m)):[];$('msg').classList.remove('show');$('hint').classList.remove('show');
-  earn(1);ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false)}
+  earn1();ui();if(![0,1,2,3].some(k=>sim(flat(),k)))end(false)}
 function switchMode(n){away[nightmare]={g:snap(),best};saveGame();setMode(n);
   const g=away[n]?away[n].g:savedGame(n);best=Math.max(away[n]?away[n].best:+Store.get(BK(n),0)||0,g?+g.score||0:0);g?resume(g):init()}
 function spawn(rand){const m=flat();let i,v;const emp=[];m.forEach((x,k)=>{if(!x)emp.push(k)});if(!emp.length)return;
@@ -67,11 +68,24 @@ function toast(lv,sticker){$('tbf').innerHTML=bf(lv);$('tt').textContent=tx(stic
 // ---------- stickers: making a level of an animal for the first time puts its sticker in the book (Auto play doesn't earn them) ----------
 function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),m=stk[theme]|0;if(m&b)return false;
   stk[theme]=m|b;stkNew++;stkBadge();saveStickers();return true}
+// the smallest sticker, from starting a game or choosing an animal
+const earn1=()=>{if(earn(1)&&full(theme))cheer(true)};
+// a row is complete with every level's sticker, 1 to LV. A level added later makes it incomplete again until its sticker is found
+const full=k=>(stk[k]|0)===2**LV-1;
+// a ribbon, drawn here: on the celebration, the win screen and complete rows in the sticker book
+const RIB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5 4.6 21.5l3.3-1.3 1.6 3.1 3-8.4z" fill="#e03170"/><path d="M16 12.5l3.4 9-3.3-1.3-1.6 3.1-3-8.4z" fill="#c2255c"/><circle cx="12" cy="9.5" r="8" fill="#f5a800"/><circle cx="12" cy="9.5" r="6" fill="#ffd43b"/><path d="M12 5.4l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 11.6 9.5 13l.6-2.8L8 8.3l2.8-.3z" fill="#fff"/></svg>';
+const rowText=k=>tx(T[k].one?'cheer':'cheer.number',aw(LV,k));
+// the move that finds an animal's last sticker: stars burst over the board, with a happy sound.
+// txt: a card with the ribbon says it too (and say() reads it). When the same move wins, the win screen says it instead (see endText)
+function cheer(txt,wait){const c=$('cheer');if(txt){$('ct').textContent=rowText(theme);say($('ct').textContent)}
+  c.classList.toggle('txt',!!txt);c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(cheer.t);cheer.t=setTimeout(()=>c.classList.remove('show'),3600);cheerSnd(wait)}
+$('cheer').insertAdjacentHTML('afterbegin',Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14}deg;--f:${i%2?.7:1}"></i>`).join(''));$('cc').insertAdjacentHTML('afterbegin',RIB);
 function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew;$('open-stickers').setAttribute('aria-label',stkNew?tx('stickers.new',{n:stkNew}):tx('stickers'))}
 const stkCount=k=>{let n=0;for(let m=stk[k]|0;m;m&=m-1)n++;return n};
 function stickerBook(){const ks=animals(),order=[theme,...ks.filter(k=>k!==theme)],all=ks.reduce((n,k)=>n+stkCount(k),0);
-  $('st-sum').textContent=tx('book.sum',{n:all,total:ks.length*LV});
-  $('st-book').innerHTML=order.map(k=>`<section class="st-row"><h3>${T[k].many} <small>${tx('book.row',{n:stkCount(k),total:LV})}</small></h3><div class="st-grid">${
+  $('st-sum').textContent=tx('book.sum',{n:all,total:ks.length*LV})+' '+tx('book.done.sum',{n:ks.filter(full).length,total:ks.length});
+  // a complete row gets a ribbon with words beside its name
+  $('st-book').innerHTML=order.map(k=>`<section class="st-row"><h3>${T[k].many} <small>${tx('book.row',{n:stkCount(k),total:LV})}</small>${full(k)?` <b class="done">${RIB}${tx('book.done')}</b>`:''}</h3><div class="st-grid">${
     Array.from({length:LV},(_,i)=>i+1).map(lv=>{const got=(stk[k]|0)&(1<<(lv-1)),n=T[k].label(lv);return `<span class="st${got?' got':''}" role="img" aria-label="${got?n:tx('book.missing',{lv})}" title="${got?n:tx('book.missing.short')}">${hid(bfT(k,lv))}</span>`}).join('')}</div></section>`).join('');
   stkNew=0;stkBadge()}
 
@@ -86,10 +100,12 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
     dead.forEach(([t,l])=>{if(t.dest===undefined){t.r=l.r;t.c=l.c;t.dest=1}})}
   grid=ng;
   for(const[t]of dead){paint(t);const e=els[t.id];setTimeout(()=>e.remove(),130)}
-  let newTop=0,fresh=0;
-  grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv<=LV&&earn(lv))fresh=Math.max(fresh,lv);if(lv>topLv){topLv=lv;newTop=lv}if(lv===LV&&!won){won=true;setTimeout(()=>end(true),300)}}}});
+  let newTop=0,fresh=0,row=false,win=false;
+  grid.forEach(t=>{if(t){paint(t);if(t.mg){els[t.id].classList.add('pop');delete t.mg;const lv=lg(t.v);if(lv<=LV&&earn(lv)){fresh=Math.max(fresh,lv);row=full(theme)}if(lv>topLv){topLv=lv;newTop=lv}if(lv===LV&&!won){won=win=true;setTimeout(()=>end(true),300)}}}});
   if(fresh>=2&&fresh<LV)toast(fresh,true);else if(newTop>=3&&newTop<LV)toast(newTop);
   if(fresh===LV)goalNew=true;
+  // a whole row: the win screen names it when this move wins, else a card does, after the animal's sound (and a top level's fanfare)
+  if(row){if(win)rowNew=theme;else cheer(true,newTop>OWN?2.1:.9)}
   if(fresh>=2)stickerSnd();
   if(newTop>=2)voice(theme,newTop);else if(dead.length)popSnd(Math.max(...dead.map(([,l])=>lg(l.v))));
   score+=gain;moves++;if(score>best)best=score;
@@ -97,8 +113,8 @@ function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
 function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);score=h.score;moves=h.moves;topLv=h.topLv;over=false;$('msg').classList.remove('show');$('hint').classList.remove('show');ui();saveGame()}
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=tx(nightmare?'over.nightmare':'over');$('ms').textContent=tx(TH().one?'over.animal':'over.number',aw(topLv))}
-  else{$('mbf').innerHTML=bf(LV);$('mt').textContent=TH().win;$('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(LV),name:nm(LV).toLowerCase()}):'')}}
-function end(win){if(win){$('cont').style.display=''}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
+  else{$('mbf').innerHTML=bf(LV)+(rowNew?'<span class="rib">'+RIB+'</span>':'');$('mt').textContent=TH().win;$('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(LV),name:nm(LV).toLowerCase()}):'')+(rowNew?' '+rowText(rowNew):'')}}
+function end(win){if(win){$('cont').style.display='';if(rowNew)cheer(false,1.8)}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
   ui();$('msg').classList.add('show');endText();say($('mt').textContent+' '+$('ms').textContent);
   // keyboard players land on the next step: Keep going after a win, Play again when the game is over
   $(win?'cont':'again').focus()}
@@ -121,7 +137,7 @@ function setTheme(t){if(!Object.hasOwn(T,t))t=firstTheme();theme=t;
     // with many animals the phone picker is a row that scrolls sideways: keep the chosen one in view
     if(on){const p=$('pick'),r=b.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollLeft+=r.left-q.left-(q.width-r.width)/2}});
   // meeting an animal gives its smallest sticker; the others are earned by playing
-  if(grid){earn(1);load(flat());ui();endText()}
+  if(grid){earn1();load(flat());ui();endText()}
   saveSettings()}
 // the browser bar color follows the page: the theme's color, or night dark in Nightmare
 function barColor(){document.querySelector('meta[name="theme-color"]').setAttribute('content',nightmare?'#120a1c':TH().vars.bg1)}

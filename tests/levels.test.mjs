@@ -1,5 +1,6 @@
 // Adding a level: one more entry in TOPS (js/top-levels.js) is all it takes. A made-up Star level is added to a copy of the build,
 // and the game is played: every animal draws it, the ladder and sticker book grow, the texts name it, and it becomes the goal.
+// A row that had every sticker before it is incomplete again until the new sticker is found.
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { browserTest, serve, copyDist, wait } from './lib.mjs';
@@ -31,18 +32,26 @@ await browserTest(async ({ ok, tab }) => {
     ok('How to play in Numbers names the numbers', num === `The biggest ones are 2048, 4096 and ${2 ** lv.LV}. Make <b>${2 ** lv.LV}</b> to win, then keep going if you like!`.replace(/<\/?b>/g, ''), num);
     ok('the new level glows in its own color, and the ladder shows it', bear.glow && bear.ladder === lv.LV, J(bear));
 
-    // the old goal is now a sticker on the way; the new one wins
+    // the old goal is now a sticker on the way; the new one wins. The bear has every sticker below the old goal,
+    // so making the old goal fills its old row (every sticker before the Star): that row is no longer complete
     const old = 2 ** (lv.LV - 2), goal = 2 ** (lv.LV - 1);
-    let r = await p.ev(`(async()=>{load([${old},${old},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
-      return {msg:document.getElementById('msg').classList.contains('show'),tt:document.getElementById('tt').textContent,want:'New sticker: '+T.bear.names[LV-2]+' bear!'}})()`);
+    let r = await p.ev(`(async()=>{stk.bear=${old - 1};load([${old},${old},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
+      return {msg:document.getElementById('msg').classList.contains('show'),tt:document.getElementById('tt').textContent,want:'New sticker: '+T.bear.names[LV-2]+' bear!',
+        stk:stk.bear,cheer:document.getElementById('cheer').classList.contains('show')}})()`);
     ok('making the old goal no longer wins, and earns its sticker', !r.msg && r.tt === r.want, J(r));
+    ok('every sticker before the new level is not a complete row: no celebration', r.stk === 2 * old - 1 && !r.cheer, J(r));
+    const book = "(()=>{document.getElementById('open-stickers').click();const e=document.querySelector('.st-row:first-child');const o={sum:document.getElementById('st-sum').textContent,done:e.querySelector('.done')?.textContent,cells:e.querySelectorAll('.st.got').length,n:animals().length};document.getElementById('stickers-close').click();return o})()";
+    let b = await p.ev(book);
+    ok('the sticker book shows no ribbon on that row until the new sticker is found', !b.done && b.cells === lv.LV - 1 && b.sum.endsWith(` 0 of ${b.n} animals complete.`), J(b));
     await p.ev(wait(2400));
     r = await p.ev(`(async()=>{load([${goal},${goal},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
       return {mt:document.getElementById('mt').textContent,ms:document.getElementById('ms').textContent,stk:stk.bear}})()`);
-    ok('making the new goal wins with its sticker', r.mt === 'Star bear!' && r.ms === 'You did it! Amazing! The star sticker is in your book!' && (r.stk & goal) > 0, J(r));
+    ok('making the new goal wins with its sticker, and completes the row again', r.mt === 'Star bear!' && r.ms === 'You did it! Amazing! The star sticker is in your book! You collected every bear sticker!' && r.stk === 2 ** lv.LV - 1, J(r));
     await p.shot('levels-star-bear');
-    await p.ev("document.getElementById('cont').click();document.getElementById('open-stickers').click()");
-    const b = await p.ev("({cells:document.querySelectorAll('.st-row:first-child .st').length,star:!!document.querySelector('.st-row:first-child .st.got[aria-label=\"Star\"]')})");
+    await p.ev("document.getElementById('cont').click()"); b = await p.ev(book);
+    ok('the sticker book shows the ribbon again', b.done === 'All found!' && b.sum.endsWith(` 1 of ${b.n} animals complete.`), J(b));
+    await p.ev("document.getElementById('open-stickers').click()");
+    b = await p.ev("({cells:document.querySelectorAll('.st-row:first-child .st').length,star:!!document.querySelector('.st-row:first-child .st.got[aria-label=\"Star\"]')})");
     ok('the sticker book has the new sticker', b.cells === lv.LV && b.star, J(b));
     await p.shot('levels-star-stickers');
     ok('no page errors (new level)', !p.errs.length, p.errs.join());

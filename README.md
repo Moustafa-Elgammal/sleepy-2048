@@ -45,6 +45,7 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 - **One sticker for every look:** 12 for each animal, King and Diamond included
 - **Earn one** the first time you make that look with that animal. Auto play doesn't earn stickers.
 - **A sticker book** shows every sticker you have, and dark shapes for the ones still to find. Stickers are kept in both modes.
+- **Collect a whole row:** find every sticker of an animal for a burst of stars, a happy tune and a ribbon in the book. A new level adds a sticker to find.
 
 ### A little help
 

@@ -1,4 +1,5 @@
-// Stickers and saving: earning stickers, the sticker book, the goal (the last level in TOPS) and its sticker, and what is (and isn't) saved.
+// Stickers and saving: earning stickers, the sticker book, the goal (the last level in TOPS) and its sticker,
+// a complete row (every sticker of an animal) and its celebration, and what is (and isn't) saved.
 import { browserTest, wait, until } from './lib.mjs';
 
 // puts two tiles of value v side by side and slides them together (left)
@@ -34,7 +35,7 @@ await browserTest(async ({ ok, url, tab }) => {
       label:document.querySelector('.st-row .st').getAttribute('aria-label'),missing:document.querySelector('.st-row .st:not(.got)').getAttribute('aria-label'),
       n:animals().length,lv:LV,wide:document.getElementById('stickers').scrollWidth<=document.getElementById('stickers').clientWidth})`);
     ok('sticker book: count, current animal first, earned and missing stickers',
-      b.sum === `You have 5 of ${b.n * b.lv} stickers. Make a new animal to get its sticker!` && b.first === `Foxes 2 of ${b.lv}` && b.rows === b.n && b.got === 5 && b.cells === b.n * b.lv &&
+      b.sum === `You have 5 of ${b.n * b.lv} stickers. Make a new animal to get its sticker! 0 of ${b.n} animals complete.` && b.first === `Foxes 2 of ${b.lv}` && b.rows === b.n && b.got === 5 && b.cells === b.n * b.lv &&
       b.label === 'Ember' && b.missing === 'Sticker 3, not found yet' && b.wide, J(b));
     ok('opening the book clears the badge', b.badge);
     await p.shot('stickers-book');
@@ -61,6 +62,64 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev("(()=>{document.getElementById('open-privacy').click();document.getElementById('pv-delete').click();document.getElementById('pv-close').click()})()");
     ok('Delete saved data removes the stickers', J(await p.ev('stk')) === '{}' && await p.ev("JSON.stringify(Store.get('stickers'))") === '{}');
     ok('no page errors (stickers)', !p.errs.length, p.errs.join());
+    p.close();
+  }
+
+  // ---- a complete row: every sticker of an animal, 1 to LV. The move that finds the last one celebrates, once; the book shows a ribbon
+  {
+    const p = await tab({ w: 390, h: 844 }); await p.open(url); await p.ev('localStorage.clear()'); await p.open(url);
+    await until(() => p.ev("!document.getElementById('consent').hidden"), 'the banner', 5000).catch(() => {});
+    await p.ev("document.getElementById('cs-yes').click()");
+    // every say() is kept, to count the celebration's words. Installed once say() has nothing waiting (its timer reads say.q)
+    const keep = `(async()=>{await ${wait(300)};window.__said=[];const s0=say;say=x=>{__said.push(x);s0(x)}})()`;
+    await p.ev(keep);
+    const LV = await p.ev('LV'), all = 2 ** LV - 1, goal = 2 ** (LV - 1), said = (t) => `__said.join(' ').split(${J(t)}).length-1`;
+    // statements for an async function: two tiles of value v slide together
+    const slide = (v) => `load([${v},${v},0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(900)};`;
+    const cheer = "...(e=>({show:e.classList.contains('show'),txt:e.classList.contains('txt')}))(document.getElementById('cheer')),ct:document.getElementById('ct').textContent";
+    // all but level 5 (the tile 32): making it completes the row
+    let r = await p.ev(`(async()=>{setTheme('fox');stk.fox=${all & ~16};${slide(16)}
+      return {stk:stk.fox,${cheer},n:${said('You collected every fox sticker!')},say:document.getElementById('say').textContent}})()`);
+    ok('the move that finds the last sticker celebrates: stars, a card and its words', r.stk === all && r.show && r.txt && r.ct === 'You collected every fox sticker!', J(r));
+    ok('screen readers hear the new sticker, then the whole row', r.n === 1 && /^New sticker: .+ fox! You collected every fox sticker!$/.test(r.say), J(r));
+    r = await p.ev(`(async()=>{await ${wait(3500)};${slide(16)}${slide(2)}return {${cheer},n:${said('You collected every fox sticker!')}}})()`);
+    ok('making levels again on a complete row celebrates no more', !r.show && r.n === 1, J(r));
+    await p.ev("document.getElementById('open-stickers').click()");
+    const b = await p.ev(`({sum:document.getElementById('st-sum').textContent,n:animals().length,h3:document.querySelector('.st-row h3').textContent,
+      done:[...document.querySelectorAll('.st-row')].filter(e=>e.querySelector('.done')).map(e=>e.querySelector('h3').firstChild.textContent.trim()),svg:document.querySelector('.done svg')?.getAttribute('aria-hidden')})`);
+    ok('the book shows a ribbon and its words on the complete row only, and counts complete animals', b.h3 === `Foxes ${LV} of ${LV} All found!` && J(b.done) === '["Foxes"]' && b.svg === 'true' &&
+      b.sum.endsWith(` 1 of ${b.n} animals complete.`), J(b));
+    await p.shot('stickers-row-complete');
+    await p.ev("document.getElementById('stickers-close').click()");
+    await p.open(url); await p.ev(keep);
+    r = await p.ev(`({stk:stk.fox,${cheer},n:${said('every fox sticker')}})`);
+    ok('a reload keeps the row complete and does not celebrate again', r.stk === all && !r.show && r.n === 0, J(r));
+
+    // Numbers have no animal word. The goal completes the row: the win screen says both, once, with the ribbon, and the stars burst over it
+    r = await p.ev(`(async()=>{setTheme('numbers');stk.numbers=${all - goal};${slide(goal)}
+      return {mt:document.getElementById('mt').textContent,ms:document.getElementById('ms').textContent,rib:!!document.querySelector('#mbf .rib svg'),${cheer},n:${said('You collected every number sticker!')}}})()`);
+    ok('the goal that completes a row wins, and the win screen names its sticker and the row', r.mt === `${goal * 2}!` &&
+      r.ms === `You did it! Amazing! The ${goal * 2} sticker is in your book! You collected every number sticker!` && r.rib, J(r));
+    ok('the stars burst over the win screen without a second card, and screen readers hear it once', r.show && !r.txt && r.n === 1, J(r));
+    await p.shot('stickers-row-win');
+    await p.ev("document.getElementById('cont').click()");
+
+    // Arabic, from the animal's words. An animal one sticker short has no ribbon
+    r = await p.ev(`(async()=>{setLanguage('ar');setTheme('bunny');stk.bunny=${all & ~16};stk.bear=${all & ~16};${slide(16)}
+      const ct=document.getElementById('ct').textContent;document.getElementById('open-stickers').click();
+      const row=k=>[...document.querySelectorAll('.st-row')].find(e=>e.querySelector('h3').firstChild.textContent.trim()===T[k].many);
+      const o={ct,sum:document.getElementById('st-sum').textContent,bunny:row('bunny').querySelector('.done')?.textContent,bear:!!row('bear').querySelector('.done'),n:animals().length};
+      document.getElementById('stickers-close').click();setTheme('cow');stk.cow=${all - goal};${slide(goal)}
+      o.ms=document.getElementById('ms').textContent;document.getElementById('cont').click();setTheme('turtle');stk.turtle=${all & ~16};${slide(16)}
+      o.num=document.getElementById('ct').textContent;setTheme('numbers');stk.numbers=${all & ~16};${slide(16)}o.numbers=document.getElementById('ct').textContent;setLanguage('en');return o})()`);
+    ok('Arabic: the celebration, the ribbon and the count', r.ct === 'جمعت كل ملصقات الأرانب!' && r.bunny === 'وجدتها كلها!' && !r.bear && r.sum.endsWith(`الحيوانات المكتملة: 3 من ${r.n}.`), J(r));
+    ok('Arabic: the win screen and Numbers', r.ms.endsWith('ملصق بقرة ماسية صار في كتابك! جمعت كل ملصقات الأبقار!') && r.num === 'جمعت كل ملصقات السلاحف!' && r.numbers === 'جمعت كل ملصقات الأرقام!', J(r));
+
+    // Auto play finds no stickers, so it never completes a row
+    r = await p.ev(`(async()=>{await ${wait(3800)};setTheme('elephant');stk.elephant=${all & ~16};solving=true;load([16,16,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);solving=false;await ${wait(300)};
+      return {stk:stk.elephant,${cheer}}})()`);
+    ok('Auto play completes no row', r.stk === (all & ~16) && !r.show, J(r));
+    ok('no page errors (complete row)', !p.errs.length, p.errs.join());
     p.close();
   }
 

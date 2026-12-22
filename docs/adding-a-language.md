@@ -19,7 +19,7 @@ For how the game works, see [Game mechanics](game-mechanics.md). For running the
 English is the source of every text, in two places:
 
 - **The page's own words** stay in `src/index.html`. Each element with text has a key: `data-i18n="new"` on the New game button is the key `new`, and its English is the button's text. `data-i18n-label` marks an `aria-label` (what screen readers say), and `data-i18n-title` a `title` (the tooltip).
-- **The words the game writes** while it runs (the sticker message, the sticker book, the win and game over messages, hints, the On and Off of Sound and Music) are in `src/lang/en.js`.
+- **The words the game writes** while it runs (the sticker message, a complete row of stickers, the sticker book, the win and game over messages, hints, the On and Off of Sound and Music) are in `src/lang/en.js`.
 
 A language file translates the keys from both places. The check tells you exactly which ones are missing, with the English words, so you never have to collect them by hand.
 
