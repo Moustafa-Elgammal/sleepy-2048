@@ -24,6 +24,7 @@ npm run build   # checks animals, src/ -> dist/, writes animals/list.json and pr
 npm run dev     # build + serve dist/ at http://localhost:8080 (PORT env var to change)
 npm run preview # serve the existing dist/ without rebuilding
 npm test        # build, then play the game in headless Chrome (tests/*.test.mjs); `npm test -- stickers` runs one file
+npm run screenshots # build, then retake the README pictures (docs/screenshots/{dream,nightmare}-{numbers,bunny}.png) from fixed scenes
 ```
 
 Uses Node 26 (`.nvmrc`, which CI reads too); Node 22 is the oldest that works (`engines` in `package.json`), because `npm test` uses the built-in WebSocket. `npm test` also needs Google Chrome. There is no linter. `check` verifies that every JS file parses (`node --check`), the manifest has its required fields and icons, every local `src`/`href` in `index.html` exists, no `src`/`href`/`url(`/`fetch(` points to `http(s)://` (links written as `<a href="https://..."` are allowed), every animal file passes `scripts/animals.mjs`, and every file in `src/assets/sounds/` is named in CREDITS.md. Always play through `npm run dev`: opened from disk, `src/index.html` can't load `animals/list.json`, so it shows "No animals found".
@@ -113,6 +114,10 @@ CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux, 
 - screen reader: in DevTools > Accessibility (or the accessibility tree), buttons have names, Sound/Music/characters/mode show pressed state, and `#say` gets the new sticker, hint and game over messages
 - contrast: white text on New game, Hint and the chosen mode reads at 4.5:1 or more for every animal, in Dream and Nightmare
 - with DevTools > Application: the manifest is valid, the service worker is active, and the game reloads while offline
+
+## README pictures
+
+`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png` are made by `npm run screenshots` (`scripts/screenshots.mjs`), from fixed scenes (`SCENES`: mode, character, board, scores; every board shows the King and the Diamond) at 1280x800 in headless Chrome. Rerun it after any change that shows on the page (animals, levels, colors, buttons, texts) and commit the pictures with the change. Run it on a Mac: Linux has no Comic Sans.
 
 ## Deploy
 

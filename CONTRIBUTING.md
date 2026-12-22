@@ -16,7 +16,8 @@ Thank you for helping with Sleepy 2048! New animals, fixes and ideas are all wel
 2. Make your change, matching the compact style of the code around it.
 3. Run `npm run check` and `npm test`. Both must pass.
 4. Run `npm run dev` and try your change, using the checklist in [Test your changes](DEVELOPMENT.md#test-your-changes).
-5. Open a pull request. Say what you changed and why, and add a screenshot if it changes how the game looks.
+5. If your change shows on the page, run `npm run screenshots` on a Mac to update the README pictures, and commit them.
+6. Open a pull request. Say what you changed and why, and add a screenshot if it changes how the game looks.
 
 GitHub checks, builds and tests every pull request automatically. Only changes merged into `main` are published to the live game.
 

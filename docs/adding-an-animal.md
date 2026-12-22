@@ -9,7 +9,8 @@ This guide builds a cat from start to finish. For running the game and the proje
 1. Create `src/animals/cat.js`. Start from the example below, or copy an animal that is close to yours.
 2. Run `npm run check`. If something is missing, it names the file and says what to fix.
 3. Run `npm run dev`, open http://localhost:8080 and pick your animal.
-4. Commit the file. GitHub runs the same check before publishing, so a broken animal never reaches players.
+4. Run `npm run screenshots` to update the README pictures (the picker shows every animal).
+5. Commit the file and the pictures. GitHub runs the same check before publishing, so a broken animal never reaches players.
 
 If your animal has a real recording, you also add the MP3 and a line in [CREDITS.md](../CREDITS.md). See [Sound](#sound).
 

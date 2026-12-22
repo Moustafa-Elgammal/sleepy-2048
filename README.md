@@ -4,9 +4,10 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 **[Play it now](https://elgx.me/sleepy-2048/)** in your browser. It's free, with no ads and no sign-up.
 
-| Dream | Nightmare |
-| --- | --- |
-| ![Dream mode: colorful bunnies on a light green board](docs/screenshots/normal.png) | ![Nightmare mode: foxes on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare.png) |
+| | Dream | Nightmare |
+| --- | --- | --- |
+| **Numbers** | ![Dream mode with Numbers: colored number tiles from 2 up to a gold 2048 and a blue 4096](docs/screenshots/dream-numbers.png) | ![Nightmare mode with Numbers: number tiles with a gold 2048 and a blue 4096 on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-numbers.png) |
+| **Bunnies** | ![Dream mode with bunnies: colorful bunnies on a light green board, with the King bunny in a gold crown and the Diamond bunny in a diamond crown](docs/screenshots/dream-bunny.png) | ![Nightmare mode with bunnies: the King and Diamond bunnies on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-bunny.png) |
 
 ## How to play
 

@@ -12,6 +12,7 @@ All top levels live in one file, [`src/js/top-levels.js`](../src/js/top-levels.j
 2. If it needs a new color fade, add it to `TOP_GRAD` in the same file. For a new jewel on its crown, add it to `GEMS`.
 3. Run `npm run check`. It names anything missing and measures the colors of the goal's name.
 4. Run `npm test`, then `npm run dev`, and look at the new level on every animal (see [Try it](#try-it)).
+5. Run `npm run screenshots` to update the README pictures, and commit them with the level.
 
 ## An example
 

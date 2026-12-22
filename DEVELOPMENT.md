@@ -20,6 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
+| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes), into `docs/screenshots/`. Needs Google Chrome; run it on a Mac (see [Update the README pictures](#update-the-readme-pictures)). |
 | `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
@@ -55,6 +56,7 @@ src/                     the website (copied to dist/ by the build)
   assets/sounds/         recordings
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
+  screenshots/           the README pictures, made by npm run screenshots
   game-mechanics.md      the rules: levels, the goal, stickers, modes, saving
   adding-an-animal.md    how to add an animal
   adding-a-level.md      how to add a top level
@@ -65,6 +67,7 @@ scripts/
   animals.mjs            finds and checks the animal files, used by both
   serve.mjs              the local server
   test.mjs               npm test
+  screenshots.mjs        npm run screenshots
 .github/workflows/       checks, tests and publishes the site
 ```
 
@@ -118,6 +121,21 @@ No animal file changes: every animal, the stickers, the ladder, the win and the 
 
 - If you change the shape of the saved game, raise its `v` number in `src/js/game.js` and handle older saves in `start()`.
 - If you change what is saved or why, update the consent text in `src/index.html` and raise `VERSION` in `src/js/storage.js`, so players are asked again.
+
+## Update the README pictures
+
+The four pictures at the top of the README show Numbers and Bunnies, each in Dream and in Nightmare (`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png`). They are made by a command, not by hand:
+
+```bash
+npm run screenshots
+```
+
+It builds the site, opens it in headless Chrome at 1280x800, sets up a fixed scene for each picture (a mode, a character, a board and its scores) and saves the pictures. The same scene gives the same picture, so only what you changed shows up as a difference.
+
+- **Run it whenever a change shows on the page:** a new or changed animal, a new level, new colors, new buttons or new words beside the board. Commit the new pictures with the change.
+- **Run it on a Mac.** The game uses Comic Sans, which Linux doesn't have, so pictures made there look different.
+- **To change a scene** (the character, the board or the scores), edit `SCENES` at the top of `scripts/screenshots.mjs`. Each board should show the top levels, so the pictures show what the game is about.
+- **To add a picture**, add a scene there and a line for it in the README.
 
 ## Test your changes
 
