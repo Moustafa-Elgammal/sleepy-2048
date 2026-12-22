@@ -57,16 +57,16 @@ Accessibility:
 - Icon-only buttons need an `aria-label`; the star's label counts new stickers (`stkBadge()`).
 - Dialogs are native `<dialog>` with `showModal()`, so Escape closes them and focus returns to the opener. The arrow keys never move tiles while a dialog is open; they scroll the open dialog instead. When the game ends, focus moves to Play again (or Keep going after a win).
 
-Levels: a tile value `v` is level `log2(v)`; levels 1-11 map to 2...2048. Every animal defines 11 looks.
+Levels: a tile value `v` is level `log2(v)`; levels 1-12 map to 2...4096. `LV` (12) in `themes.js` is the number of levels, and `scripts/animals.mjs` has its own `LV` that must match. Level 11 (2048) is the golden king, level 12 (4096) is the Diamond one, and making it wins. Every animal defines 12 looks. A game saved when 2048 was the win can have `won:true` without a 4096; `resume()` clears that so it can still win.
 
 ### Adding an animal
 
 Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (defined in `themes.js`). Nothing lists them by hand: `scripts/build.mjs` writes `dist/animals/list.json` and a preload link per file into `dist/index.html` (never add these to `src/index.html`), `animalsReady` in `themes.js` fetches it and adds a script per file, and `start()` in `game.js` waits for `animalsReady` before building the picker. `scripts/animals.mjs` runs each file in a Node `vm` sandbox (with stand-ins for `document`, `fetch`, `tone` and `burst`) and checks it; `npm run check` and the build both fail on problems. `docs/adding-an-animal.md` is the full guide, with a working example, every option, the helpers, the moves and the check's messages. Keep it in step with `addAnimal` and `animals.mjs`.
 
-- Required: `id` (= file name), `one`, `many`, `vars` (page colors), 11 `names`, 11 `pal` color sets (`[3]` is the tile background) and `draw(lv,colors)`, which returns SVG shapes for a 100x100 view box. `themes.js` wraps them in `<svg class="bf bf-<id>">`.
+- Required: `id` (= file name), `one`, `many`, `vars` (page colors), 12 `names`, 12 `pal` color sets (`[3]` is the tile background) and `draw(lv,colors)`, which returns SVG shapes for a 100x100 view box. `themes.js` wraps them in `<svg class="bf bf-<id>">`.
 - A sound: `sound` + `credit` (recording) and/or `voice(t,p,L)` built from `tone()` and `burst()`. If a recording fails to load, `voice` is played instead.
 - Optional with defaults in `addAnimal`: `title`, `sub`, `win`, `order` (picker position; existing 10-90, numbers 900, default 100), `size(lv)`, `css` (`&` becomes `.bf-<id>`; reuse the keyframes in `animations.css`).
-- Shared gradients are `url(#rainbow)`, `url(#gold)` and `url(#ocean)` (`GRAD` in `themes.js`).
+- Shared gradients are `url(#rainbow)`, `url(#gold)`, `url(#diamond)` and `url(#ocean)` (`GRAD` in `themes.js`). `crown(dy,dx,dia)` draws the golden crown, or the diamond one with `dia`. Levels 11 and 12 get the `glow` class, and level 12 also `dia` (a blue glow).
 - The Credits window lists animal recordings from their `credit` (built in `game.js`). Every file in `src/assets/sounds/` must also be in CREDITS.md; `check` enforces it.
 - More than 8 animals: `.pick.many` turns the phone picker into one row that scrolls sideways, so the board keeps its size. Wide screens fit as many as needed.
 
@@ -83,7 +83,7 @@ Each animal is one file, `src/animals/<id>.js`, that calls `addAnimal({...})` (d
 `npm test` (`scripts/test.mjs`) builds `dist/` and runs every `tests/*.test.mjs` file, up to 4 at once. Each is a plain Node script that can also run alone (`node tests/layout.test.mjs` after a build). `tests/lib.mjs` has the shared helpers: `serve()` (a static server on a free port), `chrome()` (headless Chrome over the DevTools protocol, with `tab()` giving `ev`, `open`, `key`, `tap`, `shot`), `copyDist()` and `reporter()`. Tests drive the game through its globals (`load`, `move`, `setTheme`, `setMode`, `stk`...), print `PASS`/`FAIL` lines and set the exit code. Screenshots go to `test-results/` (git-ignored).
 
 - `animals`: the checker accepts the guide's example cat and rejects each mistake in the guide's "When the check says no" table (no browser)
-- `stickers`: earning stickers, the sticker book, the golden sticker, consent and saving
+- `stickers`: earning stickers, the sticker book, 2048 no longer winning, the diamond sticker and win, old saves won at 2048, consent and saving
 - `modes`: Dream and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves; Nightmare reverses keys, WASD and swipes, and Hint names the key to press
 - `layout`: fits one screen at 320x568, 360x640, 390x844, 844x390 and 1280x800 in both modes; a ninth animal (the guide's cat) keeps the board size; Credits order; every sound plays
 - `a11y`: contrast for every animal and mode, keyboard order/rings/Escape/focus return, the accessibility tree and `say()` announcements

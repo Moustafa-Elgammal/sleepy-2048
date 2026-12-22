@@ -27,7 +27,7 @@ try {
     ['the id differs from the file name', 'kitten.js', (s) => s, "id must be 'kitten', the same as the file name"],
     ['a file name with capitals', 'Cat.js', (s) => s, 'may only use small letters and dashes'],
     ['a misspelled option', 'cat.js', (s) => s.replace('names:', 'nmaes:'), 'unknown option "nmaes"'],
-    ['only 10 names', 'cat.js', (s) => s.replace("'Socks',", ''), 'needs 11 names, one per level (found 10)'],
+    ['only 11 names', 'cat.js', (s) => s.replace("'Socks',", ''), 'needs 12 names, one per level (found 11)'],
     ['two levels with the same name', 'cat.js', (s) => s.replace("'Ginger'", "'Socks'"), 'every level needs its own name'],
     ['a picker name that is too long', 'cat.js', (s) => s.replace("many:'Cats'", "many:'Cats and kittens'"), 'many is too long'],
     ['a picker name another animal uses', 'cat.js', (s) => s.replace("many:'Cats'", "many:'Bears'"), 'many "Bears" is already used by bear'],

@@ -133,7 +133,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('Dream and Nightmare say which one is on', props(find('button', 'Dream')).pressed === 'true' && props(find('button', 'Nightmare')).pressed === 'false');
     const unnamed = nodes.filter((x) => ['image', 'graphics-document', 'graphics-object', 'graphics-symbol', 'img', 'svg', 'SvgRoot'].includes(role(x)) && !name(x).trim());
     ok('drawings without a name are hidden from screen readers', !unnamed.length, unnamed.map(role).join());
-    ok('the ladder names each look and says which are not made yet', imgs.filter((x) => /not made yet/.test(name(x))).length === 10);
+    ok('the ladder names each look and says which are not made yet', imgs.filter((x) => /not made yet/.test(name(x))).length === 11);
 
     const said = () => p.ev(`(async()=>{await ${wait(250)};return document.getElementById('say').textContent})()`);
     await p.ev('(()=>{load([2,2,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,4]);over=false;move(0)})()');
@@ -147,8 +147,8 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('a hint is announced in words', /^Hint: go (left|right|up|down)$/.test(s), s);
     await p.ev('(()=>{load([4,2,4,2, 2,4,2,4, 4,2,4,2, 16,8,32,0]);over=false;move(1)})()'); await p.ev(wait(300)); s = await said();
     ok('game over is announced and focus goes to Play again', /No more moves! Great try!/.test(s) && await p.ev('document.activeElement.id') === 'again', s);
-    await p.ev("(()=>{load([1024,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;document.getElementById('msg').classList.remove('show');move(0)})()"); await p.ev(wait(600)); s = await said();
-    ok('a win is announced and focus goes to Keep going', /Golden butterfly! You did it!/.test(s) && await p.ev('document.activeElement.id') === 'cont', s);
+    await p.ev("(()=>{load([2048,2048,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;document.getElementById('msg').classList.remove('show');move(0)})()"); await p.ev(wait(600)); s = await said();
+    ok('a win is announced and focus goes to Keep going', /Diamond butterfly! You did it!/.test(s) && await p.ev('document.activeElement.id') === 'cont', s);
     ok('the pop-up message and hint arrow are hidden from screen readers (say() speaks for them)', await p.ev("document.getElementById('toast').getAttribute('aria-hidden')==='true'&&document.getElementById('hint').getAttribute('aria-hidden')==='true'"));
     ok('no page errors (screen readers)', !p.errs.length, p.errs.join());
     p.close();

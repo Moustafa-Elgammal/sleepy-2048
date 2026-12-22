@@ -1,4 +1,4 @@
-// Stickers and saving: earning stickers, the sticker book, the golden sticker, and what is (and isn't) saved.
+// Stickers and saving: earning stickers, the sticker book, the diamond sticker, and what is (and isn't) saved.
 import { browserTest, wait, until } from './lib.mjs';
 
 // puts two tiles of value v side by side and slides them together (left)
@@ -33,7 +33,7 @@ await browserTest(async ({ ok, url, tab }) => {
       label:document.querySelector('.st-row .st').getAttribute('aria-label'),missing:document.querySelector('.st-row .st:not(.got)').getAttribute('aria-label'),
       n:animals().length,wide:document.getElementById('stickers').scrollWidth<=document.getElementById('stickers').clientWidth})`);
     ok('sticker book: count, current animal first, earned and missing stickers',
-      b.sum === `You have 5 of ${b.n * 11} stickers. Make a new animal to get its sticker!` && b.first === 'Foxes 2 of 11' && b.rows === b.n && b.got === 5 && b.cells === b.n * 11 &&
+      b.sum === `You have 5 of ${b.n * 12} stickers. Make a new animal to get its sticker!` && b.first === 'Foxes 2 of 12' && b.rows === b.n && b.got === 5 && b.cells === b.n * 12 &&
       b.label === 'Ember' && b.missing === 'Sticker 3, not found yet' && b.wide, J(b));
     ok('opening the book clears the badge', b.badge);
     await p.shot('stickers-book');
@@ -41,8 +41,19 @@ await browserTest(async ({ ok, url, tab }) => {
 
     await p.open(url);
     ok('stickers come back after a reload', J(await p.ev('stk')) === '{"butterfly":7,"fox":3}', J(await p.ev('stk')));
-    r = await p.ev(`(async()=>{load([1024,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};return {ms:document.getElementById('ms').textContent,stk:stk.fox}})()`);
-    ok('the golden sticker is announced on the win screen', r.ms === 'You did it! Amazing! The golden sticker is in your book!' && r.stk === (3 | 1024), J(r));
+    r = await p.ev(`(async()=>{load([1024,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
+      return {msg:msgShown(),won,tt:document.getElementById('tt').textContent,stk:stk.fox}})()`);
+    ok('the golden king (2048) earns a sticker but does not win yet', !r.msg && !r.won && r.tt === 'New sticker: King fox!' && r.stk === (3 | 1024), J(r));
+    await p.ev(wait(2400));
+    r = await p.ev(`(async()=>{load([2048,2048,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(700)};
+      return {ms:document.getElementById('ms').textContent,mt:document.getElementById('mt').textContent,tile:document.querySelector('#inner .t[aria-label="Diamond fox"]')?.querySelector('svg').getAttribute('class'),stk:stk.fox}})()`);
+    ok('the diamond fox (4096) wins, and its sticker is announced on the win screen', r.mt === 'Diamond fox!' && r.ms === 'You did it! Amazing! The diamond sticker is in your book!' &&
+      r.tile === 'bf bf-fox glow dia' && r.stk === (3 | 1024 | 2048), J(r));
+    // when 2048 was the win, a game could be saved after winning: it can still win at 4096
+    await p.ev("Store.set('game',{v:1,grid:[2048,1024,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:30000,moves:900,topLv:11,won:true,nightmare:false,hist:[]})"); await p.open(url);
+    ok('a game saved after winning at 2048 can still win at 4096', await p.ev('moves===900&&!won'));
+    await p.ev("Store.set('game',{v:1,grid:[4096,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2],score:50000,moves:1200,topLv:12,won:true,nightmare:false,hist:[]})"); await p.open(url);
+    ok('a game saved after winning at 4096 does not win again', await p.ev('moves===1200&&won'));
     await p.ev("(()=>{document.getElementById('open-privacy').click();document.getElementById('pv-delete').click();document.getElementById('pv-close').click()})()");
     ok('Delete saved data removes the stickers', J(await p.ev('stk')) === '{}' && await p.ev("JSON.stringify(Store.get('stickers'))") === '{}');
     ok('no page errors (stickers)', !p.errs.length, p.errs.join());

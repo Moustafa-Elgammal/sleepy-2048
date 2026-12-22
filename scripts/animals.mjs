@@ -1,11 +1,12 @@
 // Finds and checks the animal files in src/animals/ (see "Add an animal" in DEVELOPMENT.md). No dependencies.
 // - animalFiles: used by the build to write dist/animals/list.json, which js/themes.js reads to load every animal
-// - checkAnimals: runs each file in a sandbox, draws all 11 looks, tries the sound, and explains what is missing
+// - checkAnimals: runs each file in a sandbox, draws all 12 looks, tries the sound, and explains what is missing
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+// level 1 is the 2 tile, level 12 the 4096 tile (LV in js/themes.js)
+const LV = 12, LEVELS = Array.from({ length: LV }, (_, i) => i + 1);
 const OPTIONS = ['id', 'one', 'many', 'title', 'order', 'vars', 'sub', 'win', 'names', 'pal', 'size', 'draw', 'css', 'sound', 'credit', 'voice'];
 const PAGE_COLORS = ['bg1', 'bg2', 'panel', 'cell', 'acc', 'accd', 'ok', 'okd'];
 const MAX_SOUND_KB = 100;
@@ -79,8 +80,8 @@ export function checkAnimals(src) {
     else if (!a.one.trim() && !(isText(a.title) && isText(a.sub) && isText(a.win))) err('one may only be empty when title, sub and win are set');
     for (const k of ['title', 'sub', 'win']) if (a[k] !== undefined && !isText(a[k])) err(`${k} must be a text`);
     if (a.order !== undefined && !Number.isFinite(a.order)) err('order must be a number');
-    if (!Array.isArray(a.names) || a.names.length !== 11 || !a.names.every(isText)) err(`needs 11 names, one per level (found ${Array.isArray(a.names) ? a.names.filter(isText).length : 0})`);
-    else if (new Set(a.names).size !== 11) err(`every level needs its own name (used twice: ${a.names.find((n, i) => a.names.indexOf(n) !== i)})`);
+    if (!Array.isArray(a.names) || a.names.length !== LV || !a.names.every(isText)) err(`needs ${LV} names, one per level (found ${Array.isArray(a.names) ? a.names.filter(isText).length : 0})`);
+    else if (new Set(a.names).size !== LV) err(`every level needs its own name (used twice: ${a.names.find((n, i) => a.names.indexOf(n) !== i)})`);
 
     // ---- colors
     const missing = PAGE_COLORS.filter((k) => !isHex(a.vars?.[k]));
@@ -95,8 +96,8 @@ export function checkAnimals(src) {
       else if (isHex(v.acc) && contrast(v.acc, '#fff') >= MIN_TEXT && contrast(v.acc, v[k]) < MIN_TITLE) err(`vars.acc ${v.acc} is hard to see on ${k} ${v[k]} in the title (contrast ${ratio(contrast(v.acc, v[k]))}, needs at least ${MIN_TITLE} to 1). Pick a darker acc.`);
     }
     const grads = vm.runInContext('Object.keys(GRAD)', ctx);
-    let palOk = Array.isArray(a.pal) && a.pal.length === 11 && a.pal.every(Array.isArray);
-    if (!palOk) err(`pal needs 11 color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})`);
+    let palOk = Array.isArray(a.pal) && a.pal.length === LV && a.pal.every(Array.isArray);
+    if (!palOk) err(`pal needs ${LV} color sets, one per level (found ${Array.isArray(a.pal) ? a.pal.length : 0})`);
     else a.pal.forEach((set, i) => {
       if (!isHex(set[3])) { palOk = false; err(`pal, level ${i + 1}: the 4th color is the tile background and must be a hex color`); }
       for (const c of set) if (c !== undefined && !isColor(c) && !grads.some((g) => c === `url(#${g})`)) { palOk = false; err(`pal, level ${i + 1}: "${c}" is not a color (use hex or ${grads.map((g) => `url(#${g})`).join(', ')})`); }
@@ -139,7 +140,7 @@ export function checkAnimals(src) {
       }
       for (const [, sel, body] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         for (const s of sel.split(',')) if (!/^&(?![\w-])/.test(s.trim())) err(`css: "${s.trim()}" must start with & so it only changes this animal`);
-        if (art) for (const [, c] of sel.matchAll(/\.([\w-]+)/g)) if (!['glow', 'bf'].includes(c) && !new RegExp(`class="([^"]* )?${c}[ "]`).test(art)) err(`css: no drawing has a part with class "${c}"`);
+        if (art) for (const [, c] of sel.matchAll(/\.([\w-]+)/g)) if (!['glow', 'dia', 'bf'].includes(c) && !new RegExp(`class="([^"]* )?${c}[ "]`).test(art)) err(`css: no drawing has a part with class "${c}"`);
         for (const [, v] of body.matchAll(/(?:^|;)\s*animation(?:-name)?\s*:([^;]*)/g)) {
           if (!v.trim().startsWith('none') && !v.split(/[\s,]+/).some((w) => shared.has(w) || own.includes(w))) err(`css: unknown animation in "animation:${v.trim()}" (shared ones are in css/animations.css)`);
         }
@@ -173,7 +174,8 @@ export function checkAnimals(src) {
     }
     // the real addAnimal must accept it too
     if (!errors.some((e) => e.startsWith(`Animal src/animals/${file}:`))) {
-      try { run(() => add(a)); vm.runInContext(`bfT(${JSON.stringify(id)},11)`, ctx); } catch (e) { err(`cannot be added to the game: ${e.message}`); }
+      try { run(() => add(a)); vm.runInContext(`bfT(${JSON.stringify(id)},${LV})`, ctx);
+      if (vm.runInContext('LV', ctx) !== LV) err('js/themes.js and scripts/animals.mjs disagree on the number of levels (LV)'); } catch (e) { err(`cannot be added to the game: ${e.message}`); }
     }
   }
   return { errors, count: files.length };

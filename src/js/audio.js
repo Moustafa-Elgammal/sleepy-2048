@@ -27,7 +27,7 @@ const NIGHT={owl:'assets/sounds/owl.mp3',wolf:'assets/sounds/wolf.mp3',creak:'as
 function loadSample(url){if(!BUF[url])BUF[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);return BUF[url]}
 // alt: what to play instead if the recording cannot be loaded (e.g. opened from disk)
 function playSample(url,t,rate,peak=.9,alt){loadSample(url).then(b=>{if(!b){if(alt)alt(AC.currentTime+.02);return}const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=peak;s.buffer=b;s.playbackRate.value=rate;s.connect(g);g.connect(MG);s.start(Math.max(t,AC.currentTime))})}
-function voice(th,lv){if(!soundOn||!ac())return;const t=AC.currentTime+.02,L=Math.min(lv,11),dn=nightmare?.7:1;
+function voice(th,lv){if(!soundOn||!ac())return;const t=AC.currentTime+.02,L=Math.min(lv,LV),dn=nightmare?.7:1;
  const A=T[th],syn=A.voice&&(at=>A.voice(at,(1.15-(L-1)*.03)*dn,L));
  if(A.sound)playSample(A.sound,t,(1.12-(L-1)*.026)*dn,.9,syn);else if(syn)syn(t);
  if(lv>=11)fanfare(t+1.2)}
@@ -47,7 +47,7 @@ function spook(kind,lv=1){if(!soundOn||!ac())return;const t=AC.currentTime+.02;
  else if(kind==='drop'){burst(t,.35,.16,1200,1.4,'bandpass',220);tone('sine',t,.32,.14,[[0,95],[.3,48]]);
   // now and then something calls from far away
   if(Math.random()<.07)playSample(Math.random()<.5?NIGHT.owl:NIGHT.crow,t+.25,.85,.25)}
- else if(kind==='merge'){const f=300+Math.min(lv,11)*22;tone('triangle',t,.7,.07,[[0,f]]);tone('triangle',t,.7,.05,[[0,f*1.0595]]);tone('sine',t,.5,.04,[[0,f*1.414]])}
+ else if(kind==='merge'){const f=300+Math.min(lv,LV)*22;tone('triangle',t,.7,.07,[[0,f]]);tone('triangle',t,.7,.05,[[0,f*1.0595]]);tone('sine',t,.5,.04,[[0,f*1.414]])}
  else if(kind==='over'){for(const[m,pk]of[[1,.22],[2.76,.08],[5.4,.04]])tone('sine',t,3,pk,[[0,98*m],[3,93*m]],null,.005);burst(t,2,.1,160,.7,'lowpass',60);wail(t+.4,2.2,300,240,120,.05);playSample(NIGHT.wolf,t+.5,.9,.5)}}
 
 // ---------- sleepy music: original, made live, never repeats exactly ----------

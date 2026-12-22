@@ -10,14 +10,14 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 ## How to play
 
-Swipe the board or use the arrow keys to slide all the tiles. When two of the same touch, they become a new, bigger one. Keep matching until you reach the golden one!
+Swipe the board or use the arrow keys to slide all the tiles. When two of the same touch, they become a new, bigger one. Keep matching past the golden king (2048) until you reach the diamond one (4096)!
 
 ## Features
 
 ### Characters
 
 - **Ten to choose from:** butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows, fish or plain numbers
-- **Eleven looks each**, all animated and drawn just for this game
+- **Twelve looks each**, up to a sparkling diamond one, all animated and drawn just for this game
 - **Switch any time**, even in the middle of a game
 
 ### Sounds and music
