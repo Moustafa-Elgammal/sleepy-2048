@@ -1,7 +1,8 @@
 // npm run screenshots: builds the game and takes the README pictures, for each character and mode, into docs/screenshots/,
 // plus the repo's social preview card (social-preview.png, shown when the repo link is shared; upload it in GitHub's Settings).
 // Each picture is a fixed scene (an animal, a board, scores), so running it again after a change gives the same picture with the new look.
-// Run it on a Mac: the game's font (Comic Sans) is missing on Linux, and the pictures would look different.
+// The game brings its own fonts, so the layout is the same on every system. Letters are smoothed a little differently on each:
+// the pictures in the repo come from a Mac, so make new ones there too if you can.
 // Uses headless Chrome through tests/lib.mjs, like npm test. No dependencies.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';

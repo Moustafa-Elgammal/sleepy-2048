@@ -16,6 +16,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sleepy 2048">
+<!-- the Latin font's two files are needed on every page: start them with the page, not after the styles -->
+<link rel="preload" href="assets/fonts/comic-neue-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/comic-neue-bold-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/animations.css">
 </head>
@@ -107,8 +110,9 @@
     <li><b data-i18n="credits.door">Creaky door:</b> <bdi lang="en">"100 CC0 SFX" by rubberduck, OpenGameArt, CC0</bdi></li>
     <li><b data-i18n="credits.crow">Crow:</b> <bdi lang="en">"Crow caw" by zeroisnotnull, OpenGameArt, CC0</bdi></li>
   </ul>
-  <h3 data-i18n="credits.fonts">Font</h3>
+  <h3 data-i18n="credits.fonts">Fonts</h3>
   <ul>
+    <li><b data-i18n="credits.latin">Latin letters:</b> <bdi lang="en">Comic Neue by Craig Rozynski and Hrant Papazian, SIL Open Font License</bdi></li>
     <li><b data-i18n="credits.arabic">Arabic letters:</b> <bdi lang="en">Baloo Bhaijaan 2 by Ek Type, SIL Open Font License</bdi></li>
   </ul>
   <div class="dlg-row"><button type="button" class="p" id="credits-close" data-i18n="close">Close</button></div>

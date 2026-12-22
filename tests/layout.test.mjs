@@ -3,13 +3,12 @@
 // one more animal keeps the board's size. Also: every animal's sound plays, and Credits lists the recordings in picker order.
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { root, browserTest, serve, copyDist, wait } from './lib.mjs';
+import { root, browserTest, serve, copyDist, wait, until } from './lib.mjs';
 
 const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 800]];
-// the smallest board we accept (px). On a Mac with Comic Sans the boards are 243, 336, 366, 374 and 602.
-// Linux (and Android) have no Comic Sans and use wider fonts: the links at the bottom shrink a little to stay on one row (fitFoot),
-// but other rows are taller, and the boards are smaller. A control row that wraps again costs about 50px, which these catch.
-const MIN_BOARD = { '320x568': 200, '360x640': 270, '390x844': 340, '844x390': 330, '1280x800': 540 };
+// the smallest board we accept (px). The game brings its own font (Comic Neue), so the boards are the same on every system:
+// 292, 336, 366, 374 and 602. A control row that wraps again costs about 50px, which these catch.
+const MIN_BOARD = { '320x568': 285, '360x640': 330, '390x844': 360, '844x390': 365, '1280x800': 590 };
 const J = JSON.stringify;
 
 const GEO = `(()=>{const d=document.documentElement,r=e=>e.getBoundingClientRect(),p=document.getElementById('pick'),bs=[...p.querySelectorAll('button')],q=r(p),
@@ -19,13 +18,17 @@ const GEO = `(()=>{const d=document.documentElement,r=e=>e.getBoundingClientRect
     smallest:Math.round(Math.min(...[...bs,...document.querySelectorAll('.bar-main button,.bar-set button')].filter(b=>b.offsetParent).map(b=>Math.min(r(b).width,r(b).height)))),
     star:Math.round(Math.min(sq.width,sq.height)),starHit:document.elementFromPoint(sq.x+sq.width/2,sq.y+sq.height/2)?.closest('#open-stickers')===s,
     footer:Math.round(r(document.getElementById('open-credits')).bottom),chosenVisible:!!o&&o.left>=q.left-1&&o.right<=q.right+1&&o.width>20}})()`;
+// the consent banner comes up 0.6 s after the page (until a tab before has answered): wait for it and answer No thanks,
+// then wait for the game's fonts, so nothing covers or moves the buttons
+const noThanks = async (p) => { await until(() => p.ev("Store.decided()||!document.getElementById('consent').hidden"), 'the consent banner');
+  await p.ev("Store.decided()||document.getElementById('cs-no').click()"); await p.ev(`document.fonts.ready.then(()=>${wait(300)})`); };
 // switching modes animates for a moment: wait (up to 1.5 s) for the page to settle before measuring
 const SETTLE = 'new Promise(r=>{const t=Date.now(),f=()=>document.documentElement.scrollHeight<=innerHeight||Date.now()-t>1500?r():requestAnimationFrame(f);f()})';
 
 await browserTest(async ({ ok, url, tab }) => {
   const boards = {};
   for (const [w, h] of SIZES) {
-    const p = await tab({ w, h }); await p.open(url); await p.ev("document.getElementById('cs-no').click()"); await p.ev(wait(300));
+    const p = await tab({ w, h }); await p.open(url); await noThanks(p);
     for (const night of [false, true]) {
       await p.ev(`setMode(${night})`); await p.ev(SETTLE);
       const g = await p.ev(GEO), n = `${p.n}${night ? ' Nightmare' : ''}`;
@@ -42,6 +45,12 @@ await browserTest(async ({ ok, url, tab }) => {
     }
     await p.ev('setMode(false)'); await p.shot(`layout-${p.n}`);
     if (w === 360) {
+      // the words use the game's own Latin font (Comic Neue, Regular and Bold), not whatever the device has
+      const f = await p.ev(`(async()=>{await document.fonts.ready;const w=(font,bold)=>{const s=document.createElement('span');s.textContent='New game Nightmare 2048';s.style.cssText='position:absolute;white-space:nowrap;font-size:20px;font-family:'+font+(bold?';font-weight:700':'');document.body.append(s);const x=s.getBoundingClientRect().width;s.remove();return Math.round(x*10)/10};
+        const page=getComputedStyle(document.body).fontFamily.replace(/"/g,"'");
+        return {faces:[...document.fonts].filter(f=>f.family.replace(/"/g,'')==='Sleepy Latin'&&f.status==='loaded').map(f=>f.weight).sort().join(),check:document.fonts.check('16px "Sleepy Latin"')&&document.fonts.check('bold 16px "Sleepy Latin"'),
+          page:w(page),latin:w("'Sleepy Latin',monospace"),mono:w('monospace'),pageBold:w(page,1),latinBold:w("'Sleepy Latin',monospace",1)}})()`);
+      ok('the page uses the game\'s own Latin font (Comic Neue), in Regular and Bold', f.faces === '400,700' && f.check && f.page === f.latin && f.pageBold === f.latinBold && f.latin !== f.mono, J(f));
       // recordings from the animal files in picker order, then the Nightmare recordings, then the sounds made in the game
       const c = await p.ev(`(()=>{const own=[...animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),'the sleepy music'].join(', ').replace(/, (?=[^,]*$)/,' and ');
         return {want:[...animals().filter(k=>T[k].sound).map(k=>T[k].title),'Owl and wolf','Creaky door','Crow',own[0].toUpperCase()+own.slice(1)].join('|'),
@@ -61,7 +70,7 @@ await browserTest(async ({ ok, url, tab }) => {
     writeFileSync(join(dir, 'animals/cat.js'), cat);
     const list = JSON.parse(readFileSync(join(dir, 'animals/list.json'), 'utf8')); writeFileSync(join(dir, 'animals/list.json'), J([...list, 'cat.js']));
     for (const [w, h] of [[360, 640], [390, 844], [844, 390], [1280, 800]]) {
-      const p = await tab({ w, h }); await p.open(srv.url); await p.ev("document.getElementById('cs-no').click()"); await p.ev(wait(300));
+      const p = await tab({ w, h }); await p.open(srv.url); await noThanks(p);
       const g = await p.ev(GEO), n = `${list.length + 1} animals ${p.n}`;
       ok(`${n}: every animal is in the picker`, g.n === list.length + 1, g.n);
       ok(`${n}: the page fits and the board is as big as without the cat`, g.fit && Math.abs(g.board - boards[p.n]) <= 1, `${g.board} vs ${boards[p.n]}`);
