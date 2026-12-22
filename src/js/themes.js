@@ -48,7 +48,7 @@ function words(id){const a=RAW[id],L=LANGS[lang]||{},w=lang!=='en'&&L.animals&&L
     one=s.one??a.one,many=s.many||a.many,on=w?lang:'en',g=topOf(goalLv),
     at=lv=>Math.min(Math.max(lv,1),LV),look=lv=>join(names[at(lv)-1],one),goal=look(goalLv);
   Object.assign(T[id],{one,many,names,look,label:lv=>w&&L.bare===false?look(lv):names[at(lv)-1],title:s.title||cap(one),
-    sub:(s.sub||tx('animal.sub',{many:many.toLowerCase(),one},on)).replace('{goal}',`<b class="goal" style="${g?`--ink:${g.ink};--night:${g.night}`:'--ink:var(--accd);--night:var(--acc)'}">${goal.toLowerCase()}</b>`),
+    sub:(s.sub||tx('animal.sub',{many:low(many),one},on)).replace('{goal}',`<b class="goal" style="${g?`--ink:${g.ink};--night:${g.night}`:'--ink:var(--accd);--night:var(--acc)'}">${low(goal)}</b>`),
     win:s.win||tx('animal.win',{goal:cap(goal)},on)})}
 // writes every animal's words again, after the language changes
 function animalWords(){for(const id in RAW)words(id)}

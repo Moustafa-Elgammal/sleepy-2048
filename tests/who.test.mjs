@@ -58,6 +58,7 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev("document.querySelector('#who-help [data-w=kid]').click()"); s = await get(p);
     ok('changing it in How to play keeps the window open and the board, and moves the pressed button', s.who === 'kid' && s.goal === 10 && await p.ev("document.getElementById('help').open&&document.querySelector('#who-help [aria-pressed=true]').dataset.w==='kid'&&flat()[0]===128"), J(s));
     ok('How to play names the new goal', await p.ev("document.getElementById('help-sub').textContent").then((t) => /Can you make 1024\?$/.test(t)));
+    ok('How to play says to make the new goal to win', await p.ev("document.getElementById('help-top').textContent").then((t) => /Make 1024 to win/.test(t)), await p.ev("document.getElementById('help-top').textContent"));
     await p.ev("document.querySelector('#who-help [data-w=little]').click()"); s = await get(p);
     ok('a goal the board has already passed counts as won: no surprise win screen', s.who === 'little' && s.won && !s.msg, J(s));
     await p.ev("document.getElementById('help-close').click()");
@@ -104,6 +105,16 @@ await browserTest(async ({ ok, url, tab }) => {
     const s = await get(p);
     ok(`${lang}: the win offers the next goal`, s.msg && s.nextText === next, J(s));
     ok(`no page errors (${lang})`, !p.errs.length, p.errs.join());
+    p.close();
+  }
+  // the win screen with Next goal fits the board on a small phone, even with a long German heading
+  for (const lang of ['en', 'ar', 'de', 'fr']) {
+    const p = await tab({ w: 320, h: 568 }); await p.open(url);
+    if (lang !== 'en') await p.ev(`setLanguage('${lang}')`);
+    const r = await p.ev(`(async()=>{useWho('kid');setTheme('turtle');load([512,512,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(900)};
+      const m=document.getElementById('msg'),h=document.getElementById('mt');
+      return {shown:m.classList.contains('show'),fits:m.scrollHeight<=m.clientHeight,wide:h.scrollWidth<=m.clientWidth,next:document.getElementById('next-who').getBoundingClientRect().height,mt:h.textContent}})()`);
+    ok(`320x568 ${lang}: the win screen and Next goal fit the board`, r.shown && r.fits && r.wide && r.next >= 32, J(r));
     p.close();
   }
   for (const [w, h] of [[320, 568], [844, 390], [1280, 800]]) for (const lang of ['en', 'ar']) {

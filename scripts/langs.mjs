@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-const FIELDS = ['code', 'name', 'dir', 'strings', 'look', 'bare', 'tops', 'animals'];
+const FIELDS = ['code', 'name', 'dir', 'strings', 'look', 'bare', 'caps', 'tops', 'animals'];
 const ANIMAL_FIELDS = ['one', 'many', 'title', 'sub', 'win', 'names', 'form'];
 // texts about an animal get all of these, so a translation may use any of them (see aw() in js/game.js)
 const WORDS = ['name', 'one', 'look', 'many', 'title'];
@@ -72,6 +72,7 @@ export function checkLangs(src) {
     if (!l.strings || typeof l.strings !== 'object') { err('needs strings: {key: text}'); continue; }
     if (l.look !== undefined && typeof l.look !== 'function') err('look must be a function (name, one) => text');
     if (l.bare !== undefined && typeof l.bare !== 'boolean') err('bare must be true or false');
+    if (l.caps !== undefined && typeof l.caps !== 'boolean') err('caps must be true or false');
     langs[code] = { l, err };
   }
   const en = langs.en?.l;

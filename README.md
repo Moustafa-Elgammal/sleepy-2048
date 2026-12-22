@@ -60,7 +60,7 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 ### Play anywhere
 
-- **English, Arabic and French:** the game starts in your browser's language, and the globe button at the bottom switches it any time. Arabic reads right to left.
+- **English, Arabic, French and German:** the game starts in your browser's language, and the globe button at the bottom switches it any time. Arabic reads right to left.
 
 - **Fits any screen:** phones, tablets and computers, with no scrolling
 - **Works offline** after the first visit

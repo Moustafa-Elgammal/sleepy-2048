@@ -120,8 +120,11 @@ function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=tx(nightmare?'over.nightmare':'over');$('ms').textContent=tx(TH().one?'over.animal':'over.number',aw(topLv))}
   else{const nx=nextWho();$('mbf').innerHTML=bf(goalLv)+(rowNew?'<span class="rib">'+RIB+'</span>':'');$('mt').textContent=TH().win;
-    $('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(goalLv),name:nm(goalLv).toLowerCase()}):'')+(rowNew?' '+rowText(rowNew):'')+(nx?' '+tx('who.ready'):'');
-    if(nx)$('next-who').textContent=tx('who.next',{goal:TH().look(nx.lv)})}}
+    $('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(goalLv),name:low(nm(goalLv))}):'')+(rowNew?' '+rowText(rowNew):'')+(nx?' '+tx('who.ready'):'');
+    if(nx)$('next-who').textContent=tx('who.next',{goal:TH().look(nx.lv)})}
+  fitMt()}
+// a long one-word heading (German "Regenbogenschildkröte!") gets smaller until it fits the board, down to 16px
+function fitMt(){const h=$('mt'),w=$('msg').clientWidth-32;h.style.fontSize='';let s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>w&&s>16){s-=2;h.style.fontSize=s+'px'}}
 function end(win){const nx=win&&nextWho();$('next-who').style.display=nx?'':'none';
   if(win){$('cont').style.display='';if(rowNew)cheer(false,1.8)}else{over=true;stopSolve();$('cont').style.display='none';if(nightmare&&AC)spook('over')}
   ui();$('msg').classList.add('show');endText();say($('mt').textContent+' '+$('ms').textContent);
@@ -139,8 +142,8 @@ function setTheme(t){if(!Object.hasOwn(T,t))t=firstTheme();theme=t;
   const th=TH(),r=document.documentElement.style;for(const k in th.vars)r.setProperty('--'+k,th.vars[k]);
   barColor();
   $('hw').textContent=th.title;$('sub').innerHTML=$('help-sub').innerHTML=th.sub;
-  // How to play names the top levels and the goal, like "The biggest ones are King bear and Diamond bear. Make the Diamond bear to win"
-  $('help-top').innerHTML=tx('help.top',{tops:list(TOPS.map((_,i)=>'<b>'+th.look(OWN+i+1)+'</b>')),goal:th.look(LV),one:th.one});
+  // How to play names the top levels and this player's goal, like "The biggest ones are King bear, Diamond bear and Moon bear. Make the Moon bear to win"
+  $('help-top').innerHTML=tx('help.top',{tops:list(TOPS.map((_,i)=>'<b>'+th.look(OWN+i+1)+'</b>')),goal:th.look(goalLv),one:th.one});
   $('evot').textContent=tx('ladder',aw(1));
   document.querySelectorAll('#pick button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     // with many animals the phone picker is a row that scrolls sideways: keep the chosen one in view
@@ -159,7 +162,7 @@ function buildPicker(){$('pick').classList.toggle('many',animals().length>8);
 $('pick').innerHTML=animals().map(k=>`<button type="button" data-t="${k}" title="${T[k].many}"><span aria-hidden="true">${bfT(k,3)}</span><em>${T[k].many}</em></button>`).join('');
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);voice(b.dataset.t,3)});
 // Credits window: recordings from the animal files first, then the sounds made inside the game (the recordings' own credits stay as written)
-(()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>T[k].many.toLowerCase()),li=(b,s,en)=>{const e=document.createElement('li'),h=document.createElement('b'),c=document.createElement(en?'bdi':'span');e.className='own';h.textContent=b+tx('colon');c.textContent=s;if(en)c.lang='en';e.append(h,' ',c);return e};
+(()=>{const ul=$('snd-credits'),own=animals().filter(k=>!T[k].sound).map(k=>low(T[k].many)),li=(b,s,en)=>{const e=document.createElement('li'),h=document.createElement('b'),c=document.createElement(en?'bdi':'span');e.className='own';h.textContent=b+tx('colon');c.textContent=s;if(en)c.lang='en';e.append(h,' ',c);return e};
   ul.querySelectorAll('.own').forEach(e=>e.remove());
   ul.prepend(...animals().filter(k=>T[k].sound).map(k=>li(T[k].title,T[k].credit,true)));
   ul.append(li(cap(list([...own,tx('credits.music')])),tx('credits.inside')))})()}

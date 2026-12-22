@@ -10,6 +10,9 @@ const ARABIC = NO_SW + ";Object.defineProperty(Navigator.prototype,'languages',{
 const FRENCH = NO_SW + ";Object.defineProperty(Navigator.prototype,'languages',{get:()=>['fr-FR','fr']});Object.defineProperty(Navigator.prototype,'language',{get:()=>'fr-FR'})";
 // French words that are the same as the English
 const SAME_FR = ['help.version'];
+// German page texts that are the same word as in English
+const SAME_DE = ['help.version', 'install.ok'];
+const GERMAN = NO_SW + ";Object.defineProperty(Navigator.prototype,'languages',{get:()=>['de-DE','de']});Object.defineProperty(Navigator.prototype,'language',{get:()=>'de-DE'})";
 const said = (p) => p.ev(`(async()=>{await ${wait(250)};return document.getElementById('say').textContent})()`);
 const after = (p) => p.ev(`(async()=>{for(let i=0;i<50&&!document.querySelector('#inner .t.new');i++)await new Promise(r=>setTimeout(r,20));await ${wait(150)};return {moves,m:flat()}})()`);
 const put = (p, cells) => p.ev(`(()=>{stopSolve();load([${cells}]);over=false;moves=0;hist=[];document.getElementById('msg').classList.remove('show')})()`);
@@ -70,7 +73,7 @@ await browserTest(async ({ ok, url, tab }) => {
     const openLangs = "(()=>{const b=document.getElementById('open-langs');b.focus();b.click()})()";
     await p.ev(openLangs);
     r = await p.ev("[...document.querySelectorAll('#langs-list button')].map(b=>b.lang+':'+b.textContent+':'+b.getAttribute('aria-pressed'))");
-    ok('the Language window lists each language in its own words, Arabic chosen', J(r) === J(['en:English:false', 'ar:العربية:true', 'fr:Français:false']), J(r));
+    ok('the Language window lists each language in its own words, Arabic chosen', J(r) === J(['en:English:false', 'ar:العربية:true', 'de:Deutsch:false', 'fr:Français:false']), J(r));
     await p.key('Escape');
     ok('Escape closes the Language window', await p.ev("!document.getElementById('langs').open&&document.activeElement.id==='open-langs'"));
     await p.ev(openLangs); await p.ev("document.querySelector('#langs-list [lang=en]').click()");
@@ -128,6 +131,38 @@ await browserTest(async ({ ok, url, tab }) => {
     r = await p.ev("[...document.querySelectorAll('#snd-credits li.own b')].map(b=>b.textContent).pop()");
     ok('Credits puts a no-break space before the colon', /musique douce\u00a0:$/.test(r), r);
     ok('no page errors (French)', !p.errs.length, p.errs.join());
+    p.close();
+  }
+
+  // ---- a German browser starts in German: compound words ("Schneehase", "Mondkuh") that keep their capital letters
+  {
+    const p = await tab({ w: 390, h: 844, stub: GERMAN }); await p.open(url); await p.ev('localStorage.clear()'); await p.open(url);
+    let r = await p.ev("({lang:document.documentElement.lang,dir:document.documentElement.dir,neu:document.getElementById('new').textContent,title:document.getElementById('hw').textContent})");
+    ok('a German browser starts in German, left to right', r.lang === 'de' && r.dir === 'ltr' && r.neu === 'Neues Spiel' && r.title === 'Zahlen', J(r));
+    await until(() => p.ev("!document.getElementById('consent').hidden"), 'the consent banner');
+    await p.ev("document.getElementById('cs-yes').click()");
+    r = await p.ev(`(()=>{const keys=[...Object.keys(PAGE),...Object.keys(LANGS.en.strings)],de=LANGS.de.strings;
+      const els=[...document.querySelectorAll('[data-i18n]')].filter(e=>e.innerHTML.trim()===PAGE[e.dataset.i18n]&&!${J(SAME_DE)}.includes(e.dataset.i18n)).map(e=>e.dataset.i18n);
+      return {missing:keys.filter(k=>!(k in de)),english:els}})()`);
+    ok('every text has a German version', !r.missing.length, r.missing.join());
+    ok('no English words are left on the page (German)', !r.english.length, r.english.join());
+    r = await p.ev(`(()=>{setTheme('bunny');load([2,4,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]);
+      return {tiles:[...document.querySelectorAll('#inner .t')].map(e=>e.getAttribute('aria-label')),goal:document.querySelector('#sub .goal').textContent,win:T.bunny.win,
+        king:T.bunny.look(OWN+1),cow:T.cow.look(LV),bfKing:T.butterfly.look(OWN+1),bear:T.bear.look(7),num:T.numbers.look(LV),lv:LV,
+        ladder:document.getElementById('evot').textContent,help:document.getElementById('help-top').textContent,
+        credits:[...document.querySelectorAll('#snd-credits li.own b')].map(b=>b.textContent).join('|')}})()`);
+    ok('tiles are compound words with a capital letter', J(r.tiles) === J(['Schneehase', 'Rosenhase']), J(r));
+    ok('the goal keeps its capital letter beside the board and in the win heading', r.goal === 'Mondhase' && r.win === 'Mondhase!', J(r));
+    ok('top levels join the animal word, and the butterfly has its own King', r.king === 'Königshase' && r.cow === 'Mondkuh' && r.bfKing === 'Goldfalter' && r.bear === 'Eisbär' && r.num === String(2 ** r.lv), J(r));
+    ok('the ladder and How to play are in German', r.ladder === 'Leiter der Hasen' && r.help === 'Die größten sind Königshase, Diamanthase und Mondhase. Dein Ziel: Mondhase! Danach kannst du weiterspielen, wenn du magst.', J(r));
+    ok('Credits keep the capital letters of the animals', !/(^|\|)[a-zäöü]/.test(r.credits), r.credits);
+    await p.ev(wait(2300));
+    r = await p.ev(`(async()=>{setTheme('cow');load([4,4,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);await ${wait(250)};return document.getElementById('tt').textContent})()`);
+    ok('a new sticker is shown in German', r === 'Neuer Sticker: Kleekuh!', r);
+    r = await p.ev(`(async()=>{setTheme('turtle');stk.turtle=0;const l=LV;load([2**(l-1),2**(l-1),0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;won=false;move(0);await ${wait(900)};
+      return {t:document.getElementById('mt').textContent,s:document.getElementById('ms').textContent}})()`);
+    ok('the win names the sticker with its capital letter', r.t === 'Mondschildkröte!' && r.s === 'Geschafft! Super! Der Sticker „Mondschildkröte“ klebt jetzt in deinem Album!', J(r));
+    ok('no page errors (German)', !p.errs.length, p.errs.join());
     p.close();
   }
 

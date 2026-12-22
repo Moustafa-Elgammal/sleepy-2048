@@ -33,4 +33,6 @@ const WANT=[(()=>{try{return Store.get('settings',{}).lang}catch(e){return null}
 const rank=c=>{const i=WANT.findIndex(w=>w===c||w.split('-')[0]===c);return i<0?Infinity:i};
 let ranked=Infinity;
 // each language file calls this. When a better match for the player arrives, the page switches to it right away
+// a name inside a sentence ("can you reach the moon bunny?"): lowercase, except in languages whose nouns keep their capitals (caps: German)
+const low=s=>LANGS[lang]?.caps?s:s.toLowerCase();
 function addLang(l){LANGS[l.code]=l;const r=rank(l.code);if(r<ranked){ranked=r;setLang(l.code)}}

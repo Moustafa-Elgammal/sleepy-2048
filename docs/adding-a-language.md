@@ -1,6 +1,6 @@
 # Adding a language
 
-Sleepy 2048 speaks English, Arabic and French. Every language is one file in `src/lang/`, like `src/lang/ar.js` or `src/lang/fr.js`. To add a language, you add a file. There is no list to update: the build finds every file in that folder and adds it to the game.
+Sleepy 2048 speaks English, Arabic, French and German. Every language is one file in `src/lang/`, like `src/lang/ar.js`, `src/lang/fr.js` or `src/lang/de.js`. To add a language, you add a file. There is no list to update: the build finds every file in that folder and adds it to the game.
 
 The game starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists every language in its own words.
 
@@ -58,6 +58,7 @@ addLang({
 | `animals` | The words of every animal, by its id (its file name). |
 | `look` | Optional. How a level's name and the animal go together. |
 | `bare` | Optional. `false` when a level's name can't stand alone. |
+| `caps` | Optional. `true` when nouns keep their capital letter inside a sentence, like German. Then the game never writes an animal's name in lowercase ("Dein Ziel: Mondhase!"). |
 
 ### Texts
 
@@ -83,7 +84,7 @@ Each animal needs:
 | `form` | Optional. Which word of a top level in `tops` this animal uses (0 is the first). | `1` for feminine animals |
 | `win` | Optional. The win heading. The default is the goal's name and "!". | |
 
-A tile is named by its **look**: the level's name and the animal together. In English that is the name, then the animal ("Rosy bunny"). A language can change the order with `look`. Arabic and French put the animal first ("أرنب وردي", "lapin rose").
+A tile is named by its **look**: the level's name and the animal together. In English that is the name, then the animal ("Rosy bunny"). A language can change the order with `look`. Arabic and French put the animal first ("أرنب وردي", "lapin rose"). German makes one compound word, the name and then the animal: its `look` joins "Schnee" and "Hase" into "Schneehase", so each name and each word in `tops` is the first part of a compound ("Königs", "Diamant", "Mond").
 
 In some languages the words change with the animal. In Arabic, the level's name is an adjective that is masculine or feminine like the animal ("دب ماسي", "بقرة ماسية"). So `tops` gives a list for each top level, `[masculine, feminine]`, and the feminine animals have `form: 1`. Their own `names` are already written in the right form. French does the same: "lapin royal", "vache royale". When a word is the same for every animal, like "de diamant", give just the word.
 
