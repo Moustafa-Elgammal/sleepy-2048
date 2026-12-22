@@ -122,7 +122,7 @@ function setTheme(t){if(!Object.hasOwn(T,t))t=firstTheme();theme=t;
 // the browser bar color follows the page: the theme's color, or night dark in Nightmare
 function barColor(){document.querySelector('meta[name="theme-color"]').setAttribute('content',nightmare?'#120a1c':TH().vars.bg1)}
 function setMode(n){nightmare=n;document.body.classList.toggle('hard',n);barColor();
-  $('board').setAttribute('aria-label','Game board. Use arrow keys or swipe.'+(n?' In Nightmare they are reversed: up moves the tiles down, left moves them right.':''));
+  $('board').setAttribute('aria-label','Game board. Use arrow keys, swipe, or drag with the mouse.'+(n?' In Nightmare they are reversed: up moves the tiles down, left moves them right.':''));
   document.querySelectorAll('#mode button').forEach(x=>{const on=(x.dataset.m==='1')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
 
 // the picker and the Credits window are built once the animal files have loaded (see start)
@@ -148,20 +148,28 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if
 $('cont').onclick=()=>$('msg').classList.remove('show');
 $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent='Stop';$('solve').classList.add('p');solveStep()};
 
-// ---------- input: keyboard anywhere, swipes on the board only (so the side panels can still scroll) ----------
+// ---------- input: keyboard anywhere, swipes and mouse drags on the board only (so the side panels can still scroll) ----------
 const KM={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3};
-// the player's keys and swipes. Nightmare reverses them (0 left and 1 right, 2 up and 3 down are pairs); Auto play calls move() directly
+// the player's keys, swipes and drags. Nightmare reverses them (0 left and 1 right, 2 up and 3 down are pairs); Auto play calls move() directly
 const go=d=>move(nightmare?d^1:d);
 addEventListener('keydown',e=>{const dl=document.querySelector('dialog[open]');
   // with a window open, the arrow and page keys scroll it (Chrome doesn't always, after it moves the focus into the window)
   if(dl){const y={ArrowDown:40,ArrowUp:-40,PageDown:dl.clientHeight*.9,PageUp:-dl.clientHeight*.9}[e.key];if(y&&dl.scrollHeight>dl.clientHeight){e.preventDefault();dl.scrollTop+=y}return}
   if(e.target.closest('input,textarea'))return;
   const d=KM[e.key.length===1?e.key.toLowerCase():e.key];if(d!==undefined){e.preventDefault();go(d)}});
-const bd=$('board');let sx=null,sy=null;
+// a swipe or a drag: the longer side picks the direction; under 24px it is a tap, not a move. Returns whether it moved
+const swipe=(dx,dy)=>{if(Math.max(Math.abs(dx),Math.abs(dy))<24)return false;if(Math.abs(dx)>Math.abs(dy))go(dx<0?0:1);else go(dy<0?2:3);return true};
+const bd=$('board');let sx=null,sy=null,mx=null,my=null,dragged=false;
 bd.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 bd.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-bd.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))go(dx<0?0:1);else go(dy<0?2:3)});
+bd.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;swipe(dx,dy)});
+// mouse (and pen) drags: press on the board, move, let go anywhere. Touch uses the touch events above.
+// preventDefault stops the drag from selecting text or dragging the drawings; the click after it still comes
+bd.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button)return;e.preventDefault();mx=e.clientX;my=e.clientY;dragged=false});
+addEventListener('pointerup',e=>{if(mx==null)return;dragged=swipe(e.clientX-mx,e.clientY-my);mx=null});
+addEventListener('pointercancel',()=>{mx=null});
+// the click that ends a drag is not a tap on a tile, so the tile doesn't play its sound
+bd.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation()}},true);
 
 // ---------- consent changes ----------
 addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame();saveAway();saveStickers()}});

@@ -124,7 +124,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('every button has a name', buttons.every((x) => name(x).trim()), `${buttons.filter((x) => !name(x).trim()).length} without a name`);
     ok('Sound and Music are named toggle buttons', props(find('button', 'Sound')).pressed === 'true' && !!find('button', 'Music'));
     ok('the star button says how many stickers are new', !!find('button', 'Stickers, 1 new'), buttons.map(name).filter((x) => /Sticker/.test(x)).join());
-    ok('the board is a named region', !!find('region', 'Game board. Use arrow keys or swipe.'));
+    ok('the board is a named region', !!find('region', 'Game board. Use arrow keys, swipe, or drag with the mouse.'));
     const imgs = nodes.filter((x) => role(x) === 'image');
     // a new player starts with Numbers, so the tiles are named by their numbers
     const tiles = await p.ev("[...document.querySelectorAll('#inner .t')].map(e=>e.getAttribute('aria-label'))");

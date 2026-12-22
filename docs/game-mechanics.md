@@ -11,7 +11,7 @@ How Sleepy 2048 works: the rules of play, the levels, the goal, stickers, the tw
 ## The board
 
 - The board has 4 by 4 squares. A new game starts with two tiles.
-- A move slides every tile as far as it goes in one direction: left, right, up or down. Arrow keys, WASD and swipes on the board all move.
+- A move slides every tile as far as it goes in one direction: left, right, up or down. Arrow keys, WASD, swipes on the board and mouse drags on the board all move. A swipe or drag shorter than 24 pixels is a tap, not a move: tapping or clicking a tile plays its sound.
 - Two tiles of the same level that meet join into one tile of the next level. A tile joins only once per move.
 - A move that changes nothing doesn't count.
 - After every move, one new tile appears on an empty square (see [Modes](#modes) for where and which).
@@ -77,7 +77,7 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 | --- | --- | --- |
 | First two tiles | 2s, on random squares | On random squares, sometimes a 4 |
 | New tiles | Always the smallest (2), on a random empty square | The computer picks the square and the tile (2 or 4) that is worst for the player. The new tile gets a colored ring. |
-| Controls | Normal | Reversed: up slides down, left slides right, for keys, WASD and swipes. Hint shows the key to press. Auto play moves normally. |
+| Controls | Normal | Reversed: up slides down, left slides right, for keys, WASD, swipes and mouse drags. Hint shows the key to press. Auto play moves normally. |
 | Looks and sounds | Light colors, sleepy music | Night colors, ghosts, bats, glowing eyes, spooky sounds, lower animal voices and music in a minor key. Never gory. |
 
 Each mode keeps **its own game and best score**. Switching modes puts the current game away and brings back the other one, or starts a new one. Stickers are shared by both modes.

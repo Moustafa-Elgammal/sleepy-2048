@@ -1,6 +1,6 @@
 // Dream and Nightmare keep separate games: switching modes brings back where you left off, with its own best score,
 // after a reload too, and (in memory) when saving is off. Games saved before this change still come back.
-import { browserTest, until } from './lib.mjs';
+import { browserTest, until, wait } from './lib.mjs';
 
 const J = JSON.stringify;
 const STATE = 'JSON.stringify([flat(),score,moves,best])';
@@ -45,7 +45,7 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
-  // ---- Nightmare reverses the player's keys, WASD and swipes (Dream doesn't); Hint names the key to press
+  // ---- Nightmare reverses the player's keys, WASD, swipes and mouse drags (Dream doesn't); Hint names the key to press
   {
     const p = await tab({ w: 390, h: 844 }); await p.open(url);
     // one tile in a corner: only the reversed direction can move it, so the wrong way changes nothing
@@ -54,6 +54,11 @@ await browserTest(async ({ ok, url, tab }) => {
     const swipe = (dx, dy) => p.ev(`(()=>{const b=document.getElementById('board'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,
       t=(cx,cy)=>new Touch({identifier:1,target:b,clientX:cx,clientY:cy});
       b.dispatchEvent(new TouchEvent('touchstart',{touches:[t(x,y)],bubbles:true}));b.dispatchEvent(new TouchEvent('touchend',{changedTouches:[t(x+${dx},y+${dy})],bubbles:true}))})()`);
+    // a real mouse drag from the middle of the board (dx, dy from there); a tile's sound is counted in __v
+    const drag = async (dx, dy) => { const c = await p.ev("(()=>{const r=document.getElementById('board').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+      const m = (type, x, y, buttons) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+      await m('mousePressed', c.x, c.y, 1); for (let i = 1; i <= 4; i++) await m('mouseMoved', c.x + dx * i / 4, c.y + dy * i / 4, 1); await m('mouseReleased', c.x + dx, c.y + dy, 0); };
+    await p.ev("window.__v=0;const __voice=voice;voice=(...a)=>{__v++;return __voice(...a)}");
     const TL = '2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0', BR = '0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2';
     let r;
     await p.ev(mode(0)); // the part above left Nightmare saved as the mode
@@ -72,6 +77,10 @@ await browserTest(async ({ ok, url, tab }) => {
     ok('Nightmare: a swipe to the left slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
     await put(BR); await swipe(0, 80); r = await after();
     ok('Nightmare: a swipe down slides the tiles up', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await drag(-80, 0); r = await after();
+    ok('Nightmare: a mouse drag to the left slides the tiles right', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await drag(0, -80); r = await after();
+    ok('Nightmare: a mouse drag up slides the tiles down', r.moves === 1 && r.m[12] === 2, J(r));
     await put('2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0');
     r = await p.ev("(()=>{document.getElementById('hintb').click();const d=solveMove(flat());return {d,arrow:document.getElementById('hint').textContent,said:say.q}})()");
     const want = ['right', 'left', 'down', 'up'][r.d];
@@ -80,6 +89,16 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev(mode(0));
     await put(TL); await swipe(80, 0); r = await after();
     ok('back in Dream, a swipe to the right slides the tiles right again', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await p.ev('__v=0'); await drag(80, 0); r = await after();
+    ok('Dream: a mouse drag to the right slides the tiles right, and plays no tile sound', r.moves === 1 && r.m[3] === 2 && await p.ev('__v') === 0, J(r));
+    await put(BR); await drag(0, -80); r = await after();
+    ok('Dream: a mouse drag up slides the tiles up', r.moves === 1 && r.m[3] === 2, J(r));
+    await put(TL); await drag(10, 5); await p.ev(wait(150));
+    ok('Dream: a tiny mouse drag is not a move', await p.ev('moves') === 0);
+    await p.ev('__v=0'); const tc = await p.ev("(()=>{const r=document.querySelector('#inner .t').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+    for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: tc.x, y: tc.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+    await p.ev(wait(150));
+    ok('Dream: a mouse click on a tile still plays its sound and moves nothing', await p.ev('__v') === 1 && await p.ev('moves') === 0, await p.ev('__v'));
     ok('no page errors (controls)', !p.errs.length, p.errs.join());
     p.close();
   }

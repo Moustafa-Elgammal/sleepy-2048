@@ -49,7 +49,7 @@ Nightmare mode is the only scary part. Everything scary is gated on `body.hard` 
 - **Colors:** `body.hard` overrides the color variables, including `--card` and `--glass` used for cards and panels.
 - **Animations and decorations:** in a Nightmare block in `animations.css`, plus the `#spooky` and `#bats` layers in `index.html`.
 - **Sounds:** `spook(kind)` effects in `audio.js`, plus pitched-down voices and minor-key music.
-- **Controls:** keys, WASD and swipes are reversed through `go(d)` in `game.js` (`d^1` swaps left/right and up/down). Auto play calls `move()` directly, and Hint shows the key to press.
+- **Controls:** keys, WASD, swipes and mouse drags are reversed through `go(d)` in `game.js` (`d^1` swaps left/right and up/down). Auto play calls `move()` directly, and Hint shows the key to press.
 
 Use `var(--card)` instead of `#fff` for new UI surfaces so they turn dark in Nightmare. The Nightmare `--acc` (#ff3b6b) is too light for white words, so in `body.hard` the accent buttons (`button.p`, `.seg button.on`, `.badge`) use dark text, like `button.g`.
 
@@ -92,7 +92,7 @@ New players start with Numbers: `FIRST` in `game.js` (`firstTheme()` falls back 
 - `animals`: the checker accepts the guide's example cat and rejects each mistake in the guide's "When the check says no" table; a new `TOPS` entry passes for every animal, and broken ones are caught (no browser)
 - `stickers`: a new player starts with Numbers, earning stickers, the sticker book, the level below the goal not winning, the goal's win and sticker, saves that won at an older goal, consent and saving
 - `levels`: a made-up level added to `TOPS` in a copy of the build: every animal draws it, names, texts and How to play follow, it becomes the goal, the sticker book and the phone ladder still work
-- `modes`: Dream and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves; Nightmare reverses keys, WASD and swipes, and Hint names the key to press
+- `modes`: Dream and Nightmare keep separate games and best scores, after a reload, with saving off, and from older saves; Nightmare reverses keys, WASD, swipes and mouse drags (a drag plays no tile sound, a click does), and Hint names the key to press
 - `layout`: fits one screen at 320x568, 360x640, 390x844, 844x390 and 1280x800 in both modes; a ninth animal (the guide's cat) keeps the board size; Credits order; every sound plays
 - `a11y`: contrast for every animal and mode, keyboard order/rings/Escape/focus return, the accessibility tree and `say()` announcements
 - `windows`: sticker book Close at the top, tap outside closes windows
@@ -105,7 +105,7 @@ CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux, 
 
 `npm test` covers most of this. Check by hand what it can't: real phones, Safari, a real screen reader, and how things look. After changes, run `npm run check` and `npm test`, then `npm run dev` and verify:
 
-- tiles slide and merge with arrow keys and swipes (swipes are caught only on the board)
+- tiles slide and merge with arrow keys, swipes and mouse drags (both are caught only on the board, through `swipe(dx,dy)` in `game.js`; a drag may end outside it)
 - the whole game fits one screen with no page scrolling: check a phone (e.g. 360x640 and 390x844), a landscape phone (844x390) and a desktop. On short landscape screens the side panels may scroll inside themselves
 - each animal renders and animates; tapping a tile plays its sound; Sound and Music toggles work independently
 - Dream / Nightmare switch starts a new game; Hint shows an arrow; Auto play runs and stops

@@ -11,7 +11,7 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 ## How to play
 
-Swipe the board or use the arrow keys to slide all the tiles. When two of the same meet, they join into a new, bigger one.
+Swipe the board, drag it with the mouse, or use the arrow keys to slide all the tiles. When two of the same meet, they join into a new, bigger one.
 
 - **Every animal grows through 12 levels:** ten looks of its own (2 to 1024), then two that wear a crown: the **King** (2048) and the **Diamond** (4096).
 - **Make the Diamond to win.** Then you can keep going, or start again.

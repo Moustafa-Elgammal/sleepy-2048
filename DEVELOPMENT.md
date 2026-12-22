@@ -148,7 +148,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide; a new top level passes for every animal, and a broken one is caught |
 | `stickers` | Earning stickers, the sticker book, the goal's win and sticker, and what is saved with and without consent |
 | `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, and fits the sticker book and the phone ladder |
-| `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD and swipes |
+| `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD, swipes and mouse drags |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
 | `windows` | Closing windows with Close, Escape or a tap outside |
@@ -159,7 +159,7 @@ If you change how something works, change its test too. A new file in `tests/` n
 
 The tests can't hold a real phone or listen like a person, so also run `npm run dev` and try:
 
-- arrow keys on a computer and swipes on a phone
+- arrow keys and mouse drags on a computer, and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
 - Dream and Nightmare modes, Hint, Undo and Auto play
 - the keyboard only: Tab through every button (each shows a ring), press Enter or Space, and close every window with Escape. Focus should go back to the button that opened it.
