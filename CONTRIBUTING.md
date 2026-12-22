@@ -15,7 +15,7 @@ Thank you for helping with Sleepy 2048! New animals, fixes and ideas are all wel
 
 1. Fork the repository and create a branch.
 2. Make your change, matching the compact style of the code around it. Words the player sees go through the language files, never straight into the code (see [Adding a language](docs/adding-a-language.md#when-you-add-other-things)).
-3. Run `npm run check` and `npm test`. Both must pass.
+3. Run `npm run check` and `npm test`. Both must pass. If you changed the layout, the words or the fonts, also run `npm run test:linux` (it needs Docker). It runs the tests on Linux, like GitHub does, where the fonts are different.
 4. Run `npm run dev` and try your change, using the checklist in [Test your changes](DEVELOPMENT.md#test-your-changes).
 5. If your change shows on the page, run `npm run screenshots` on a Mac to update the README pictures, and commit them.
 6. Open a pull request. Say what you changed and why, and add a screenshot if it changes how the game looks.

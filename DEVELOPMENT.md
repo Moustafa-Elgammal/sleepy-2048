@@ -22,6 +22,7 @@ Then open http://localhost:8080.
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
 | `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome; run it on a Mac (see [Update the README pictures](#update-the-readme-pictures)). |
 | `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
+| `npm run test:linux` | Runs `npm test` on Linux in Docker, like GitHub does, to catch Linux-only failures before you push. Needs Docker. `npm run test:linux -- i18n` runs one file. See [On Linux](#on-linux). |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
 
@@ -72,6 +73,8 @@ scripts/
   langs.mjs              finds and checks the language files, used by both
   serve.mjs              the local server
   test.mjs               npm test
+  test-linux.mjs         npm run test:linux
+  linux/Dockerfile       the Linux test image
   screenshots.mjs        npm run screenshots
 .github/workflows/       checks, tests and publishes the site
 ```
@@ -176,6 +179,17 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `disk` | Opened from disk, the page says "No animals found" |
 
 If you change how something works, change its test too. A new file in `tests/` named `<something>.test.mjs` runs automatically; copy an existing one to start. The tests also run on GitHub for every pull request and push to `main`, and a failing test stops the site from being published.
+
+### On Linux
+
+GitHub runs the tests on Linux. Linux has other fonts than a Mac, so words can be wider there, and a test can fail only on GitHub. `npm run test:linux` runs the same tests on Linux in Docker on your computer. Run it before you push a change to the layout, the words or the fonts.
+
+- **It needs Docker.** On a Mac, install Docker Desktop and start it (`open -a Docker`). The script says so if Docker is missing or not running.
+- **The first run builds an image.** It takes a minute or two. Later runs reuse it and take about a minute. The image is built again only when `scripts/linux/Dockerfile` or `.nvmrc` changes.
+- **It is like a GitHub machine.** The container gets 4 processors, like GitHub's, so the tests run 2 files at a time, as they do there. Set `TEST_JOBS` to change that.
+- **The image** has the Node version from `.nvmrc`, Chromium and the fonts of a GitHub Ubuntu machine. It uses Chromium, not Google Chrome: Google Chrome only exists for Intel chips, and on an Apple Silicon Mac it ran almost three times slower.
+- **Your files stay as they are.** The tests run on a copy of your folder, including changes you have not committed. Your `dist/` is not touched.
+- **Screenshots** from Linux are saved in `test-results/linux/`.
 
 The tests can't hold a real phone or listen like a person, so also run `npm run dev` and try:
 
