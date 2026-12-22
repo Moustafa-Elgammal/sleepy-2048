@@ -90,13 +90,20 @@ The ladder and the sticker book name a level by its name alone ("Rosy"). When a 
 
 ## Letters
 
-English uses Comic Sans, which has only Latin letters. The game brings its own font for Arabic, Baloo Bhaijaan 2, in `src/assets/fonts/`, so Arabic looks and fits the same on every device.
+The game brings its own fonts, in `src/assets/fonts/`. So the words look the same and take the same room on every device, and the layout tests give the same sizes everywhere.
 
-A language with Latin letters (French, Spanish...) needs nothing more. For another alphabet, check how it looks on a phone and on Linux. If it takes much more room or looks very different there, add a free font for it the same way:
+- **Latin letters** use Comic Neue, Regular and Bold (the font family "Sleepy Latin").
+- **Arabic letters** use Baloo Bhaijaan 2 ("Sleepy Arabic"). Its line height is set to Comic Neue's, so Arabic takes the same room as English.
+
+A language with Latin letters (French, Spanish...) needs nothing more. The font has the usual Western letters and accents (the Google Fonts "latin" set). Letters outside that set, like Polish "ł", come from the device's own font, so check how they look.
+
+For another alphabet, check how it looks on a phone and on Linux. If it takes much more room or looks very different there, add a free font for it the same way:
 
 1. Keep only its letters, as WOFF2, so it stays small (`pyftsubset` from fonttools does this).
-2. Put it in `src/assets/fonts/` with its license file, and list it in [CREDITS.md](../CREDITS.md). The check fails until it's listed.
-3. Add an `@font-face` to the top of `src/css/base.css`, with a `unicode-range` for its letters, and put its name first in the `font-family` of `body`. Only pages with those letters download it.
+2. Put it in `src/assets/fonts/` with its license file (named after the font, like `OFL-comic-neue.txt`), and list it in [CREDITS.md](../CREDITS.md). The check fails until it's listed.
+3. Add an `@font-face` to the top of `src/css/base.css`, with a `unicode-range` for its letters, and put its name before "Sleepy Latin" in the `font-family` of `body`. Only pages with those letters download it.
+4. Give it `ascent-override` and `descent-override` that add up to 115%, Comic Neue's line height, like the Arabic one. Then its lines take the same room as English.
+5. Add a line for it to the Fonts part of the Credits window (`#credits` in `src/index.html`), with a new key.
 
 ## Right to left
 

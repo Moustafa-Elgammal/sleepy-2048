@@ -111,7 +111,7 @@ await browserTest(async ({ ok, url, tab }) => {
     p.close();
   }
 
-  // ---- a wider font (Android, Linux) and Install app: the links' words shrink a little so they stay on one row
+  // ---- a wider font (the device's own, until the game's font has loaded) and Install app: the links' words shrink a little so they stay on one row
   for (const l of ['en', 'ar']) {
     const p = await tab({ w: 360, h: 640, stub: NO_INSTALL_PROMPT + NO_SW }); await p.open(url);
     const r = await p.ev(`(async()=>{setLanguage('${l}');document.body.style.fontFamily='"Sleepy Arabic",Verdana,"DejaVu Sans",sans-serif';document.getElementById('install').hidden=false;

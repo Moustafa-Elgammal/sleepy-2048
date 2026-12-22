@@ -20,7 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
-| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome; run it on a Mac (see [Update the README pictures](#update-the-readme-pictures)). |
+| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome (see [Update the README pictures](#update-the-readme-pictures)). |
 | `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
@@ -28,7 +28,7 @@ Then open http://localhost:8080.
 ## Rules
 
 - **No frameworks or npm dependencies.**
-- **Nothing loads from other sites.** No CDNs, web fonts, analytics or remote files, so the game works offline. Links that a player taps are fine.
+- **Nothing loads from other sites.** No CDNs, remote web fonts, analytics or remote files, so the game works offline. The game's fonts come with it, in `src/assets/fonts/`. Links that a player taps are fine.
 - **Ask before saving.** All saving goes through `Store` in `src/js/storage.js`, which does nothing until the player agrees.
 - **Original art only.** No copyrighted characters or lookalikes.
 - **Free sounds only.** Recordings must be CC0, public domain, or CC-BY with credit.
@@ -56,7 +56,7 @@ src/                     the website (copied to dist/ by the build)
   js/consent.js          consent banner and Privacy & storage dialog
   js/pwa.js              install button and update message
   assets/sounds/         recordings
-  assets/fonts/          the Arabic letters' font (Baloo Bhaijaan 2) and its license
+  assets/fonts/          the game's fonts (Comic Neue for Latin letters, Baloo Bhaijaan 2 for Arabic) and their licenses
   assets/icons/          app icons
 docs/                    guides and README pictures (not part of the site)
   screenshots/           the README pictures, made by npm run screenshots
@@ -151,7 +151,7 @@ npm run screenshots
 It builds the site, opens it in headless Chrome at 1280x800, sets up a fixed scene for each picture (a mode, a character, a board and its scores) and saves the pictures. The same scene gives the same picture, so only what you changed shows up as a difference.
 
 - **Run it whenever a change shows on the page:** a new or changed animal, a new level, new colors, new buttons or new words beside the board. Commit the new pictures with the change.
-- **Run it on a Mac.** The game uses Comic Sans, which Linux doesn't have, so pictures made there look different.
+- **Any system works.** The game brings its own fonts, so the layout and the letters are the same on a Mac and on Linux. Each system smooths letters a little differently, though. The pictures in the repo are made on a Mac: make yours there too if you can, so only your change shows up as a difference.
 - **To change a scene** (the character, the board or the scores), edit `SCENES` at the top of `scripts/screenshots.mjs`. Each board should show the top levels, so the pictures show what the game is about.
 - **To add a picture**, add a scene there and a line for it in the README.
 

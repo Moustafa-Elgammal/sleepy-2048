@@ -27,11 +27,12 @@ The National Park Service (NPS) sound libraries state that their files are in th
 
 ## Fonts (in `src/assets/fonts/`)
 
-English uses the fonts already on the player's device (Comic Sans, or a rounded font where it's missing). Arabic letters come with the game, so they look the same on every device.
+The letters come with the game, so they look the same and take the same room on every device. Each file keeps only one alphabet, so it stays small. A few signs (the arrows, the heart, the menu dots) still come from the device's own fonts.
 
 | File | Font | Author | License |
 | --- | --- | --- | --- |
-| `baloo-bhaijaan-2-arabic.woff2` | [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2) (only its Arabic letters, as WOFF2) | Ek Type (The Baloo 2 Project Authors) | [SIL Open Font License 1.1](src/assets/fonts/OFL.txt) |
+| `comic-neue-regular-latin.woff2`, `comic-neue-bold-latin.woff2` | [Comic Neue](https://github.com/crozynski/comicneue) Regular and Bold, from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/comicneue) (only its Latin letters, as WOFF2) | Craig Rozynski, Hrant Papazian (The Comic Neue Project Authors) | [SIL Open Font License 1.1](src/assets/fonts/OFL-comic-neue.txt) |
+| `baloo-bhaijaan-2-arabic.woff2` | [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2) (only its Arabic letters, as WOFF2) | Ek Type (The Baloo 2 Project Authors) | [SIL Open Font License 1.1](src/assets/fonts/OFL-baloo-bhaijaan-2.txt) |
 
 ## Made for this project
 
