@@ -80,6 +80,8 @@ To suggest a change, see [Contributing](CONTRIBUTING.md).
 
 Made by [Moustafa Elgammal](https://github.com/Moustafa-Elgammal). Built with Claude, the AI assistant from Anthropic.
 
+Made with love for my daughters, Karma and Karmen. The cute animals were their idea, and Dream mode is just for them: a soft and sleepy place to play before bedtime. ♥
+
 Sound sources and licenses are in [CREDITS.md](CREDITS.md).
 
 ## License

@@ -2,6 +2,8 @@
 
 Made by **Moustafa Elgammal** ([github.com/Moustafa-Elgammal](https://github.com/Moustafa-Elgammal)).
 
+Made with love for my daughters, **Karma** and **Karmen**. The cute animals were their idea: every bunny, bear and butterfly in this game began with them. And **Dream** mode is just for them, a soft and sleepy place to play before bedtime. Sweet dreams, my loves! ♥
+
 Built with **Claude**, the AI assistant from Anthropic. This is a generative AI driven game.
 
 ## Real recordings (in `src/assets/sounds/`)
