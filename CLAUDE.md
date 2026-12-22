@@ -117,7 +117,7 @@ CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux, 
 
 ## README pictures
 
-`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png` are made by `npm run screenshots` (`scripts/screenshots.mjs`), from fixed scenes (`SCENES`: mode, character, board, scores; every board shows the King and the Diamond) at 1280x800 in headless Chrome. Rerun it after any change that shows on the page (animals, levels, colors, buttons, texts) and commit the pictures with the change. Run it on a Mac: Linux has no Comic Sans.
+`docs/screenshots/dream-numbers.png`, `dream-bunny.png`, `nightmare-numbers.png` and `nightmare-bunny.png` are made by `npm run screenshots` (`scripts/screenshots.mjs`), from fixed scenes (`SCENES`: mode, character, board, scores; every board shows the King and the Diamond) at 1280x800 in headless Chrome. Rerun it after any change that shows on the page (animals, levels, colors, buttons, texts) and commit the pictures with the change. Run it on a Mac: Linux has no Comic Sans. It also makes `docs/screenshots/social-preview.png` (1280x640, from `CARD`), the repo's link preview; GitHub has no API for it, so the owner uploads it in Settings > General > Social preview.
 
 ## Deploy
 

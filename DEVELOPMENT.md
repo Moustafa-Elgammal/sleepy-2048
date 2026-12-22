@@ -20,7 +20,7 @@ Then open http://localhost:8080.
 | `npm run check` | Checks JavaScript syntax, the manifest, missing files, external URLs, every animal file (including that its colors are easy to read), and that every recording is in CREDITS.md. Run it before every commit. |
 | `npm run build` | Checks the animals and builds `dist/` only |
 | `npm run preview` | Serves the existing `dist/` without rebuilding |
-| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes), into `docs/screenshots/`. Needs Google Chrome; run it on a Mac (see [Update the README pictures](#update-the-readme-pictures)). |
+| `npm run screenshots` | Builds the site and takes the README pictures again (Numbers and Bunnies, in both modes) and the repo's social preview card, into `docs/screenshots/`. Needs Google Chrome; run it on a Mac (see [Update the README pictures](#update-the-readme-pictures)). |
 | `npm test` | Builds the site and plays it in headless Chrome: stickers, saving, layout on 5 screen sizes, the keyboard, screen readers, updates and offline play. Needs Google Chrome. `npm test -- stickers` runs only the files with that word in their name. |
 
 `npm run dev` does not watch for changes, so stop it and run it again after editing. Always play through `npm run dev`: opened straight from disk, `src/index.html` can't find the animals and says "No animals found".
@@ -136,6 +136,8 @@ It builds the site, opens it in headless Chrome at 1280x800, sets up a fixed sce
 - **Run it on a Mac.** The game uses Comic Sans, which Linux doesn't have, so pictures made there look different.
 - **To change a scene** (the character, the board or the scores), edit `SCENES` at the top of `scripts/screenshots.mjs`. Each board should show the top levels, so the pictures show what the game is about.
 - **To add a picture**, add a scene there and a line for it in the README.
+
+The same command also makes `docs/screenshots/social-preview.png` (1280x640), the picture shown when someone shares the repo's link. Its text and tiles are set in `CARD` in the same script. GitHub can't take it from the repo, so after it changes, upload it in the repo's **Settings > General > Social preview**.
 
 ## Test your changes
 

@@ -1,4 +1,5 @@
-// npm run screenshots: builds the game and takes the README pictures, for each character and mode, into docs/screenshots/.
+// npm run screenshots: builds the game and takes the README pictures, for each character and mode, into docs/screenshots/,
+// plus the repo's social preview card (social-preview.png, shown when the repo link is shared; upload it in GitHub's Settings).
 // Each picture is a fixed scene (an animal, a board, scores), so running it again after a change gives the same picture with the new look.
 // Run it on a Mac: the game's font (Comic Sans) is missing on Linux, and the pictures would look different.
 // Uses headless Chrome through tests/lib.mjs, like npm test. No dependencies.
@@ -22,6 +23,37 @@ const SCENES = [
   { file: 'nightmare-bunny.png', nightmare: true, theme: 'bunny', ...NIGHT },
 ];
 
+// The social preview card: the title and the idea on the left, a board of mixed characters on the right, drawn by the game itself.
+// Its text names the top levels from TOPS, so it follows a new level.
+// Each tile is [character, level]; top levels (above 10) show the King and the Diamond.
+const CARD = { file: 'social-preview.png', w: 1280, h: 640, theme: 'bunny',
+  tiles: [['numbers', 3], ['bunny', 6], ['fox', 11], ['butterfly', 8], ['numbers', 12], ['elephant', 5], ['bear', 9], ['turtle', 7], ['bunny', 12]] };
+async function card() {
+  const p = await br.tab({ w: CARD.w, h: CARD.h });
+  await p.open(srv.url);
+  await until(() => p.ev("!document.getElementById('consent').hidden"), 'the consent banner', 5000).then(() => p.ev("document.getElementById('cs-no').click()"), () => {});
+  await p.ev(`(()=>{setMode(false);setTheme('${CARD.theme}');stopSolve();
+    const tops=TOPS.map(t=>'the '+t.name).join(', ').replace(/, (?=[^,]*$)/,' and ');
+    const tiles=${JSON.stringify(CARD.tiles)}.map(([a,lv])=>'<div class="sc-t" style="background:'+T[a].pal[lv-1][3]+'">'+bfT(a,lv)+'</div>').join('');
+    const c=document.createElement('div');c.id='social';c.innerHTML=\`<style>
+      #social{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;gap:56px;padding:0 72px;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+      #social .sc-l{flex:1}
+      #social h1{margin:0 0 18px;font-size:92px;line-height:1;color:var(--text)}#social h1 b{color:var(--acc)}
+      #social .sc-a{margin:0 0 22px;font-size:34px;font-weight:bold;color:var(--text)}
+      #social .sc-b{margin:0;font-size:26px;line-height:1.4;color:var(--mut)}
+      #social .sc-g{display:grid;grid-template-columns:repeat(3,150px);gap:12px;padding:14px;border-radius:26px;background:var(--panel)}
+      #social .sc-t{width:150px;height:150px;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(43,58,85,.12)}
+    </style><div class="sc-l"><h1><b>Sleepy</b> 2048</h1><p class="sc-a">A calm, kid-friendly sliding puzzle</p>
+    <p class="sc-b">Match two of the same to grow a bigger one. Collect a sticker for every new look, up to \${tops}!</p></div>
+    <div class="sc-g">\${tiles}</div>\`;document.body.appendChild(c);document.activeElement.blur()})()`);
+  await p.ev(wait(1200));
+  const r = await p.send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(OUT, CARD.file), Buffer.from(r.result.data, 'base64'));
+  if (p.errs.length) throw Error(`page errors in ${CARD.file}: ${p.errs.join()}`);
+  console.log(`Saved docs/screenshots/${CARD.file} (${CARD.w}x${CARD.h})`);
+  p.close();
+}
+
 execFileSync(process.execPath, [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
 mkdirSync(OUT, { recursive: true });
 const srv = await serve(), br = await chrome();
@@ -44,4 +76,5 @@ try {
     console.log(`Saved docs/screenshots/${s.file} (${W}x${H})`);
     p.close();
   }
+  await card();
 } finally { await br.close(); await srv.close(); }
