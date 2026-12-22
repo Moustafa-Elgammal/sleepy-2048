@@ -25,6 +25,7 @@ npm run build   # checks animals, src/ -> dist/, writes animals/list.json and pr
 npm run dev     # build + serve dist/ at http://localhost:8080 (PORT env var to change)
 npm run preview # serve the existing dist/ without rebuilding
 npm test        # build, then play the game in headless Chrome (tests/*.test.mjs); `npm test -- stickers` runs one file
+npm run test:linux # npm test on Linux in Docker, like CI (catches font width failures); `npm run test:linux -- i18n` runs one file
 npm run screenshots # build, then retake the README pictures (docs/screenshots/{dream,nightmare}-{numbers,bunny}.png) from fixed scenes
 ```
 
@@ -112,7 +113,9 @@ New players start with Numbers: `FIRST` in `game.js` (`firstTheme()` falls back 
 - `langs`: the language checker accepts the game's languages and rejects each mistake in `docs/adding-a-language.md` (no browser)
 - `disk`: `src/index.html` from disk shows "No animals found"
 
-CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux. The game brings its own fonts, so the sizes there are the same as on a Mac, but layout tests still check rules (fits, one row, minimum board size just under the real one, 32px buttons) rather than exact pixels. When you change behaviour, update or add the matching test. A new `*.test.mjs` file in `tests/` is picked up automatically.
+CI (the `test` job in `.github/workflows/deploy.yml`) runs `npm test` on Linux. The game brings its own fonts, so the sizes there are the same as on a Mac, but layout tests still check rules (fits, one row, minimum board size just under the real one, 32px buttons) rather than exact pixels.
+
+`npm run test:linux` (`scripts/test-linux.mjs`) runs the suite on Linux in Docker, to catch Linux-only failures before a push. Its image (`scripts/linux/Dockerfile`) has Node from `.nvmrc`, Debian's Chromium (native on Apple Silicon; Google Chrome is amd64 only and was about 3 times slower under emulation) and Ubuntu-like fonts, and sets `CHROME_PATH` and `CI=true` (so `chrome()` adds `--no-sandbox`). The container gets `--cpus=4` like a GitHub runner, so `npm test` runs 2 files at once as on CI. The image is tagged with a hash of the Dockerfile and `.nvmrc`, so it is rebuilt only when they change. The repo is mounted read-only and copied inside the container, so the host's `dist/` is untouched; screenshots come back to `test-results/linux/`. When you change behaviour, update or add the matching test. A new `*.test.mjs` file in `tests/` is picked up automatically.
 
 ## Testing checklist
 
