@@ -1,7 +1,7 @@
 {
   "name": "sleepy-2048",
   "version": "1.0.0",
-  "description": "A calm, kid-friendly sliding puzzle with animated animals, animal sounds and sleepy music. Plain HTML, CSS and JavaScript; installable as a PWA.",
+  "description": "A calm, kid-friendly sliding puzzle. Play with numbers or cute animals, match two of the same to grow a bigger one, and collect a sticker for every new look. Animal sounds, sleepy music, a spooky Nightmare mode, and no ads. Plain HTML, CSS and JavaScript; installable as a PWA.",
   "private": true,
   "license": "MIT",
   "type": "module",

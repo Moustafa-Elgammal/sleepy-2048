@@ -1,7 +1,7 @@
 {
   "name": "Sleepy 2048",
   "short_name": "Sleepy 2048",
-  "description": "A calm, kid-friendly sliding puzzle with animated animals, animal sounds and sleepy music.",
+  "description": "A calm, kid-friendly sliding puzzle. Match two of the same to grow a bigger one, and collect a sticker for every new look. Numbers or cute animals, no ads.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
