@@ -46,15 +46,19 @@ export function checkAnimals(src) {
   if (!files.length) errors.push('src/animals/ has no animal files');
   const shared = new Set([...readFileSync(join(src, 'css/animations.css'), 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
   const levels = readFileSync(join(src, 'js/top-levels.js'), 'utf8'), themes = readFileSync(join(src, 'js/themes.js'), 'utf8');
+  const i18n = readFileSync(join(src, 'js/i18n.js'), 'utf8'), english = readFileSync(join(src, 'lang/en.js'), 'utf8');
   const baseCss = readFileSync(join(src, 'css/base.css'), 'utf8');
   const mut = baseCss.match(/:root\{[^}]*--mut:(#[0-9a-f]{3,6})/i)?.[1] || '#5b6f8e';
   const night = [...(baseCss.match(/body\.hard\{([^}]*)\}/)?.[1] || '').matchAll(/--bg[12]:(#[0-9a-f]{3,6})/gi)].map((m) => m[1]);
 
-  // A tiny stand-in for the browser: just enough for top-levels.js, themes.js, the drawings and the sounds.
+  // A tiny stand-in for the browser: just enough for i18n.js with English, top-levels.js, themes.js, the drawings and the sounds.
+  // (The animals' words in other languages are checked by scripts/langs.mjs.)
   const sandbox = (record = () => () => {}) => {
-    const ctx = vm.createContext({ document: { body: { insertAdjacentHTML() {} }, head: { insertAdjacentHTML() {} }, getElementById: () => null, createElement: () => ({}) },
-      fetch: () => new Promise(() => {}),
+    const ctx = vm.createContext({ document: { querySelectorAll: () => [], documentElement: {}, body: { insertAdjacentHTML() {} }, head: { insertAdjacentHTML() {} }, getElementById: () => null, createElement: () => ({}) },
+      Store: { get: (k, d) => d }, navigator: { languages: ['en'] }, fetch: () => new Promise(() => {}),
       tone: record('tone'), burst: record('burst') });
+    vm.runInContext(i18n, ctx, { filename: 'i18n.js' });
+    vm.runInContext(english, ctx, { filename: 'lang/en.js' });
     vm.runInContext(levels, ctx, { filename: 'top-levels.js' });
     vm.runInContext(themes, ctx, { filename: 'themes.js' });
     return ctx;

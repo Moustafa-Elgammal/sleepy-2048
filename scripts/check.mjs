@@ -5,10 +5,12 @@
 //    plain links that the player taps, <a href="https://...">, are fine because they load nothing
 // 5. every animal in src/animals/ has what it needs (scripts/animals.mjs)
 // 6. every recording is listed in CREDITS.md
+// 7. every language in src/lang/ has every text and the words of every animal (scripts/langs.mjs)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { checkAnimals } from './animals.mjs';
+import { checkLangs } from './langs.mjs';
 
 const src = new URL('../src', import.meta.url).pathname;
 const errors = [];
@@ -41,6 +43,8 @@ for (const f of files.filter((f) => ['.js', '.css', '.html', '.webmanifest'].inc
 
 const animals = checkAnimals(src);
 errors.push(...animals.errors);
+const langs = checkLangs(src);
+errors.push(...langs.errors);
 
 const credits = readFileSync(join(src, '../CREDITS.md'), 'utf8');
 for (const f of readdirSync(join(src, 'assets/sounds')).filter((f) => !f.startsWith('.'))) {
@@ -48,4 +52,4 @@ for (const f of readdirSync(join(src, 'assets/sounds')).filter((f) => !f.startsW
 }
 
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`All checks passed (${files.length} files, ${animals.count} animals).`);
+console.log(`All checks passed (${files.length} files, ${animals.count} animals, ${langs.count} languages).`);

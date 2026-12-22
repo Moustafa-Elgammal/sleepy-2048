@@ -1,0 +1,58 @@
+/* English: the words the game writes while it runs. The page's own words are in index.html (marked data-i18n).
+ * Every other language translates these keys and the page's keys (see docs/adding-a-language.md).
+ * {name} is filled in by the game. Texts about an animal get {name} (a level's name, like "Rosy"), {one} ("bunny"),
+ * {look} (the two together, "Rosy bunny"), {many} ("Bunnies") and {title} ("Bunny").
+ */
+'use strict';
+addLang({
+  code: 'en',
+  name: 'English',
+  dir: 'ltr',
+  strings: {
+    // an animal's text beside the board and its win heading, when its file doesn't give its own; {goal} becomes the goal's name
+    'animal.sub': 'Slide the {many}. When two of the <b>same</b> {one} meet, they become a new, bigger one! Can you reach the {goal}?',
+    'animal.win': '{goal}!',
+    // joining words: "King bear, Diamond bear and Star bear"
+    'list.sep': ', ',
+    'list.and': ' and ',
+    // How to play names the top levels and the goal
+    'help.top': (v) => `The biggest ones are ${v.tops}. Make ${v.one ? 'the ' : ''}<b>${v.goal}</b> to win, then keep going if you like!`,
+    'board.reversed': 'In Nightmare they are reversed: up moves the tiles down, left moves them right.',
+    'stop': 'Stop',
+    'on': 'On',
+    'off': 'Off',
+    'stickers.new': 'Stickers, {n} new',
+    'toast.new': 'New: {look}!',
+    'toast.sticker': 'New sticker: {look}!',
+    'ladder': '{title} ladder',
+    'ladder.missing': '{name}, not made yet',
+    'book.sum': 'You have {n} of {total} stickers. Make a new animal to get its sticker!',
+    'book.row': '{n} of {total}',
+    'book.missing': 'Sticker {lv}, not found yet',
+    'book.missing.short': 'Not found yet',
+    'over': 'No more moves!',
+    'over.nightmare': 'The nightmare got you!',
+    'over.animal': 'Great try! Your biggest was {name} the {one}.',
+    'over.number': 'Great try! Your biggest number was {name}.',
+    'win': 'You did it! Amazing!',
+    'win.sticker': 'The {name} sticker is in your book!',
+    // Hint, read by screen readers: in Dream the way the tiles go, in Nightmare the key to press
+    'hint.go.left': 'Hint: go left',
+    'hint.go.right': 'Hint: go right',
+    'hint.go.up': 'Hint: go up',
+    'hint.go.down': 'Hint: go down',
+    'hint.press.left': 'Hint: press left',
+    'hint.press.right': 'Hint: press right',
+    'hint.press.up': 'Hint: press up',
+    'hint.press.down': 'Hint: press down',
+    // Credits: "Numbers, butterflies and the sleepy music: made inside the game"
+    'credits.music': 'the sleepy music',
+    'credits.inside': 'made inside the game',
+    'saving.on': 'Saving is on.',
+    'saving.off': 'Saving is off. Saved data was removed.',
+    'saving.deleted': 'Saved progress and settings were deleted from this device.',
+    'update.say': 'A new version is ready. Press Refresh to get it.',
+    'langs.button': 'Language: {name}',
+    'langs.now': 'The game is now in English.',
+  },
+});

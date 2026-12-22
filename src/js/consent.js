@@ -17,7 +17,7 @@
   // (watched with focusout, because Chrome doesn't always send 'close' after Escape)
   dlg.addEventListener('focusout',()=>setTimeout(()=>{if(!dlg.open&&document.activeElement===document.body)$('open-privacy').focus()}));
   $('pv-close').onclick=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
-  tog.onchange=()=>{Store.setConsent(tog.checked);hide();$('pv-status').textContent=tog.checked?'Saving is on.':'Saving is off. Saved data was removed.'};
-  $('pv-delete').onclick=()=>{Store.clear();$('pv-status').textContent='Saved progress and settings were deleted from this device.';dispatchEvent(new CustomEvent('datacleared'))};
+  tog.onchange=()=>{Store.setConsent(tog.checked);hide();$('pv-status').textContent=tx(tog.checked?'saving.on':'saving.off')};
+  $('pv-delete').onclick=()=>{Store.clear();$('pv-status').textContent=tx('saving.deleted');dispatchEvent(new CustomEvent('datacleared'))};
   if(!Store.decided())setTimeout(show,600);
 })();

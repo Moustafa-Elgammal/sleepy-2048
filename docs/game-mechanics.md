@@ -82,11 +82,19 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 
 Each mode keeps **its own game and best score**. Switching modes puts the current game away and brings back the other one, or starts a new one. Stickers are shared by both modes.
 
+## Languages
+
+The game speaks **English** and **Arabic**. It starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages that it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists each language in its own words. A new choice changes every text at once, in the middle of a game too.
+
+Arabic reads right to left: the page mirrors, and the panels swap sides. The board keeps its real directions: the left arrow still slides the tiles left, and Nightmare still reverses them.
+
+The language never changes the rules. Each language is one file in `src/lang/`. The full guide: [Adding a language](adding-a-language.md).
+
 ## Saving
 
 Nothing is saved until the player allows it. With saving allowed, the game keeps, in the browser's local storage:
 
-- the settings: the chosen animal, sound, music and mode
+- the settings: the chosen animal, sound, music, mode and language
 - each mode's game (the board, score, moves, the biggest tile, whether it is won, and the last 20 Undo steps) and best score
 - the stickers
 

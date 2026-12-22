@@ -10,9 +10,10 @@ All top levels live in one file, [`src/js/top-levels.js`](../src/js/top-levels.j
 
 1. Add an entry at the end of `TOPS` in `src/js/top-levels.js`.
 2. If it needs a new color fade, add it to `TOP_GRAD` in the same file. For a new jewel on its crown, add it to `GEMS`.
-3. Run `npm run check`. It names anything missing and measures the colors of the goal's name.
-4. Run `npm test`, then `npm run dev`, and look at the new level on every animal (see [Try it](#try-it)).
-5. Run `npm run screenshots` to update the README pictures, and commit them with the level.
+3. Give the level a name in every language: add it to `tops` in each file in `src/lang/` (see [Adding a language](adding-a-language.md#the-animals)). `npm run check` fails until you do.
+4. Run `npm run check`. It names anything missing and measures the colors of the goal's name.
+5. Run `npm test`, then `npm run dev`, and look at the new level on every animal (see [Try it](#try-it)).
+6. Run `npm run screenshots` to update the README pictures, and commit them with the level.
 
 ## An example
 

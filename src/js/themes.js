@@ -3,7 +3,8 @@
  * There is no list to keep up to date: the build writes animals/list.json, and animalsReady loads every file in it.
  * Here: drawing helpers the animal files can use (sparkles, crown, bow, eyes), shared gradients,
  * addAnimal() and the functions the game uses to draw a level.
- * The top levels (King, Diamond...) and the number of levels (OWN, TOPS, LV, topOf) are in top-levels.js, loaded just before this file.
+ * The top levels (King, Diamond...) and the number of levels (OWN, TOPS, LV, topOf) are in top-levels.js, loaded before this file,
+ * and the languages (LANGS, lang, tx) in i18n.js. An animal's words in other languages are in the language files (lang/*.js).
  */
 'use strict';
 const N=4;
@@ -23,21 +24,33 @@ const eyes=(x1,x2,y,dark)=>`<g class="ey"><circle cx="${x1}" cy="${y}" r="3.9" f
 
 // ---------- animals ----------
 // T holds every animal by id. Optional settings get their defaults here; `npm run check` verifies the rest.
-// The top levels are added to each animal here: names from TOPS (or from names(lv) when it is a function), colors from top(t).
+// The top levels are added to each animal: their colors from top(t), their names from TOPS (or from names(lv) when it is a function).
 // names may go past OWN to give a top level the animal's own name (the butterfly's King is 'Golden').
-// {goal} in sub becomes the goal's name, like "diamond bear", in the goal's color.
-const T={};
-function addAnimal(a){
-  const one=a.one,many=a.many.toLowerCase(),g=TOPS[TOPS.length-1],
-    names=typeof a.names==='function'?Array.from({length:LV},(_,i)=>String(a.names(i+1))):[...a.names,...TOPS.slice(a.names.length-OWN).map(t=>t.name)],
-    goal=(names[LV-1]+' '+one).trim(),
-    d={order:100,title:one&&one[0].toUpperCase()+one.slice(1),
-    sub:`Slide the ${many}. When two of the <b>same</b> ${one} meet, they become a new, bigger one! Can you reach the {goal}?`,
-    win:goal[0].toUpperCase()+goal.slice(1)+'!',size:lv=>Math.min(68+lv*2.8,98)},
-    x=T[a.id]={...d,...a,names,pal:[...a.pal,...TOPS.map(t=>a.top(t))],vars:{ov:a.vars.bg1+'eb',...a.vars}};
-  x.sub=x.sub.replace('{goal}',`<b class="goal" style="--ink:${g.ink};--night:${g.night}">${goal.toLowerCase()}</b>`);
+// RAW keeps each file's own (English) words, so words() can write them again in another language.
+const T={},RAW={};
+const cap=s=>s&&s[0].toUpperCase()+s.slice(1);
+function addAnimal(a){RAW[a.id]=a;
+  T[a.id]={order:100,size:lv=>Math.min(68+lv*2.8,98),...a,pal:[...a.pal,...TOPS.map(t=>a.top(t))],vars:{ov:a.vars.bg1+'eb',...a.vars}};
+  words(a.id);
   // in an animal's css, & stands for its own class
   if(a.css)document.head.insertAdjacentHTML('beforeend',`<style>${a.css.replaceAll('&','.bf-'+a.id)}</style>`)}
+// An animal's words in the chosen language: its entry in the language file (animals:{id:{...}}), or its own English words when there is none.
+// look(name,one) puts a level's name and the animal together: "Rosy bunny" (look(lv) here). A language may change the order (Arabic puts the animal first).
+// A language names the top levels in tops; when its word changes with the animal (Arabic: masculine, feminine), it gives a list and the animal its form.
+// label(lv) is how the ladder and the sticker book name a level: the name alone ("Rosy"), or the look in languages where a name can't stand alone.
+// {goal} in sub becomes the goal's name, like "diamond bear", in the goal's color.
+function words(id){const a=RAW[id],L=LANGS[lang]||{},w=lang!=='en'&&L.animals&&L.animals[id],s=w||a,
+    join=w&&L.look||((n,o)=>(n+' '+o).trim()),
+    top=t=>{const n=w?L.tops?.[t.name]:null;return n==null?t.name:Array.isArray(n)?n[w.form|0]??n[0]:n},
+    ns=s.names||a.names,
+    names=typeof ns==='function'?Array.from({length:LV},(_,i)=>String(ns(i+1))):[...ns,...TOPS.slice(ns.length-OWN).map(top)],
+    one=s.one??a.one,many=s.many||a.many,on=w?lang:'en',g=TOPS[TOPS.length-1],
+    at=lv=>Math.min(Math.max(lv,1),LV),look=lv=>join(names[at(lv)-1],one),goal=look(LV);
+  Object.assign(T[id],{one,many,names,look,label:lv=>w&&L.bare===false?look(lv):names[at(lv)-1],title:s.title||cap(one),
+    sub:(s.sub||tx('animal.sub',{many:many.toLowerCase(),one},on)).replace('{goal}',`<b class="goal" style="--ink:${g.ink};--night:${g.night}">${goal.toLowerCase()}</b>`),
+    win:s.win||tx('animal.win',{goal:cap(goal)},on)})}
+// writes every animal's words again, after the language changes
+function animalWords(){for(const id in RAW)words(id)}
 // Loads every animal file named in animals/list.json (written by `npm run build`, so this needs `npm run dev`, not the file from disk).
 // A file that fails to load or run is skipped, so one broken animal can't stop the game.
 const animalsReady=fetch('animals/list.json').then(r=>r.json()).then(files=>Promise.all(files.map(f=>new Promise(ok=>{

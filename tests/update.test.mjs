@@ -7,7 +7,7 @@ import { reporter, serve, chrome, copyDist, until, wait } from './lib.mjs';
 
 const t = reporter(), ok = t.ok;
 const A = copyDist('verA'), B = copyDist('verB');
-const verA = readFileSync(join(A, 'index.html'), 'utf8').match(/id="ver">([^<]+)/)[1], verB = verA + 'b';
+const verA = readFileSync(join(A, 'index.html'), 'utf8').match(/id="ver"[^>]*>([^<]+)/)[1], verB = verA + 'b';
 for (const f of ['sw.js', 'index.html']) writeFileSync(join(B, f), readFileSync(join(B, f), 'utf8').replaceAll(verA, verB));
 appendFileSync(join(B, 'js/game.js'), '\nwindow.__B=1;'); // marks version B's code, to tell it from a stale copy
 

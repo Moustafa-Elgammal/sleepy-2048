@@ -51,7 +51,7 @@ await browserTest(async ({ ok, url, tab }) => {
       if (order.length && s.w === order[0]) break;
       order.push(s.w); stops.push(s);
     }
-    const want = [...(await p.ev('animals()')).map((k) => 'pick:' + k), 'new', 'hintb', 'solve', 'mode:0', 'mode:1', 'snd', 'mus', 'open-stickers', 'open-help', 'open-privacy', 'open-credits'];
+    const want = [...(await p.ev('animals()')).map((k) => 'pick:' + k), 'new', 'hintb', 'solve', 'mode:0', 'mode:1', 'snd', 'mus', 'open-stickers', 'open-help', 'open-privacy', 'open-credits', 'open-langs'];
     const seen = order.filter((x) => x !== 'BODY' && x !== 'install'), i0 = seen.indexOf(want[0]);
     ok(`${n}: Tab goes through the page in order`, J([...seen.slice(i0), ...seen.slice(0, i0)]) === J(want), order.join(' > '));
     const noRing = stops.filter((s) => s.w !== 'BODY' && (!s.ring || !s.seen || s.contrast < 3));

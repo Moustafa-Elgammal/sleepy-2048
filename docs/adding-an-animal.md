@@ -7,10 +7,11 @@ This guide builds a cat from start to finish. For running the game and the proje
 ## The short version
 
 1. Create `src/animals/cat.js`. Start from the example below, or copy an animal that is close to yours.
-2. Run `npm run check`. If something is missing, it names the file and says what to fix.
-3. Run `npm run dev`, open http://localhost:8080 and pick your animal.
-4. Run `npm run screenshots` to update the README pictures (the picker shows every animal).
-5. Commit the file and the pictures. GitHub runs the same check before publishing, so a broken animal never reaches players.
+2. Add its words to `animals` in every language file in `src/lang/` except English, which uses the animal file's own words. See [Translations](#translations).
+3. Run `npm run check`. If something is missing, it names the file and says what to fix.
+4. Run `npm run dev`, open http://localhost:8080 and pick your animal.
+5. Run `npm run screenshots` to update the README pictures (the picker shows every animal).
+6. Commit the files and the pictures. GitHub runs the same check before publishing, so a broken animal never reaches players.
 
 If your animal has a real recording, you also add the MP3 and a line in [CREDITS.md](../CREDITS.md). See [Sound](#sound).
 
@@ -251,6 +252,22 @@ Run `npm run dev`, open http://localhost:8080 and pick the new animal. Then chec
 - Nightmare mode: the animal should still look friendly on the dark page
 - the keyboard: press Tab to reach your animal in the picker and Enter to pick it
 - a small phone in your browser's developer tools (360x640): with more than 8 animals, the picker becomes a row you swipe sideways
+
+## Translations
+
+The animal file holds the English words: `one`, `many`, `title`, `sub`, `win` and `names`. Every other language gives its own words for your animal, in `animals` in its file in `src/lang/`, by the animal's id:
+
+```js
+animals: {
+  cat: { one: 'قطة', many: 'قطط', title: 'قطة', form: 1,
+    sub: 'حرّك القطط. عندما تصطدم قطتان متشابهتان، تصيران قطة جديدة أكبر! هل تستطيع الوصول إلى {goal}؟',
+    names: ['جوربية', 'زنجبيلية', 'خوخية', 'دخانية', 'قفازية', 'كاكاوية', 'ليلية', 'ليلكية', 'زرقاء', 'قزحية'] },
+},
+```
+
+`npm run check` fails until every language has them, and says which are missing. [Adding a language](adding-a-language.md#the-animals) explains each field, like `form` for the words that change with the animal.
+
+If you don't speak a language, ask for help in your pull request.
 
 ## Stickers
 

@@ -45,7 +45,9 @@ src/                     the website (copied to dist/ by the build)
   css/base.css           layout and colors
   css/animations.css     all animations
   animals/               one file per animal: names, colors, drawing, moves and sound
+  lang/                  one file per language: en.js (the game's English messages), ar.js...
   js/storage.js          saving, only with the player's consent
+  js/i18n.js             languages: tx() gives a text in the chosen language, addLang(), setLang()
   js/top-levels.js       the top levels (King, Diamond...), the same for every animal: add a level here
   js/themes.js           shared drawing helpers, addAnimal() and loading the animals
   js/engine.js           board logic, Nightmare opponent, Hint and Auto play
@@ -60,11 +62,13 @@ docs/                    guides and README pictures (not part of the site)
   game-mechanics.md      the rules: levels, the goal, stickers, modes, saving
   adding-an-animal.md    how to add an animal
   adding-a-level.md      how to add a top level
+  adding-a-language.md   how to add a language
 tests/                   npm test: one file per area, helpers in lib.mjs
 scripts/
   build.mjs              builds dist/ (see How it works)
   check.mjs              npm run check
   animals.mjs            finds and checks the animal files, used by both
+  langs.mjs              finds and checks the language files, used by both
   serve.mjs              the local server
   test.mjs               npm test
   screenshots.mjs        npm run screenshots
@@ -75,15 +79,17 @@ The code style is compact. Please match it instead of reformatting whole files.
 
 ## How it works
 
-**The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `top-levels.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
+**The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `i18n.js`, the language files, `top-levels.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
 
 **The levels.** Level `lv` is the tile 2 to the power `lv`. Levels 1 to `OWN` (10) are each animal's own looks. The levels above are the **top levels**, the same for every animal, listed in `TOPS` in `top-levels.js`: King (2048), then Diamond (4096). The last one is the goal, and making it wins. `LV` is the number of levels. The game, the checks and the tests all read these from `top-levels.js`, so no other file counts levels. Stickers are saved by level number, so levels are only ever added at the end of `TOPS`.
 
 **The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults, adds the top levels (their names from `TOPS`, their colors from the animal's `top(t)`), and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game. So that a first visit doesn't wait for the list and then for the animals, the build adds preload links for both to `dist/index.html`, and the browser downloads them together with the page.
 
+**The languages.** English is written in two places: the page's own words in `index.html`, each marked with a key (`data-i18n="new"`), and the messages the game writes while it runs, in `lang/en.js`. Every other language is a file in `lang/` that calls `addLang({...})` with a translation for every key, and its words for every animal and top level. The game writes every text with `tx('key', {...})`, which looks in the chosen language, then in English. `setLanguage()` in `game.js` rewrites the page, the animals' words and every open text at once. Right-to-left languages set `dir="rtl"` on the page; the board keeps its real directions.
+
 **The build** (`npm run build` or `npm run dev`):
 
-1. checks every animal file and stops if one has a problem
+1. checks every animal file and every language file, and stops if one has a problem
 2. copies `src/` to `dist/`
 3. writes `dist/animals/list.json` with every file in `src/animals/`, and adds a preload link for the list and for every animal file to `dist/index.html`
 4. gives this build a version: the commit and the time, like `3b0ac030-mxwaf9cx`
@@ -110,6 +116,16 @@ Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (20
 
 No animal file changes: every animal, the stickers, the ladder, the win and the texts follow. **[Adding a level](docs/adding-a-level.md)** is the full guide, with an example.
 
+## Add a language
+
+Every language is one file in `src/lang/`, named by its code, like `fr.js`:
+
+1. Copy `src/lang/ar.js`, change `code`, `name` and `dir`, and translate every text and animal.
+2. Run `npm run check`. It lists every missing text with its English words.
+3. Run `npm run dev`, pick it in the Language window, and play.
+
+When you add words the player sees anywhere else, give them a key: `data-i18n` in `index.html`, or `tx('key')` in the code with the English in `src/lang/en.js`. Then add them to every language. **[Adding a language](docs/adding-a-language.md)** is the full guide.
+
 ## Add a recording
 
 1. Check the license on the recording's own page. It must be CC0, public domain, or CC-BY with credit.
@@ -120,7 +136,8 @@ No animal file changes: every animal, the stickers, the ladder, the win and the 
 ## Change what is saved
 
 - If you change the shape of the saved game, raise its `v` number in `src/js/game.js` and handle older saves in `start()`.
-- If you change what is saved or why, update the consent text in `src/index.html` and raise `VERSION` in `src/js/storage.js`, so players are asked again.
+- If you change what is saved or why, update the consent text in `src/index.html` and its translations.
+- Raise `VERSION` in `src/js/storage.js` only when players must agree again, to a new kind of data or a new reason. Players are then asked again, and until they answer the game starts fresh; "Allow saving" saves that fresh game and stickers over their old ones. A new setting beside the others, like the language, only needs adding to the list in the Privacy text.
 
 ## Update the README pictures
 
@@ -146,6 +163,8 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | Test file | What it checks |
 | --- | --- |
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide; a new top level passes for every animal, and a broken one is caught |
+| `i18n` | An Arabic browser starts in Arabic, every text is translated, the animals' words, the Language window, the saved choice, right to left with the board's real directions, and Arabic fits the screen |
+| `langs` | The language check accepts the game's languages and catches each mistake in the guide |
 | `stickers` | Earning stickers, the sticker book, the goal's win and sticker, and what is saved with and without consent |
 | `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, and fits the sticker book and the phone ladder |
 | `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD, swipes and mouse drags |
@@ -162,6 +181,7 @@ The tests can't hold a real phone or listen like a person, so also run `npm run 
 - arrow keys and mouse drags on a computer, and swipes on a phone
 - small phone (360x640), tall phone (390x844), sideways phone (844x390) and desktop sizes: the whole game should fit without scrolling the page
 - Dream and Nightmare modes, Hint, Undo and Auto play
+- every language: pick it in the Language window, play, and open every window. Arabic should read right to left, with nothing cut off
 - the keyboard only: Tab through every button (each shows a ring), press Enter or Space, and close every window with Escape. Focus should go back to the button that opened it.
 - a screen reader, or the Accessibility pane in the browser's developer tools: buttons have names, and new stickers, hints and the end of a game are read out
 - every animal in the picker, including its ladder of every look

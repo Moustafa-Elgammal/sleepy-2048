@@ -54,6 +54,8 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 ### Play anywhere
 
+- **English and Arabic:** the game starts in your browser's language, and the globe button at the bottom switches it any time. Arabic reads right to left.
+
 - **Fits any screen:** phones, tablets and computers, with no scrolling
 - **Works offline** after the first visit
 - **Installs like an app:** tap **Install app** at the bottom of the game
@@ -71,6 +73,8 @@ Want to run the game yourself or change it? See the [developer guide](DEVELOPMEN
 How does the game work, exactly? [Game mechanics](docs/game-mechanics.md) defines every rule: levels, the goal, stickers, modes and saving.
 
 Want to add an animal? Each one is a single file. [Adding an animal](docs/adding-an-animal.md) shows you how, with a complete example.
+
+Want to add a language? Each one is a single file in `src/lang/`. [Adding a language](docs/adding-a-language.md) shows you how.
 
 Want to add a level? The top levels (King, Diamond...) are one list in `src/js/top-levels.js`, shared by every animal. [Adding a level](docs/adding-a-level.md) shows you how.
 

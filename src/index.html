@@ -35,122 +35,133 @@
 <div class="side left">
   <h1 class="title"><span id="hw">Animal</span> 2048</h1>
   <p class="sub" id="sub"></p>
-  <div class="pick-t">Choose your character</div>
-  <div class="pick" id="pick" role="group" aria-label="Choose your character"></div>
+  <div class="pick-t" data-i18n="pick">Choose your character</div>
+  <div class="pick" id="pick" role="group" aria-label="Choose your character" data-i18n-label="pick"></div>
   <div class="ladder"><div class="evo-t" id="evot"></div><div id="evo"></div></div>
 </div>
 <section class="stage">
-  <div id="board" role="region" aria-label="Game board. Use arrow keys, swipe, or drag with the mouse."><div id="inner"></div>
+  <div id="board" role="region" aria-label="Game board. Use arrow keys, swipe, or drag with the mouse." data-i18n-label="board"><div id="inner"></div>
     <div id="hint" aria-hidden="true"></div>
     <div id="toast" aria-hidden="true"><span id="tbf"></span><b id="tt"></b></div>
-    <div id="msg"><div id="mbf" aria-hidden="true"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again">Play again</button><button type="button" id="mundo">Undo</button><button type="button" id="cont" style="display:none">Keep going</button></div></div>
+    <div id="msg"><div id="mbf" aria-hidden="true"></div><h2 id="mt"></h2><div id="ms" style="color:var(--mut)"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="p" id="again" data-i18n="again">Play again</button><button type="button" id="mundo" data-i18n="undo">Undo</button><button type="button" id="cont" style="display:none" data-i18n="cont">Keep going</button></div></div>
   </div>
 </section>
 <div class="side right">
   <div class="scores">
-    <div class="sc"><small>Score</small><b id="score">0</b></div>
-    <div class="sc"><small>Best</small><b id="best">0</b></div>
-    <div class="sc"><small>Moves</small><b id="moves">0</b></div>
+    <div class="sc"><small data-i18n="score">Score</small><b id="score">0</b></div>
+    <div class="sc"><small data-i18n="best">Best</small><b id="best">0</b></div>
+    <div class="sc"><small data-i18n="moves">Moves</small><b id="moves">0</b></div>
   </div>
-  <div class="bar" role="toolbar" aria-label="Game controls">
+  <div class="bar" role="toolbar" aria-label="Game controls" data-i18n-label="controls">
     <div class="bar-main">
-      <button type="button" class="p" id="new">New game</button>
-      <button type="button" id="undo" disabled>Undo</button>
-      <button type="button" class="g" id="hintb">Hint</button>
-      <button type="button" id="solve">Auto play</button>
+      <button type="button" class="p" id="new" data-i18n="new">New game</button>
+      <button type="button" id="undo" disabled data-i18n="undo">Undo</button>
+      <button type="button" class="g" id="hintb" data-i18n="hint">Hint</button>
+      <button type="button" id="solve" data-i18n="solve">Auto play</button>
     </div>
     <div class="bar-set">
-      <span class="seg" id="mode" role="group" aria-label="Game mode"><button type="button" data-m="0" class="on"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.2A9 9 0 1 0 20.8 15 7 7 0 0 1 15 3.2z" fill="currentColor"/><path d="M19.5 2.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor"/></svg>Dream</button><button type="button" data-m="1"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 0 0-7.5 7.5v11l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2 2.5 2V10A7.5 7.5 0 0 0 12 2.5zM9.3 8.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5.4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor"/></svg>Nightmare</button></span>
-      <button type="button" class="tog" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Sound</span></button>
-      <button type="button" class="tog" id="mus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/><path class="x" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">Music</span></button>
-      <button type="button" class="tog" id="open-stickers" aria-label="Stickers" title="Sticker book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="#a36f00" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl">Stickers</span><b class="badge" id="stk-badge" hidden>0</b></button>
+      <span class="seg" id="mode" role="group" aria-label="Game mode" data-i18n-label="mode"><button type="button" data-m="0" class="on"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.2A9 9 0 1 0 20.8 15 7 7 0 0 1 15 3.2z" fill="currentColor"/><path d="M19.5 2.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor"/></svg><span data-i18n="dream">Dream</span></button><button type="button" data-m="1"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 0 0-7.5 7.5v11l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2 2.5 2V10A7.5 7.5 0 0 0 12 2.5zM9.3 8.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5.4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor"/></svg><span data-i18n="nightmare">Nightmare</span></button></span>
+      <button type="button" class="tog" id="snd" aria-label="Sound" data-i18n-label="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl" data-i18n="sound">Sound</span></button>
+      <button type="button" class="tog" id="mus" aria-label="Music" data-i18n-label="music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/><path class="x" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl" data-i18n="music">Music</span></button>
+      <button type="button" class="tog" id="open-stickers" aria-label="Stickers" title="Sticker book" data-i18n-label="stickers" data-i18n-title="stickers.book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="#a36f00" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl" data-i18n="stickers">Stickers</span><b class="badge" id="stk-badge" hidden>0</b></button>
     </div>
   </div>
   <footer>
-    <button type="button" class="linkish" id="open-help">How to play</button>
-    <button type="button" class="linkish" id="install" hidden>Install app</button>
-    <button type="button" class="linkish" id="open-privacy">Privacy &amp; storage</button>
-    <button type="button" class="linkish" id="open-credits">Credits</button>
+    <button type="button" class="linkish" id="open-help" data-i18n="help">How to play</button>
+    <button type="button" class="linkish" id="install" hidden data-i18n="install">Install app</button>
+    <button type="button" class="linkish" id="open-privacy" data-i18n="privacy">Privacy &amp; storage</button>
+    <button type="button" class="linkish" id="open-credits" data-i18n="credits">Credits</button>
+    <!-- the chosen language, written in that language; opens the Language window (js/game.js) -->
+    <button type="button" class="linkish" id="open-langs" hidden><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c-3 3.2-3 14.8 0 18M12 3c3 3.2 3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="lang-now">English</span></button>
   </footer>
 </div>
 </main>
 
 <dialog id="help" aria-labelledby="hp-title">
-  <h2 id="hp-title">How to play</h2>
+  <h2 id="hp-title" data-i18n="help">How to play</h2>
   <p id="help-sub"></p>
   <!-- the top levels and the goal of the chosen animal, from TOPS (written by setTheme in js/game.js) -->
   <p id="help-top"></p>
-  <p>Swipe on the board, drag it with the <b>mouse</b>, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
-  <p>Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
-  <p>The first time you make each animal, you get its <b>sticker</b>. Press the <b>star</b> to see your sticker book. Can you collect them all?</p>
-  <p><b>Dream</b> mode always gives you the smallest one, in a random spot. <b>Nightmare</b> mode is for grown-ups: the computer picks the worst spot for every new tile (it gets a colored ring), and every move goes the other way: up slides the tiles down, left slides them right, for the arrow keys, WASD and swipes. Hint shows the key to press. Each mode keeps its own game and best score, so switching takes you back to where you left off.</p>
-  <p class="ver">Version <span id="ver">dev</span></p>
-  <div class="dlg-row"><button type="button" class="p" id="help-close">Got it</button></div>
+  <p data-i18n="help.move">Swipe on the board, drag it with the <b>mouse</b>, or use the <b>arrow keys</b>. Every time you make a new animal, it says hello with its own sound. Tap any animal to hear it!</p>
+  <p data-i18n="help.buttons">Press <b>Music</b> for calm, sleepy music (it is separate from the game sounds). Stuck? Press <b>Hint</b> for a tip, or <b>Undo</b> to take a move back. You can switch animals any time, even in the middle of a game.</p>
+  <p data-i18n="help.stickers">The first time you make each animal, you get its <b>sticker</b>. Press the <b>star</b> to see your sticker book. Can you collect them all?</p>
+  <p data-i18n="help.modes"><b>Dream</b> mode always gives you the smallest one, in a random spot. <b>Nightmare</b> mode is for grown-ups: the computer picks the worst spot for every new tile (it gets a colored ring), and every move goes the other way: up slides the tiles down, left slides them right, for the arrow keys, WASD, swipes and mouse drags. Hint shows the key to press. Each mode keeps its own game and best score, so switching takes you back to where you left off.</p>
+  <p class="ver"><span data-i18n="help.version">Version</span> <span id="ver" dir="ltr">dev</span></p>
+  <div class="dlg-row"><button type="button" class="p" id="help-close" data-i18n="help.ok">Got it</button></div>
 </dialog>
 
 <dialog id="credits" aria-labelledby="cr-title">
-  <h2 id="cr-title">Credits</h2>
-  <p>Made by <b>Moustafa Elgammal</b><br><a href="https://github.com/Moustafa-Elgammal" target="_blank" rel="noopener noreferrer">github.com/Moustafa-Elgammal</a></p>
-  <p>Made with love for my daughters, <b>Karma</b> and <b>Karmen</b>. The cute animals were their idea: every bunny, bear and butterfly in this game began with them. And <b>Dream</b> mode is just for them, a soft and sleepy place to play before bedtime. Sweet dreams, my loves! <span aria-hidden="true" style="color:var(--acc)">&hearts;</span></p>
-  <p>Built with <b>Claude</b>, the AI assistant from Anthropic. This is a generative AI driven game.</p>
-  <p>The code is free and open for everyone:<br><a href="https://github.com/Moustafa-Elgammal/sleepy-2048" target="_blank" rel="noopener noreferrer">See the code on GitHub</a></p>
-  <h3>Sounds</h3>
-  <!-- the animals' own sounds are added by js/game.js from their files -->
+  <h2 id="cr-title" data-i18n="credits">Credits</h2>
+  <p><span data-i18n="credits.by">Made by</span> <b>Moustafa Elgammal</b><br><a href="https://github.com/Moustafa-Elgammal" target="_blank" rel="noopener noreferrer">github.com/Moustafa-Elgammal</a></p>
+  <p><span data-i18n="credits.love">Made with love for my daughters, <b>Karma</b> and <b>Karmen</b>. The cute animals were their idea: every bunny, bear and butterfly in this game began with them. And <b>Dream</b> mode is just for them, a soft and sleepy place to play before bedtime. Sweet dreams, my loves!</span> <span aria-hidden="true" style="color:var(--acc)">&hearts;</span></p>
+  <p data-i18n="credits.ai">Built with <b>Claude</b>, the AI assistant from Anthropic. This is a generative AI driven game.</p>
+  <p><span data-i18n="credits.code">The code is free and open for everyone:</span><br><a href="https://github.com/Moustafa-Elgammal/sleepy-2048" target="_blank" rel="noopener noreferrer" data-i18n="credits.link">See the code on GitHub</a></p>
+  <h3 data-i18n="credits.sounds">Sounds</h3>
+  <!-- the animals' own sounds are added by js/game.js from their files. The credits stay in English (in <bdi>, so they read right inside Arabic) -->
   <ul id="snd-credits">
-    <li><b>Owl and wolf:</b> National Park Service sound libraries, public domain</li>
-    <li><b>Creaky door:</b> "100 CC0 SFX" by rubberduck, OpenGameArt, CC0</li>
-    <li><b>Crow:</b> "Crow caw" by zeroisnotnull, OpenGameArt, CC0</li>
+    <li><b data-i18n="credits.owl">Owl and wolf:</b> <bdi lang="en">National Park Service sound libraries, public domain</bdi></li>
+    <li><b data-i18n="credits.door">Creaky door:</b> <bdi lang="en">"100 CC0 SFX" by rubberduck, OpenGameArt, CC0</bdi></li>
+    <li><b data-i18n="credits.crow">Crow:</b> <bdi lang="en">"Crow caw" by zeroisnotnull, OpenGameArt, CC0</bdi></li>
   </ul>
-  <div class="dlg-row"><button type="button" class="p" id="credits-close">Close</button></div>
+  <div class="dlg-row"><button type="button" class="p" id="credits-close" data-i18n="close">Close</button></div>
 </dialog>
 
 <dialog id="stickers" aria-labelledby="st-title">
   <!-- Close stays at the top while the stickers scroll -->
-  <div class="dlg-top"><h2 id="st-title">My sticker book</h2><button type="button" class="p" id="stickers-close">Close</button></div>
+  <div class="dlg-top"><h2 id="st-title" data-i18n="stickers.title">My sticker book</h2><button type="button" class="p" id="stickers-close" data-i18n="close">Close</button></div>
   <p id="st-sum"></p>
   <div id="st-book"></div>
 </dialog>
 
+<dialog id="langs" aria-labelledby="lg-title">
+  <h2 id="lg-title" data-i18n="langs">Language</h2>
+  <!-- one button per language, each written in its own language (js/game.js) -->
+  <div class="lang-list" id="langs-list" role="group" aria-labelledby="lg-title"></div>
+  <div class="dlg-row"><button type="button" class="p" id="langs-close" data-i18n="close">Close</button></div>
+</dialog>
+
 <!-- Consent layer: shown on the first visit (js/consent.js) -->
 <section class="consent" id="consent" hidden role="dialog" aria-labelledby="cs-title" aria-describedby="cs-text">
-  <h2 id="cs-title">Save your game on this device?</h2>
-  <p id="cs-text">Sleepy 2048 can remember your progress, stickers, best score and settings in this browser's local storage, so you can carry on later. Nothing is sent anywhere: no tracking cookies, no ads, no analytics. You can change this any time in <b>Privacy &amp; storage</b>.</p>
+  <h2 id="cs-title" data-i18n="consent">Save your game on this device?</h2>
+  <p id="cs-text" data-i18n="consent.text">Sleepy 2048 can remember your progress, stickers, best score and settings in this browser's local storage, so you can carry on later. Nothing is sent anywhere: no tracking cookies, no ads, no analytics. You can change this any time in <b>Privacy &amp; storage</b>.</p>
   <div class="row">
-    <button type="button" class="p" id="cs-yes">Allow saving</button>
-    <button type="button" id="cs-no">No thanks</button>
-    <button type="button" class="linkish" id="cs-more">More info</button>
+    <button type="button" class="p" id="cs-yes" data-i18n="consent.yes">Allow saving</button>
+    <button type="button" id="cs-no" data-i18n="consent.no">No thanks</button>
+    <button type="button" class="linkish" id="cs-more" data-i18n="consent.more">More info</button>
   </div>
 </section>
 
 <dialog id="privacy" aria-labelledby="pv-title">
-  <h2 id="pv-title">Privacy &amp; storage</h2>
-  <p>This game runs entirely in your browser. It never sends your data anywhere.</p>
+  <h2 id="pv-title" data-i18n="privacy">Privacy &amp; storage</h2>
+  <p data-i18n="privacy.intro">This game runs entirely in your browser. It never sends your data anywhere.</p>
   <ul>
-    <li><b>Your choice</b> about saving is always remembered, so we don't ask every time.</li>
-    <li><b>Game progress and settings</b> (the board and best score of each mode, stickers, character, mode, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
-    <li><b>Offline files:</b> the app keeps a copy of its own files (pictures, sounds, code) so it works without internet and can be installed. They contain no personal data.</li>
-    <li>No cookies are used for tracking or advertising.</li>
+    <li data-i18n="privacy.choice"><b>Your choice</b> about saving is always remembered, so we don't ask every time.</li>
+    <li data-i18n="privacy.saved"><b>Game progress and settings</b> (the board and best score of each mode, stickers, character, mode, language, sound and music) are saved in local storage <b>only if you allow it</b>.</li>
+    <li data-i18n="privacy.offline"><b>Offline files:</b> the app keeps a copy of its own files (pictures, sounds, code) so it works without internet and can be installed. They contain no personal data.</li>
+    <li data-i18n="privacy.cookies">No cookies are used for tracking or advertising.</li>
   </ul>
-  <label class="switch"><input type="checkbox" id="pv-save"> Save my progress and settings on this device</label>
+  <label class="switch"><input type="checkbox" id="pv-save"> <span data-i18n="privacy.switch">Save my progress and settings on this device</span></label>
   <div id="pv-status" role="status"></div>
   <div class="dlg-row">
-    <button type="button" id="pv-delete">Delete saved data</button>
-    <button type="button" class="p" id="pv-close">Done</button>
+    <button type="button" id="pv-delete" data-i18n="privacy.delete">Delete saved data</button>
+    <button type="button" class="p" id="pv-close" data-i18n="privacy.done">Done</button>
   </div>
 </dialog>
 
 <dialog id="install-dlg" aria-labelledby="in-title">
-  <h2 id="in-title">Install Sleepy 2048</h2>
-  <p><b>iPhone / iPad (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</p>
-  <p><b>Android (Chrome):</b> open the browser menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.</p>
-  <p>Once installed, it opens full screen and works without internet.</p>
-  <div class="dlg-row"><button type="button" class="p" id="install-close">OK</button></div>
+  <h2 id="in-title" data-i18n="install.title">Install Sleepy 2048</h2>
+  <p data-i18n="install.ios"><b>iPhone / iPad (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</p>
+  <p data-i18n="install.android"><b>Android (Chrome):</b> open the browser menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  <p data-i18n="install.after">Once installed, it opens full screen and works without internet.</p>
+  <div class="dlg-row"><button type="button" class="p" id="install-close" data-i18n="install.ok">OK</button></div>
 </dialog>
 
-<div class="update" id="update" hidden>A new version is ready <button type="button" class="p" id="update-go">Refresh</button></div>
+<div class="update" id="update" hidden><span data-i18n="update">A new version is ready</span> <button type="button" class="p" id="update-go" data-i18n="update.go">Refresh</button></div>
 
 <!-- Load order matters: each file uses globals from the ones before it. -->
 <script src="js/storage.js" defer></script>
+<!-- the build adds a script for every language file in lang/ right after i18n.js -->
+<script src="js/i18n.js" defer></script>
 <script src="js/top-levels.js" defer></script>
 <script src="js/themes.js" defer></script>
 <script src="js/engine.js" defer></script>

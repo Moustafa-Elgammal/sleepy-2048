@@ -61,7 +61,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 .seg button{box-shadow:none;min-height:36px;padding:6px 11px;border-radius:9px;background:transparent}
 .seg button.on{background:var(--acc);color:#fff}
 /* the small moon (Dream) and ghost (Nightmare) before the words; screen readers only hear the words */
-.seg .mi{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:5px;flex:none}
+.seg .mi{width:1.1em;height:1.1em;vertical-align:-.2em;margin-inline-end:5px;flex:none}
 .seg button[data-m="1"].on{background:#3b2a4a}
 .tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:46px;padding:8px 11px}
 .tog svg{width:22px;height:22px;flex:none}
@@ -71,11 +71,12 @@ button:active:not(:disabled){transform:translateY(1px)}
 .tog .lbl{display:none}
 #open-stickers{position:relative;color:#f5a800}
 #open-stickers .lbl{color:var(--text)}
-.badge{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;line-height:21px;box-shadow:0 0 0 2px var(--card)}
+.badge{position:absolute;top:-7px;inset-inline-end:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;line-height:21px;box-shadow:0 0 0 2px var(--card)}
 
 #board{touch-action:none;overscroll-behavior:contain;position:relative;aspect-ratio:1;background:var(--panel);border-radius:18px;padding:8px;transition:background .3s}
 #inner{position:relative;width:100%;height:100%}
-.bg,.t{position:absolute;width:25%;height:25%;padding:4px}
+/* the board keeps its real directions in right-to-left languages: tiles are placed from its top left corner */
+.bg,.t{position:absolute;left:0;top:0;width:25%;height:25%;padding:4px}
 .bg i{display:block;width:100%;height:100%;background:var(--cell);border-radius:14px}
 .t{transition:transform .11s ease-in-out;cursor:pointer}
 .t>div{width:100%;height:100%;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(43,58,85,.12)}
@@ -91,6 +92,9 @@ button:active:not(:disabled){transform:translateY(1px)}
 
 footer{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center}
 footer button{font-size:13px;min-height:30px;padding:4px 6px}
+/* the Language button: a globe and the chosen language's name */
+#open-langs{display:inline-flex;align-items:center;gap:4px}#open-langs[hidden]{display:none}
+.globe{width:1.15em;height:1.15em;flex:none}
 
 @media (max-width:380px){
   h1{font-size:clamp(18px,5.6vw,24px)}
@@ -109,10 +113,11 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 /* narrow phones: keep the four footer links, and the mode, sound, music and sticker buttons, on one line each.
    The words shrink with the screen, so wider fonts (phones without Comic Sans, like Android) fit too;
    if a very wide font still doesn't fit, Dream and Nightmare are shortened with "..." instead of wrapping and shrinking the board */
-@media (max-width:420px){footer{gap:2px 4px}footer button{font-size:min(12px,3.15vw);padding:4px 3px;white-space:nowrap}
+/* there the Language button is just the globe; its name is in its aria-label and in the Language window */
+@media (max-width:420px){#lang-now{display:none}.globe{width:1.4em;height:1.4em}footer{gap:2px 4px}footer .linkish{padding-inline:3px}footer button{font-size:min(12px,3.15vw);padding:4px 3px;white-space:nowrap}
   .bar-set{gap:5px;flex-wrap:nowrap}.seg{min-width:0}.seg button{padding:6px 8px;font-size:min(16px,3.9vw);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tog{min-width:42px;padding:8px 9px;flex:none}}
-@media (max-width:340px){.bar-set{gap:4px}.seg button{padding:6px 4px}.seg .mi{margin-right:2px;width:.9em;height:.9em}.tog{min-width:38px;padding:7px 7px}}
+@media (max-width:340px){.bar-set{gap:4px}.seg button{padding:6px 4px}.seg .mi{margin-inline-end:2px;width:.9em;height:.9em}.tog{min-width:38px;padding:7px 7px}}
 /* short phone screens: keep the board big by hiding the ladder */
 @media (max-height:740px){.ladder{display:none}}
 
@@ -177,11 +182,11 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 #msg.show{display:flex}
 #msg h2{margin:0;font-size:32px}
 #mbf{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
-#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+#toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding-block:4px;padding-inline:6px 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,-8px)}
 #toast span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
 /* a new sticker: gold edge, and the animal sits on a little white sticker */
-#toast.stk{border-color:#f5a800;padding-left:4px}
+#toast.stk{border-color:#f5a800;padding-inline-start:4px}
 #toast.stk span{width:36px;height:36px;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(43,58,85,.3);transform:rotate(-6deg)}
 #hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-size:min(30cqw,30cqh,200px);color:var(--acc);text-shadow:0 4px 0 #fff;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
 #hint.show{opacity:.9;animation:nudge .6s ease-in-out 3}
@@ -198,7 +203,7 @@ dialog{background:var(--card);border:0;border-radius:18px;padding:18px;width:min
 dialog::backdrop{background:rgba(30,30,50,.45)}
 dialog h2{margin:0 0 8px;font-size:20px}
 dialog p,dialog li{font-size:14px;line-height:1.5;color:var(--mut)}
-dialog ul{padding-left:18px;margin:8px 0}
+dialog ul{padding-inline-start:18px;margin:8px 0}
 dialog p b{color:var(--acc)}
 dialog details{font-size:13px;color:var(--mut)}
 dialog summary{cursor:pointer;font-weight:700}
@@ -227,8 +232,12 @@ body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
 .switch{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700}
 .switch input{width:22px;height:22px;accent-color:var(--acc)}
 .dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* the Language window: one big button per language, the chosen one marked like a chosen character */
+.lang-list{display:grid;gap:8px;margin:12px 0}
+.lang-list button{min-height:48px;font-size:18px;border:3px solid transparent}
+.lang-list button.on{border-color:var(--acc)}
 #pv-status{min-height:1.2em;font-size:13px;color:var(--ok)}
-.update{position:fixed;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;z-index:60;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(43,58,85,.2)}
+.update{position:fixed;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;background:var(--card);border:2px solid var(--acc);border-radius:999px;padding-block:6px;padding-inline:14px 8px;display:flex;gap:10px;align-items:center;z-index:60;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(43,58,85,.2)}
 .sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 /* keyboard focus: a ring in the text color, so it shows on every button color and in both modes */
