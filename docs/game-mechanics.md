@@ -1,6 +1,6 @@
 # Game mechanics
 
-How Sleepy 2048 works: the rules of play, the levels, the goal, stickers, the two modes and saving, and where each one is set up in the code. For adding content, see [Adding an animal](adding-an-animal.md) and [Adding a level](adding-a-level.md).
+How Sleepy 2048 works: the rules of play, the levels, the goal, stickers, the two modes, the bedtime timer and saving, and where each one is set up in the code. For adding content, see [Adding an animal](adding-an-animal.md) and [Adding a level](adding-a-level.md).
 
 ## Characters
 
@@ -82,6 +82,20 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 
 Each mode keeps **its own game and best score**. Switching modes puts the current game away and brings back the other one, or starts a new one. Stickers are shared by both modes.
 
+## Bedtime
+
+A grown-up can let a child play for a set time before sleep.
+
+- The **moon** at the bottom of the page opens the **Bedtime** window. It offers **Off**, **10**, **15** and **20 minutes**. Choosing one starts the timer and closes the window.
+- While the timer runs, the moon shows the minutes left: "12 min" beside it, or a small "12" on it on narrow phones. Screen readers hear "Bedtime in 12 minutes".
+- The timer counts real time. It stays right when the game is in the background, and it checks again when the game comes back.
+- **When the time is up:** Auto play stops, the music fades out slowly over 5 seconds and turns off, and the game is saved the normal way (only if saving is allowed). Then a calm **Good night!** window shows a moon and stars. The board dims behind it. In Nightmare the ghosts, bats and glowing eyes go away while it is open.
+- The window says "Time to sleep. Your game is saved. Sweet dreams!" With saving off, it says "Time to sleep. Sweet dreams!"
+- **Good night** closes the window, and the timer is off. Escape and a tap outside do the same. **5 more minutes** starts the timer again for 5 minutes.
+- The timer is for this visit only. **Nothing about it is stored**: reloading the page turns it off.
+
+The code is the bedtime part of `src/js/game.js` (`bedtime(ms)` starts it, `goodNight()` ends it) and `fadeMusic(sec)` in `src/js/audio.js`.
+
 ## Languages
 
 The game speaks **English** and **Arabic**. It starts in the language the player chose last time (when saving is allowed). Otherwise it uses the first of the browser's languages that it has, or English. The globe button at the bottom of the page opens the **Language** window, which lists each language in its own words. A new choice changes every text at once, in the middle of a game too.
@@ -99,6 +113,8 @@ Nothing is saved until the player allows it. With saving allowed, the game keeps
 - the stickers
 
 With saving off, the only thing stored is the player's choice. Delete saved data in Privacy & storage removes everything, stickers too.
+
+The bedtime timer is never stored, with saving on or off.
 
 ## Setting up animals and levels
 

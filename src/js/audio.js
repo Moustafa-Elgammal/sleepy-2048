@@ -5,6 +5,7 @@
  *   It has its own on/off switch and its own output bus, separate from the sound effects.
  * - Nightmare mode (global `nightmare` from game.js): spook() effects, character voices pitched down,
  *   and the music switches to a minor key with a slow heartbeat.
+ * - fadeMusic(sec): the bedtime timer in game.js fades the music out gently.
  * Browsers only allow audio after a user gesture, so the AudioContext is created lazily by ac().
  */
 'use strict';
@@ -74,6 +75,10 @@ function musicTick(){if(!musicOn||!AC)return;while(nextBar<AC.currentTime+1.5){b
 function startMusic(){if(!ac())return;musicBus();const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setValueAtTime(MUS.out.gain.value,t);MUS.out.gain.linearRampToValueAtTime(.5,t+2.5);
  if(nextBar<t)nextBar=t+.1;clearInterval(musicT);musicT=setInterval(musicTick,250);musicTick()}
 function stopMusic(){clearInterval(musicT);musicT=null;if(!AC||!MUS)return;const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setValueAtTime(MUS.out.gain.value,t);MUS.out.gain.linearRampToValueAtTime(0,t+1.2);nextBar=0}
+// bedtime (js/game.js): the music fades out slowly over sec seconds, then stops. Music turns off, so the next tap doesn't start it again
+function fadeMusic(sec){musicOn=false;musicBtn();clearTimeout(fadeMusic.t);if(!AC||!MUS){clearInterval(musicT);musicT=null;return}
+ const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setValueAtTime(MUS.out.gain.value,t);MUS.out.gain.linearRampToValueAtTime(0,t+sec);
+ fadeMusic.t=setTimeout(()=>{if(!musicOn){clearInterval(musicT);musicT=null;nextBar=0}},sec*1000)}
 function togBtn(b,on){b.classList.toggle('g',on);b.setAttribute('aria-pressed',on);b.title=b.getAttribute('aria-label')+': '+tx(on?'on':'off')}
 function musicBtn(){togBtn($('mus'),musicOn)}
 function soundBtn(){togBtn($('snd'),soundOn)}

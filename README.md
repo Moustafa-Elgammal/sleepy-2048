@@ -51,6 +51,7 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 - **Hint** shows a good move
 - **Undo** takes a move back
 - **Auto play** lets the game play itself
+- **Bedtime:** a grown-up taps the moon and picks 10, 15 or 20 minutes. When the time is up, the music fades and the game says good night.
 
 ### Play anywhere
 

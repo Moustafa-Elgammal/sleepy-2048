@@ -20,8 +20,9 @@ await browserTest(async ({ ok, url, tab }) => {
       for(const n of [false,true]){setMode(n);for(const id of animals()){setTheme(id);soundOn=true;soundBtn();
         const nb=document.getElementById('new'),hb=document.getElementById('hintb'),seg=document.querySelector('#mode button.on'),snd=document.getElementById('snd'),h1=document.querySelector('h1 span'),
           bg1=__c.rgb(g(document.body).getPropertyValue('--bg1').trim()),bg2=__c.rgb(g(document.body).getPropertyValue('--bg2').trim()),card=g(document.getElementById('help')).backgroundColor,
-          mut=g(document.getElementById('open-help')).color,gold=document.querySelector('#sub b.gold'),pair=e=>__c.cr(g(e).color,g(e).backgroundColor);
-        out.push({mode:n?'Nightmare':'Dream',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),
+          mut=g(document.getElementById('open-help')).color,gold=document.querySelector('#sub b.gold'),pair=e=>__c.cr(g(e).color,g(e).backgroundColor),$=id=>document.getElementById(id);
+        out.push({mode:n?'Nightmare':'Dream',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),'bedtime minutes':pair($('bed-n')),
+          'Good night':pair($('gn-ok')),'5 more minutes':pair($('gn-more')),'Good night words':__c.cr(g($('gn-text')).color,card),'bedtime time left':__c.cr(g($('bed-left')).color,card),
           'grey words':Math.min(__c.cr(mut,card),__c.cr(mut,bg1),__c.cr(mut,bg2)),title:Math.min(__c.cr(g(h1).color,bg1),__c.cr(g(h1).color,bg2)),
           gold:gold?Math.min(__c.cr(g(gold).color,card),__c.cr(g(gold).color,bg1),__c.cr(g(gold).color,bg2)):99})}}
       setMode(false);b.hidden=true;return out})()`);
@@ -51,7 +52,7 @@ await browserTest(async ({ ok, url, tab }) => {
       if (order.length && s.w === order[0]) break;
       order.push(s.w); stops.push(s);
     }
-    const want = [...(await p.ev('animals()')).map((k) => 'pick:' + k), 'new', 'hintb', 'solve', 'mode:0', 'mode:1', 'snd', 'mus', 'open-stickers', 'open-help', 'open-privacy', 'open-credits', 'open-langs'];
+    const want = [...(await p.ev('animals()')).map((k) => 'pick:' + k), 'new', 'hintb', 'solve', 'mode:0', 'mode:1', 'snd', 'mus', 'open-stickers', 'open-help', 'open-bedtime', 'open-privacy', 'open-credits', 'open-langs'];
     const seen = order.filter((x) => x !== 'BODY' && x !== 'install'), i0 = seen.indexOf(want[0]);
     ok(`${n}: Tab goes through the page in order`, J([...seen.slice(i0), ...seen.slice(0, i0)]) === J(want), order.join(' > '));
     const noRing = stops.filter((s) => s.w !== 'BODY' && (!s.ring || !s.seen || s.contrast < 3));
@@ -68,7 +69,7 @@ await browserTest(async ({ ok, url, tab }) => {
     ok(`${n}: Space turns Sound off and on, and screen readers hear the state`, s0 === 'true' && s1 === 'false' && await p.ev(pressed) === 'true', s0 + s1);
 
     await p.ev("document.getElementById('install').hidden=false");
-    for (const [btn, dlg] of [['open-help', 'help'], ['open-credits', 'credits'], ['open-stickers', 'stickers'], ['open-privacy', 'privacy'], ['install', 'install-dlg']]) {
+    for (const [btn, dlg] of [['open-help', 'help'], ['open-credits', 'credits'], ['open-stickers', 'stickers'], ['open-privacy', 'privacy'], ['install', 'install-dlg'], ['open-bedtime', 'bedtime']]) {
       await p.ev(`document.getElementById('${btn}').focus()`); await p.key('Enter'); await p.ev(wait(60));
       const opened = await p.ev(`document.getElementById('${dlg}').open&&document.getElementById('${dlg}').contains(document.activeElement)`);
       const before = await p.ev('JSON.stringify(flat())'); await p.key('ArrowLeft'); await p.key('ArrowUp'); const still = await p.ev('JSON.stringify(flat())') === before;

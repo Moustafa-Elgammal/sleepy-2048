@@ -117,7 +117,7 @@ await browserTest(async ({ ok, url, tab }) => {
     const r = await p.ev(`(async()=>{setLanguage('${l}');document.body.style.fontFamily='"Sleepy Arabic",Verdana,"DejaVu Sans",sans-serif';document.getElementById('install').hidden=false;
       dispatchEvent(new Event('resize'));await ${wait(300)};const bs=[...document.querySelectorAll('footer button:not([hidden])')];
       return {rows:new Set(bs.map(b=>{const r=b.getBoundingClientRect();return Math.round((r.top+r.bottom)/8)})).size,n:bs.length,size:parseFloat(getComputedStyle(bs[0]).fontSize)}})()`);
-    ok(`${l}: with a wide font and Install app, the five links stay on one row, at 9px or more`, r.rows === 1 && r.n === 5 && r.size >= 9, J(r));
+    ok(`${l}: with a wide font and Install app, the six links stay on one row, at 9px or more`, r.rows === 1 && r.n === 6 && r.size >= 9, J(r));
     p.close();
   }
 });

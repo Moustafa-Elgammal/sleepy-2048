@@ -99,9 +99,11 @@ button:active:not(:disabled){transform:translateY(1px)}
 
 footer{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center}
 footer button{font-size:13px;min-height:30px;padding:4px 6px}
-/* the Language button: a globe and the chosen language's name */
-#open-langs{display:inline-flex;align-items:center;gap:4px}#open-langs[hidden]{display:none}
-.globe{width:1.15em;height:1.15em;flex:none}
+/* the Language button: a globe and the chosen language's name. Bedtime: a moon, and the minutes left while its timer runs */
+#open-langs,#open-bedtime{display:inline-flex;align-items:center;justify-content:center;gap:4px}#open-langs[hidden]{display:none}
+.globe,.moon-i{width:1.15em;height:1.15em;flex:none}
+#open-bedtime{position:relative}
+#bed-n{display:none;top:-5px;min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:18px;text-decoration:none}
 
 @media (max-width:380px){
   h1{font-size:clamp(18px,5.6vw,24px)}
@@ -120,9 +122,10 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 /* narrow phones: keep the four footer links, and the mode, sound, music and sticker buttons, on one line each.
    The words shrink with the screen, so wider fonts (phones without Comic Sans, like Android) fit too;
    if a very wide font still doesn't fit, Dream and Nightmare are shortened with "..." instead of wrapping and shrinking the board */
-/* there the Language button is just the globe; its name is in its aria-label and in the Language window.
+/* there the Language button is just the globe; its name is in its aria-label and in the Language window. Bedtime is just the moon,
+   with the minutes left on a small badge that takes no room in the row.
    If a wide font (or Arabic, or the Install app link) still doesn't fit, fitFoot() in js/game.js shrinks the links' words through --ff */
-@media (max-width:420px){#lang-now{display:none}.globe{width:1.4em;height:1.4em}footer{gap:2px 4px}footer .linkish{padding-inline:3px}footer button{font-size:var(--ff,min(12px,3.15vw));padding:4px 3px;white-space:nowrap}
+@media (max-width:420px){#lang-now,#bed-now{display:none}#open-bedtime.on #bed-n{display:block}.globe,.moon-i{width:1.4em;height:1.4em}#open-bedtime{min-width:24px}footer{gap:2px 4px}footer .linkish{padding-inline:3px}footer button{font-size:var(--ff,min(12px,3.15vw));padding:4px 3px;white-space:nowrap}
   .bar-set{gap:5px;flex-wrap:nowrap}.seg{min-width:0}.seg button{padding:6px 8px;font-size:min(16px,3.9vw);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tog{min-width:42px;padding:8px 9px;flex:none}}
 @media (max-width:340px){.bar-set{gap:4px}.seg button{padding:6px 4px}.seg .mi{margin-inline-end:2px;width:.9em;height:.9em}.tog{min-width:38px;padding:7px 7px}}
@@ -240,8 +243,18 @@ body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
 .switch{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700}
 .switch input{width:22px;height:22px;accent-color:var(--acc)}
 .dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-/* the Language window: one big button per language, the chosen one marked like a chosen character */
+/* the Language window: one big button per language, the chosen one marked like a chosen character. The Bedtime window's times look the same, two by two */
 .lang-list{display:grid;gap:8px;margin:12px 0}
+.bed-list{grid-template-columns:1fr 1fr}
+#bed-left{font-weight:700;margin:0}
+/* Good night: a moon and twinkling stars; the board rests behind it (and Nightmare's ghosts and bats go away) */
+#goodnight{text-align:center}
+#goodnight .dlg-row{justify-content:center}
+.gn-art{width:150px;height:100px}
+.gn-art .tw{animation:tw 2.4s ease-in-out infinite}
+.gn-art .tw:nth-of-type(2n){animation-delay:-1.2s}
+body.sleepy #board{filter:brightness(.8) saturate(.7)}
+body.sleepy .t svg,body.sleepy .t svg *{animation-play-state:paused}
 .lang-list button{min-height:48px;font-size:18px;border:3px solid transparent}
 .lang-list button.on{border-color:var(--acc)}
 #pv-status{min-height:1.2em;font-size:13px;color:var(--ok)}
@@ -273,3 +286,5 @@ body.hard .bg i::after{content:'';position:absolute;inset:0;opacity:0;
     radial-gradient(9% 12% at 36% 50%,#ffd43b 85%,transparent 100%),radial-gradient(9% 12% at 64% 50%,#ffd43b 85%,transparent 100%)}
 #spooky,#bats{display:none}
 body.hard #spooky,body.hard #bats{display:block}
+/* bedtime's Good night window stays gentle in Nightmare too: no ghosts, bats or glowing eyes behind it */
+body.sleepy #spooky,body.sleepy #bats,body.sleepy .bg i::after{display:none}
