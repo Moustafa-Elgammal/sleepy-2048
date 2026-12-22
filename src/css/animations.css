@@ -37,6 +37,12 @@
 /* a new sticker lands with a little bounce */
 #toast.stk.show span{animation:stick .5s ease-out}
 @keyframes stick{0%{transform:scale(1.6) rotate(-20deg);opacity:0}60%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:rotate(-6deg)}}
+/* a whole sticker row found: the card pops in, the stars fly out and fade (with reduced motion the stars stay hidden) */
+#cheer.show #cc{animation:cheer .6s ease-out}
+#cheer.show i{animation:fling 1.6s ease-out both}
+#cheer.show i:nth-child(2n){animation-delay:.15s}
+@keyframes cheer{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:none}}
+@keyframes fling{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(min(40cqw,40cqh,300px)*var(--f)*-1)) rotate(200deg) scale(1.1)}}
 /* ---------- Nightmare mode (only when body has .hard) ----------
  * Eyes peek out of empty cells, tiles shiver, the board throbs like a heartbeat (in time with the nightmare music),
  * the title flickers. #spooky (behind the game): moon, cobwebs, ghosts, spider, fog. #bats (in front, no clicks): bats fly across. */

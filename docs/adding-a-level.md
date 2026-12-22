@@ -74,7 +74,7 @@ That's all. Players now need 8192 to win, the win heading says "Star bear!", the
 ## What follows by itself
 
 - **Every animal** draws it, from its own `top(t)` colors, with the level's crown and sparkles.
-- **Stickers**: one more per animal in the sticker book, earned the first time a player makes it.
+- **Stickers**: one more per animal in the sticker book, earned the first time a player makes it. A row that was complete loses its ribbon until the new sticker is found. Finding it celebrates the row again.
 - **The win**: the new level is the goal. Players with a saved game that already won keep playing and can win again at the new goal.
 - **Texts**: the win heading, the `{goal}` in each animal's text beside the board, and How to play, which names every top level and the goal.
 - **The ladder, Numbers** (named and colored by the level) and **sounds**: the fanfare plays for every top level.

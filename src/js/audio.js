@@ -34,6 +34,9 @@ function voice(th,lv){if(!soundOn||!ac())return;const t=AC.currentTime+.02,L=Mat
 function fanfare(t){[523,659,784,1046].forEach((f,i)=>tone('triangle',t+i*.12,i===3?.6:.2,.18,[[0,f]]))}
 // a new sticker: two soft, bright notes after the animal's own sound
 function stickerSnd(){if(!soundOn||!ac())return;const t=AC.currentTime+.45;tone('triangle',t,.25,.1,[[0,1318.5]]);tone('triangle',t+.12,.5,.1,[[0,1760]]);tone('sine',t+.12,.6,.04,[[0,3520]])}
+// a whole sticker row: a soft music-box run up, then a bright chord. wait (seconds) lets the other sounds of the move finish first
+function cheerSnd(wait=.9){if(!soundOn||!ac())return;const t=AC.currentTime+wait;[784,880,1046.5,1318.5,1568].forEach((f,i)=>tone('triangle',t+i*.09,.3,.08,[[0,f]]));
+ [1046.5,1318.5,1568,2093].forEach((f,i)=>tone('sine',t+.48,1.3,i<3?.05:.025,[[0,f]],null,.02))}
 function popSnd(lv){if(nightmare){spook('merge',lv);return}if(!soundOn||!ac())return;const t=AC.currentTime+.01;tone('sine',t,.08,.09,[[0,420+lv*40],[.06,700+lv*50]])}
 // ---------- nightmare effects (synthesized, plus a few real recordings) ----------
 // a wobbly ghost wail: a sine that glides around with a fast vibrato

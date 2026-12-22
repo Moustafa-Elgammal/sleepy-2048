@@ -57,6 +57,15 @@ The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` pl
 - A new sticker shows a "New sticker: Peachy butterfly!" message with a sticker sound. The goal's sticker is named on the win screen instead.
 - The star button counts new stickers until the player opens the sticker book. The book lists the chosen animal first, then the others, with a dark shape for each sticker still to find.
 
+### A complete row
+
+- An animal's row is **complete** when it has every sticker, from level 1 to `LV`.
+- The move that finds the last sticker **celebrates**: stars burst over the board, a card with a ribbon says "You collected every bunny sticker!" (for Numbers: "every number sticker"), and a happy tune plays. Screen readers hear it after the new sticker.
+- When that move also makes the goal, the win screen says it instead, after the goal's sticker. A ribbon sits by the goal, and the stars burst over the win screen.
+- It happens once. Making those levels again, or reloading the page, doesn't celebrate again. Auto play earns no stickers, so it never completes a row.
+- In the sticker book, a complete row has a ribbon with "All found!" beside its name. The line at the top counts the complete animals: "2 of 10 animals complete."
+- **A new level makes a complete row incomplete again**, until its sticker is found. Nothing extra is saved: it comes from the stickers.
+
 ## Messages, sounds and the ladder
 
 - **A new biggest tile in this game** (level 2 and up) plays the animal's sound, a little lower for each bigger level. Any other join plays a soft pop. Every top level also plays a short fanfare.

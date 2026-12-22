@@ -16,15 +16,18 @@ await browserTest(async ({ ok, url, tab }) => {
   // ---- 1. contrast of the real buttons and text, every animal, both modes (4.5:1, the title 3:1)
   {
     const p = await tab({ w: 1280, h: 800, stub: NO_INSTALL_PROMPT + NO_SW }); await p.open(url); await p.ev("document.getElementById('cs-no').click()"); await p.ev(HELPERS);
-    const rows = await p.ev(`(()=>{const out=[],g=e=>getComputedStyle(e),b=document.getElementById('stk-badge');b.hidden=false;
+    // a complete row's ribbon in the sticker book, and the celebration's card, are measured too
+    const rows = await p.ev(`(()=>{const out=[],g=e=>getComputedStyle(e),b=document.getElementById('stk-badge');b.hidden=false;for(const k of animals())stk[k]=2**LV-1;stickerBook();
+      document.getElementById('cheer').classList.add('txt');document.getElementById('ct').textContent='Hello';
       for(const n of [false,true]){setMode(n);for(const id of animals()){setTheme(id);soundOn=true;soundBtn();
+        const done=document.querySelector('.st-row .done'),ct=document.getElementById('ct');
         const nb=document.getElementById('new'),hb=document.getElementById('hintb'),seg=document.querySelector('#mode button.on'),snd=document.getElementById('snd'),h1=document.querySelector('h1 span'),
           bg1=__c.rgb(g(document.body).getPropertyValue('--bg1').trim()),bg2=__c.rgb(g(document.body).getPropertyValue('--bg2').trim()),card=g(document.getElementById('help')).backgroundColor,
           mut=g(document.getElementById('open-help')).color,gold=document.querySelector('#sub b.gold'),pair=e=>__c.cr(g(e).color,g(e).backgroundColor);
-        out.push({mode:n?'Nightmare':'Dream',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),
+        out.push({mode:n?'Nightmare':'Dream',id,'New game':pair(nb),Hint:pair(hb),'mode switch':pair(seg),Sound:pair(snd),badge:pair(b),'complete row':pair(done),'row card':__c.cr(g(ct).color,g(document.getElementById('cc')).backgroundColor),
           'grey words':Math.min(__c.cr(mut,card),__c.cr(mut,bg1),__c.cr(mut,bg2)),title:Math.min(__c.cr(g(h1).color,bg1),__c.cr(g(h1).color,bg2)),
           gold:gold?Math.min(__c.cr(g(gold).color,card),__c.cr(g(gold).color,bg1),__c.cr(g(gold).color,bg2)):99})}}
-      setMode(false);b.hidden=true;return out})()`);
+      setMode(false);b.hidden=true;document.getElementById('cheer').classList.remove('txt');return out})()`);
     for (const r of rows) {
       const low = Object.entries(r).filter(([k, v]) => typeof v === 'number' && v < (k === 'title' ? 3 : 4.5)).map(([k, v]) => `${k} ${v.toFixed(2)}:1`);
       ok(`${r.mode} ${r.id}: buttons and words are easy to read`, !low.length, low.join(', '));

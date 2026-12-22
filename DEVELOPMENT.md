@@ -171,9 +171,9 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `animals` | The animal check accepts the example cat and catches each mistake in the guide; a new top level passes for every animal, and a broken one is caught |
 | `i18n` | An Arabic browser starts in Arabic, every text is translated, the animals' words, the Language window, the saved choice, right to left with the board's real directions, and Arabic fits the screen |
 | `langs` | The language check accepts the game's languages and catches each mistake in the guide |
-| `stickers` | Earning stickers, the sticker book, the goal's win and sticker, and what is saved with and without consent |
+| `stickers` | Earning stickers, the sticker book, the goal's win and sticker, a complete row's celebration and ribbon, and what is saved with and without consent |
 | `consent` | Asked again after a new privacy text: "Allow saving" brings back the old stickers, best scores, games and settings, before or after playing; "No thanks" deletes them; a first-time player is not changed |
-| `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, and fits the sticker book and the phone ladder |
+| `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, makes a complete row incomplete again, and fits the sticker book and the phone ladder |
 | `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD, swipes and mouse drags |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |

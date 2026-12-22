@@ -189,7 +189,19 @@ footer button{font-size:13px;min-height:30px;padding:4px 6px}
 #msg{position:absolute;inset:0;border-radius:18px;background:var(--ov);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;z-index:5;padding:16px}
 #msg.show{display:flex}
 #msg h2{margin:0;font-size:32px}
-#mbf{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+#mbf{position:relative;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+#mbf .rib{position:absolute;inset-inline-end:-14px;bottom:-6px;width:46px;height:46px;transform:rotate(12deg)}
+#mbf .rib svg,#cc svg{width:100%;height:100%}
+/* a whole sticker row found: stars burst from the middle of the board (css/animations.css), and a card with a ribbon says it */
+#cheer{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+#cheer.show{opacity:1}
+#cheer i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;opacity:0;background:#f5a800;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#cheer i:nth-child(4n+2){background:#ff6b9d}
+#cheer i:nth-child(4n+3){background:#4dabf7}
+#cheer i:nth-child(4n){background:#51cf66}
+#cc{position:relative;display:none;flex-direction:column;align-items:center;gap:6px;max-width:82%;padding:14px 20px;background:var(--card);color:var(--text);border:3px solid #f5a800;border-radius:20px;box-shadow:0 8px 30px rgba(43,58,85,.3);text-align:center;font-size:19px;line-height:1.3}
+#cc svg{width:64px;height:64px}
+#cheer.txt #cc{display:flex}
 #toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,0);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding-block:4px;padding-inline:6px 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,-8px)}
 #toast span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
@@ -234,6 +246,9 @@ dialog summary{cursor:pointer;font-weight:700}
 body.hard .st svg.bf{filter:brightness(0) invert(1)}
 body.hard .st.got svg.bf{filter:none}
 body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
+/* a complete row: a ribbon and its words on a gold sticker, the same in both modes (dark words: 4.5:1 and more) */
+.st-row .done{display:inline-flex;align-items:center;gap:3px;margin-inline-start:4px;padding-block:1px;padding-inline:3px 9px;border-radius:999px;background:#fff3bf;color:#6b4200;font-size:13px;vertical-align:middle;box-shadow:0 1px 3px rgba(43,58,85,.3);white-space:nowrap}
+.st-row .done svg{width:20px;height:20px}
 #credits h3{margin:12px 0 0;font-size:15px}
 #credits a{display:inline-block;padding:6px 0;color:var(--acc);font-weight:700;overflow-wrap:anywhere}
 #help .ver{font-size:12px;color:var(--mut)}
