@@ -89,11 +89,14 @@ const KEYS = { Tab: ['Tab', 9], Enter: ['Enter', 13, '\r'], Escape: ['Escape', 2
 export async function chrome() {
   const profile = mkdtempSync(join(tmpdir(), 'sleepy-chrome-'));
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
-    '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'];
+    '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+    '--disable-crash-reporter', '--disable-breakpad'];
   // CI machines (and root in containers) can't use Chrome's sandbox
   if (process.env.CI || process.getuid?.() === 0) args.push('--no-sandbox');
-  const proc = spawn(findChrome(), [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const kill = () => { try { proc.kill('SIGKILL'); } catch {} };
+  const proc = spawn(findChrome(), [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32' });
+  // Chrome runs in its own process group, so its helpers (like the crash reporter, which outlives a killed Chrome and
+  // held the test's stderr pipe open, so the test never exited) stop with it
+  const kill = () => { try { process.kill(process.platform === 'win32' ? proc.pid : -proc.pid, 'SIGKILL'); } catch { try { proc.kill('SIGKILL'); } catch {} } };
   process.once('exit', kill);
   let log = '';
   const port = await new Promise((res, rej) => {
@@ -155,6 +158,7 @@ export async function chrome() {
   async function close() {
     process.removeListener('exit', kill);
     if (proc.exitCode === null && proc.signalCode === null) { const gone = new Promise((r) => proc.once('exit', r)); kill(); await Promise.race([gone, sleep(5000)]); }
+    proc.stderr?.destroy(); proc.unref(); // and anything left behind can't keep this test running
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} // a leftover temp folder is not a test failure
   }
   return { tab, close };
