@@ -138,7 +138,12 @@ When you add words the player sees anywhere else, give them a key: `data-i18n` i
 
 - If you change the shape of the saved game, raise its `v` number in `src/js/game.js` and handle older saves in `start()`.
 - If you change what is saved or why, update the consent text in `src/index.html` and its translations.
-- Raise `VERSION` in `src/js/storage.js` only when players must agree again, to a new kind of data or a new reason. Players are then asked again, and until they answer the game starts fresh; "Allow saving" saves that fresh game and stickers over their old ones. A new setting beside the others, like the language, only needs adding to the list in the Privacy text.
+- Raise `VERSION` in `src/js/storage.js` when players must agree again, to a new kind of data or a new reason. It is safe. Players are asked again, and until they answer the game starts fresh, but their old data stays in the browser. "No thanks" deletes it. "Allow saving" brings it back and merges it with what they did meanwhile (`welcomeBack()` in `src/js/game.js`):
+  - Stickers: all of them, old and new.
+  - Best scores: the larger one, for each mode.
+  - Games: in each mode, a game played in this visit (one with moves) stays. Otherwise the saved game comes back.
+  - Settings: a setting the player changed in this visit stays. The others come back as saved. The mode also stays if the player has made a move in it.
+- A new setting beside the others, like the language, only needs adding to the list in the Privacy text. It doesn't need a new `VERSION`.
 
 ## Update the README pictures
 
@@ -167,6 +172,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `i18n` | An Arabic browser starts in Arabic, every text is translated, the animals' words, the Language window, the saved choice, right to left with the board's real directions, and Arabic fits the screen |
 | `langs` | The language check accepts the game's languages and catches each mistake in the guide |
 | `stickers` | Earning stickers, the sticker book, the goal's win and sticker, and what is saved with and without consent |
+| `consent` | Asked again after a new privacy text: "Allow saving" brings back the old stickers, best scores, games and settings, before or after playing; "No thanks" deletes them; a first-time player is not changed |
 | `levels` | A made-up level added to `top-levels.js` works on every animal, becomes the goal, and fits the sticker book and the phone ladder |
 | `modes` | Dream and Nightmare each keep their own game and best score, after a reload and with saving off; Nightmare's reversed keys, WASD, swipes and mouse drags |
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |

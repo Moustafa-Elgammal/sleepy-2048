@@ -15,9 +15,12 @@ const Store=(()=>{
   const P='sleepy2048.',CK=P+'consent',VERSION=2;
   let consent=null;
   try{consent=JSON.parse(localStorage.getItem(CK))}catch(e){consent=null}
-  if(consent&&consent.v!==VERSION)consent=null; // ask again if the policy text changes
+  // ask again if the policy text changes. The saved data stays: get() hides it until the player answers,
+  // "Allow saving" brings it back (game.js merges it with this visit) and "No thanks" deletes it
+  if(consent&&consent.v!==VERSION)consent=null;
   const allowed=()=>!!(consent&&consent.save);
   const api={
+    version:VERSION,
     decided:()=>consent!==null,
     allowed,
     setConsent(save){

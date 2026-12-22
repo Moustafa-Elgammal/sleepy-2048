@@ -100,6 +100,13 @@ Nothing is saved until the player allows it. With saving allowed, the game keeps
 
 With saving off, the only thing stored is the player's choice. Delete saved data in Privacy & storage removes everything, stickers too.
 
+When the privacy text changes, the game asks again. Until the player answers, the game starts fresh, but their saved data is kept. "No thanks" deletes it. "Allow saving" brings it back and adds what they did in the meantime:
+
+- Stickers: they keep every sticker, old and new.
+- Best scores: each mode keeps the bigger one.
+- Games: if they already made moves in a mode, that game stays. Otherwise the saved game of that mode comes back.
+- Settings: what they changed in the meantime stays. The rest comes back as saved. If they are playing a game, they stay in its mode.
+
 ## Setting up animals and levels
 
 **An animal** is one file in `src/animals/` that calls `addAnimal({...})`. It sets:

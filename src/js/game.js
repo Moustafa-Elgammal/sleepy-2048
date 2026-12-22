@@ -27,6 +27,8 @@ const snap=()=>({v:1,grid:flat(),score,moves,topLv,won,nightmare,hist:hist.slice
 function saveGame(){if(!grid)return;Store.set(BK(nightmare),best);Store.set(GK(nightmare),{...snap(),hist:hist.slice(-20)})}
 function saveAway(){const n=!nightmare,a=away[n];if(a){Store.set(BK(n),a.best);Store.set(GK(n),{...a.g,hist:a.g.hist.slice(-20)})}}
 function savedGame(n){const g=Store.get(GK(n),null);return g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===n?g:null}
+// before each mode had its own save, 'game' held the last game of either mode: give a Nightmare one its own place
+function oldNight(){const o=Store.get('game',null);if(o&&o.nightmare&&!Store.get(GK(true),null))Store.set(GK(true),o)}
 function saveStickers(){Store.set('stickers',stk)}
 function validStickers(o){const r={};if(o&&typeof o==='object')for(const k in o)if(Number.isInteger(o[k])&&o[k]>0&&o[k]<2**LV)r[k]=o[k];return r}
 function validGrid(a){return Array.isArray(a)&&a.length===16&&a.every(v=>v===0||(Number.isInteger(v)&&v>=2&&v<=131072&&(v&(v-1))===0))}
@@ -193,7 +195,28 @@ addEventListener('pointercancel',()=>{mx=null});
 bd.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation()}},true);
 
 // ---------- consent changes ----------
-addEventListener('consentchange',e=>{if(e.detail.save){saveSettings();saveGame();saveAway();saveStickers()}});
+// Allow saving brings back what was saved before (also after a new VERSION of the privacy text asked again, which hides it but keeps it),
+// merged with this visit: stickers add up, each best is the larger one, a mode's game from this visit stays only if it has moves,
+// and a setting stays as this visit has it only if the player changed it (the mode also when its game has moves). Then it all is saved.
+// Before the animals are ready there is nothing to merge: start() reads the saved data itself.
+addEventListener('consentchange',e=>{if(e.detail.save&&grid)welcomeBack()});
+// the settings the game started this visit with (set at the end of start), to see which ones the player changed
+let first={};
+const setts=()=>({theme,sound:soundOn,music:musicOn,nightmare,lang});
+function welcomeBack(){oldNight();
+  const s=Store.get('settings',{}),c=setts(),ch=k=>c[k]!==first[k],cur=nightmare,live=snap(),sv=validStickers(Store.get('stickers',{}));
+  for(const k in sv)stk[k]=(stk[k]|0)|sv[k];
+  away[cur]={g:live,best};
+  for(const n of[false,true]){const a=away[n],g=a&&a.g.moves>0?a.g:savedGame(n)||a?.g;
+    if(g)away[n]={g,best:Math.max(+Store.get(BK(n),0)||0,a?a.best:0,+g.score||0)}}
+  if(typeof s.sound==='boolean'&&!ch('sound')){soundOn=s.sound;soundBtn()}
+  if(typeof s.music==='boolean'&&!ch('music')&&s.music!==musicOn){musicOn=s.music;musicBtn();musicOn?startMusic():stopMusic()}
+  const n=typeof s.nightmare==='boolean'&&!ch('nightmare')&&!moves?s.nightmare:cur,a=away[n];delete away[n];
+  if(n!==cur)setMode(n);
+  if(a&&a.g===live){best=a.best;ui()}else if(a){best=a.best;resume(a.g)}else{best=+Store.get(BK(n),0)||0;init()}
+  if(!ch('theme')&&Object.hasOwn(T,s.theme))setTheme(s.theme);
+  if(!ch('lang')&&LANGS[s.lang]&&s.lang!==lang)setLanguage(s.lang);
+  stkBadge();saveSettings();saveGame();saveAway();saveStickers()}
 addEventListener('datacleared',()=>{best=score;away={};stk={};stkNew=0;stkBadge();ui();if(Store.allowed()){saveSettings();saveGame();saveStickers()}});
 
 // ---------- start: wait for the animals, then restore saved progress if the player allowed saving ----------
@@ -204,8 +227,7 @@ animalsReady.then(function start(){
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
   stk=validStickers(Store.get('stickers',{}));
   soundBtn();musicBtn();setTheme(s.theme);
-  // before each mode had its own save, 'game' held the last game of either mode: give a Nightmare one its own place
-  const old=Store.get('game',null);if(old&&old.nightmare&&!Store.get(GK(true),null))Store.set(GK(true),old);
+  oldNight();
   const g=savedGame(nightmare);best=Math.max(+Store.get(BK(nightmare),0)||0,g?+g.score||0:0);
-  g?resume(g):init();
+  g?resume(g):init();first=setts();
 });
