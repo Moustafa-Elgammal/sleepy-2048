@@ -35,18 +35,19 @@ The top levels:
 | --- | --- | --- | --- |
 | 11 | 2048 | King | a gold coat, a gold crown with a ruby, gold sparkles and glow |
 | 12 | 4096 | Diamond | a diamond coat, a diamond crown, blue sparkles and glow |
+| 13 | 8192 | Moon | a moonlight coat (cream to lavender), a crown with a golden crescent moon and little stars, lavender sparkles and glow |
 
-A top level's name joins the animal's name: "King bear", "Diamond bear". An animal may give a top level its own name: the butterfly's King is the "Golden butterfly". In Numbers, every level is named by its number.
+A top level's name joins the animal's name: "King bear", "Diamond bear", "Moon bear". An animal may give a top level its own name: the butterfly's King is the "Golden butterfly". In Numbers, every level is named by its number.
 
 The number of own levels is `OWN` and the number of all levels is `LV` (`OWN` plus the number of top levels). Both are in `src/js/top-levels.js`. The game, the checks and the tests read them from there.
 
 ## The goal
 
-- **The goal is the last top level:** the Diamond, the 4096 tile.
-- Making the goal **wins the game**. The win screen shows the goal's look and its name, like "Diamond bear!". The player can press Keep going to play on, or Play again.
+- **The goal is the last top level:** the Moon, the 8192 tile.
+- Making the goal **wins the game**. The win screen shows the goal's look and its name, like "Moon bear!". The player can press Keep going to play on, or Play again.
 - A game is won once. Tiles can keep joining past the goal: they wear the goal's look and name.
 - When a level is added on top, it becomes the goal. A saved game that is marked as won but has no tile at the goal can win again.
-- The text beside the board names the goal ("Can you reach the diamond bear?"), and so does How to play.
+- The text beside the board names the goal ("Can you reach the moon bear?"), and so does How to play.
 
 ## Stickers
 

@@ -13,7 +13,7 @@ addLang({
   // a level's name is an adjective, so the ladder and the sticker book use the whole look
   bare: false,
   // the top levels, by their English name in TOPS: [masculine, feminine]
-  tops: { King: ['ملك', 'ملكة'], Diamond: ['ماسي', 'ماسية'] },
+  tops: { King: ['ملك', 'ملكة'], Diamond: ['ماسي', 'ماسية'], Moon: ['قمري', 'قمرية'] },
   strings: {
     // ---- the page (index.html)
     'pick': 'اختر شخصيتك',

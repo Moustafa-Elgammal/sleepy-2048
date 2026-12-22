@@ -29,7 +29,7 @@ try {
     ['a file name with capitals', 'Cat.js', (s) => s, 'may only use small letters and dashes'],
     ['a misspelled option', 'cat.js', (s) => s.replace('names:', 'nmaes:'), 'unknown option "nmaes"'],
     ['only 9 names', 'cat.js', (s) => s.replace("'Socks',", ''), 'needs 10 names, one per level (found 9)'],
-    ['names for more levels than there are', 'cat.js', (s) => s.replace("'Rainbow'],", "'Rainbow','Golden','Shiny','Extra'],"), 'extra names rename them for this animal'],
+    ['names for more levels than there are', 'cat.js', (s) => s.replace("'Rainbow'],", "'Rainbow'," + Array.from({ length: 12 }, (_, i) => `'Extra${i}'`).join(',') + '],'), 'extra names rename them for this animal'],
     ['two levels with the same name', 'cat.js', (s) => s.replace("'Ginger'", "'Socks'"), 'every level needs its own name'],
     ['a picker name that is too long', 'cat.js', (s) => s.replace("many:'Cats'", "many:'Cats and kittens'"), 'many is too long'],
     ['a picker name another animal uses', 'cat.js', (s) => s.replace("many:'Cats'", "many:'Bears'"), 'many "Bears" is already used by bear'],
@@ -40,7 +40,7 @@ try {
     ['a color set without the tile color', 'cat.js', (s) => s.replace("['#a7adba','#f5b6c8','#ffd43b','#f2f4f8']", "['#a7adba','#f5b6c8','#ffd43b']"), 'pal, level 4: the 4th color is the tile background'],
     ['a color that is not a color', 'cat.js', (s) => s.replace("'#ffd8c2'", "'peachy'"), 'pal, level 2: "peachy" is not a color'],
     ['a gradient that does not exist', 'cat.js', (s) => s.replace("'url(#rainbow)'", "'url(#silver)'"), 'is not a color'],
-    ['no colors for the top levels', 'cat.js', (s) => s.replace(/ top:t=>.*\n/, ''), 'needs top(t), which gives the colors of the top levels (King, Diamond)'],
+    ['no colors for the top levels', 'cat.js', (s) => s.replace(/ top:t=>.*\n/, ''), 'needs top(t), which gives the colors of the top levels ('],
     ['top colors without the tile color', 'cat.js', (s) => s.replace('top:t=>[t.coat,t.blush,t.spark,t.tile]', 'top:t=>[t.coat,t.blush,t.spark]'), 'top, level 11 (King): the 4th color is the tile background'],
     ['a text that does not name the goal', 'cat.js', (s) => s.replace("many:'Cats',", "many:'Cats',sub:'Can you reach the diamond cat?',"), 'sub must name the goal with {goal}'],
     ['no draw', 'cat.js', (s) => s.replace('draw(lv,[fur,pink,acc],t){', 'drew(lv,[fur,pink,acc],t){'), 'needs draw(lv,colors,t)'],
@@ -70,6 +70,8 @@ try {
 
   // ---- the top levels (TOPS in js/top-levels.js): one more entry adds a level to every animal, and a broken entry is caught
   const levelsFile = join(src, 'js/top-levels.js'), levels = readFileSync(levelsFile, 'utf8');
+  // the number the added level gets: one more than the levels there are (10 own, plus one per TOPS entry)
+  const next = 10 + levels.match(/const\s+TOPS\s*=\s*\[([\s\S]*?)\n\];/)[1].match(/\bname\s*:/g).length + 1;
   const STAR = "{name:'Star',coat:'url(#ocean)',solid:'#e5dbff',tile:'#f3f0ff',pale:'#ffffff',blush:'#ffc0d6',mid:'#b197fc',deep:'#6741d9',spark:'#9775fa',glow:'#b197fc',crown:'#e5dbff',gem:'diamond',ink:'#5f3dc4',night:'#b197fc'},";
   const withTop = (entry, run = () => checkAnimals(src)) => {
     const s = levels.replace(/(const\s+TOPS\s*=\s*\[[\s\S]*?\n)\];/, `$1 ${entry}\n];`);
@@ -81,9 +83,9 @@ try {
   r = withTop(STAR, () => check('cat.js', cat));
   t.ok("a new level: the guide's cat passes with it too", !r.errors.length, r.errors.join('\n'));
   for (const [what, entry, want] of [
-    ['a level without a gem', STAR.replace("gem:'diamond',", ''), 'level 13 (Star): gem must be one of ruby, diamond'],
+    ['a level without a gem', STAR.replace("gem:'diamond',", ''), `level ${next} (Star): gem must be one of ruby, diamond`],
     ['a level with a name used before', STAR.replace("'Star'", "'King'"), 'the name is used twice'],
-    ['a level with a color missing', STAR.replace("mid:'#b197fc',", ''), 'level 13 (Star): mid must be a color'],
+    ['a level with a color missing', STAR.replace("mid:'#b197fc',", ''), `level ${next} (Star): mid must be a color`],
     ['a goal name too light to read', STAR.replace("ink:'#5f3dc4'", "ink:'#b197fc'"), "the goal's name (ink #b197fc in TOPS) is hard to read"],
     ['a goal name too dark for Nightmare', STAR.replace("night:'#b197fc'", "night:'#5f3dc4'"), "the goal's night color #5f3dc4 is hard to read on the Nightmare page"],
   ]) {

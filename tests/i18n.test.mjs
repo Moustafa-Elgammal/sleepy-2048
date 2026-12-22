@@ -34,12 +34,12 @@ await browserTest(async ({ ok, url, tab }) => {
     // the animals' words: the animal first, then the level's name, which follows the animal (masculine or feminine)
     r = await p.ev(`(()=>{setTheme('bunny');load([2,4,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]);
       return {tiles:[...document.querySelectorAll('#inner .t')].map(e=>e.getAttribute('aria-label')),goal:document.querySelector('#sub .goal').textContent,
-        win:T.bunny.win,king:T.bear.look(LV-1),bfKing:T.butterfly.look(LV-1),cow:T.cow.look(LV),num:T.numbers.look(LV),
+        win:T.bunny.win,king:T.bear.look(OWN+1),bfKing:T.butterfly.look(OWN+1),cow:T.cow.look(LV),num:T.numbers.look(LV),lv:LV,
         ladder:document.getElementById('evot').textContent,help:document.getElementById('help-top').textContent,pick:document.querySelector('#pick [data-t=bunny] em').textContent}})()`);
     ok('tiles name the animal first, then the level', J(r.tiles) === J(['أرنب ثلجي', 'أرنب وردي']), J(r));
-    ok('the goal and the win heading are in Arabic', r.goal === 'أرنب ماسي' && r.win === 'أرنب ماسي!', J(r));
-    ok('top levels follow the animal: masculine, feminine, and the butterfly\'s own King', r.king === 'دب ملك' && r.cow === 'بقرة ماسية' && r.bfKing === 'فراشة ذهبية' && r.num === String(2 ** 12), J(r));
-    ok('the picker, the ladder and How to play are in Arabic', r.pick === 'أرانب' && r.ladder === 'سُلَّم الأرانب' && r.help === 'أكبرها أرنب ملك وأرنب ماسي. اصنع أرنب ماسي لتفوز، ثم تابع اللعب إن أحببت!', J(r));
+    ok('the goal and the win heading are in Arabic', r.goal === 'أرنب قمري' && r.win === 'أرنب قمري!', J(r));
+    ok('top levels follow the animal: masculine, feminine, and the butterfly\'s own King', r.king === 'دب ملك' && r.cow === 'بقرة قمرية' && r.bfKing === 'فراشة ذهبية' && r.num === String(2 ** r.lv), J(r));
+    ok('the picker, the ladder and How to play are in Arabic', r.pick === 'أرانب' && r.ladder === 'سُلَّم الأرانب' && r.help === 'أكبرها أرنب ملك، أرنب ماسي وأرنب قمري. اصنع أرنب قمري لتفوز، ثم تابع اللعب إن أحببت!', J(r));
 
     // messages: a new sticker, a hint, the sticker book, game over
     await p.ev(wait(2300));
@@ -76,7 +76,7 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev(openLangs); await p.ev("document.querySelector('#langs-list [lang=en]').click()");
     r = await p.ev(`({lang:document.documentElement.lang,dir:document.documentElement.dir,neu:document.getElementById('new').textContent,tile:document.querySelector('#inner .t').getAttribute('aria-label'),
       help:document.getElementById('help-top').textContent,open:document.getElementById('langs').open,focus:document.activeElement.id,label:document.getElementById('open-langs').getAttribute('aria-label')})`);
-    ok('choosing English writes the whole game in English again', r.lang === 'en' && r.dir === 'ltr' && r.neu === 'New game' && r.tile === 'Snowy bunny' && r.help === 'The biggest ones are King bunny and Diamond bunny. Make the Diamond bunny to win, then keep going if you like!', J(r));
+    ok('choosing English writes the whole game in English again', r.lang === 'en' && r.dir === 'ltr' && r.neu === 'New game' && r.tile === 'Snowy bunny' && r.help === 'The biggest ones are King bunny, Diamond bunny and Moon bunny. Make the Moon bunny to win, then keep going if you like!', J(r));
     ok('the window closes and focus goes back to the Language button', !r.open && r.focus === 'open-langs' && r.label === 'Language: English', J(r));
     r = await said(p); ok('the change is announced', r === 'The game is now in English.', r);
 
@@ -107,16 +107,16 @@ await browserTest(async ({ ok, url, tab }) => {
     r = await p.ev(`(()=>{setTheme('bunny');load([2,4,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]);
       const help=k=>{setTheme(k);return document.getElementById('help-top').textContent};
       return {tiles:[...document.querySelectorAll('#inner .t')].map(e=>e.getAttribute('aria-label')),goal:document.querySelector('#sub .goal').textContent,win:T.bunny.win,
-        king:T.bunny.look(LV-1),cowKing:T.cow.look(LV-1),cow:T.cow.look(LV),bfKing:T.butterfly.look(LV-1),num:T.numbers.look(LV),turtle:T.turtle.look(1),
+        king:T.bunny.look(OWN+1),cowKing:T.cow.look(OWN+1),cow:T.cow.look(LV),bfKing:T.butterfly.look(OWN+1),num:T.numbers.look(LV),lv:LV,turtle:T.turtle.look(1),
         ladder:document.getElementById('evot').textContent,pick:document.querySelector('#pick [data-t=bunny] em').textContent,
         bunny:help('bunny'),cowHelp:help('cow'),bear:help('bear'),numbers:help('numbers'),cowSub:(setTheme('cow'),document.getElementById('sub').textContent)}})()`);
     ok('tiles name the animal first, then the level', J(r.tiles) === J(['lapin blanc', 'lapin rose']), J(r));
-    ok('the goal and the win heading are in French', r.goal === 'lapin de diamant' && r.win === 'Lapin de diamant\u00a0!', J(r));
-    ok('top levels agree with the animal: masculine, feminine, and the butterfly\'s own King', r.king === 'lapin royal' && r.cowKing === 'vache royale' && r.cow === 'vache de diamant' && r.bfKing === 'papillon doré' && r.turtle === 'tortue verte' && r.num === String(2 ** 12), J(r));
+    ok('the goal and the win heading are in French', r.goal === 'lapin lunaire' && r.win === 'Lapin lunaire\u00a0!', J(r));
+    ok('top levels agree with the animal: masculine, feminine, and the butterfly\'s own King', r.king === 'lapin royal' && r.cowKing === 'vache royale' && r.cow === 'vache lunaire' && r.bfKing === 'papillon doré' && r.turtle === 'tortue verte' && r.num === String(2 ** r.lv), J(r));
     ok('the picker and the ladder are in French', r.pick === 'Lapins' && r.ladder === 'Échelle des lapins', J(r));
-    ok('How to play says le, la or l\' before the goal', /^Les plus grands\u00a0: lapin royal et lapin de diamant\. Fabrique le lapin de diamant pour gagner/.test(r.bunny)
-      && /^Les plus grandes\u00a0: vache royale et vache de diamant\. Fabrique la vache de diamant/.test(r.cowHelp) && /Fabrique l'ours de diamant/.test(r.bear) && /: 2048 et 4096\. Fabrique 4096 pour/.test(r.numbers), J(r));
-    ok('the text beside the board agrees with a feminine animal', /vaches pareilles .* Peux-tu atteindre la vache de diamant\u00a0\?$/.test(r.cowSub), r.cowSub);
+    ok('How to play says le, la or l\' before the goal', /^Les plus grands\u00a0: lapin royal, lapin de diamant et lapin lunaire\. Fabrique le lapin lunaire pour gagner/.test(r.bunny)
+      && /^Les plus grandes\u00a0: vache royale, vache de diamant et vache lunaire\. Fabrique la vache lunaire/.test(r.cowHelp) && /Fabrique l'ours lunaire/.test(r.bear) && /: 2048, 4096 et 8192\. Fabrique 8192 pour/.test(r.numbers), J(r));
+    ok('the text beside the board agrees with a feminine animal', /vaches pareilles .* Peux-tu atteindre la vache lunaire\u00a0\?$/.test(r.cowSub), r.cowSub);
 
     await p.ev(wait(2300));
     r = await p.ev(`(async()=>{setTheme('cow');load([4,4,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);await ${wait(250)};return document.getElementById('tt').textContent})()`);

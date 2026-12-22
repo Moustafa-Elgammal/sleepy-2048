@@ -72,7 +72,7 @@ Leave these out and the game uses the default.
 | --- | --- | --- |
 | `title` | `one` with a capital letter | The title, as in "Cat 2048" and "Cat ladder" |
 | `sub` | "Slide the cats. When two of the **same** cat meet, they become a new, bigger one! Can you reach the {goal}?" | The short text beside the board and in How to play. It may use `<b>`. Write `{goal}` where the goal goes: the game puts in its name, like "**diamond cat**", so the text stays right when a level is added. |
-| `win` | The goal's name, like "Diamond cat!" | The heading when a player makes the goal and wins. Leave it out, so it always names the goal. |
+| `win` | The goal's name, like "Moon cat!" | The heading when a player makes the goal and wins. Leave it out, so it always names the goal. |
 | `order` | 100 | The place in the picker, smallest first. Numbers is first at 0, and the current animals use 10 to 90. Animals with the same number are sorted by id. |
 | `size` | `lv=>Math.min(68+lv*2.8,98)` | How much of the tile the drawing fills, in percent (30 to 100), so animals grow with their level |
 | `css` | none | Animations. See [Moves](#moves). |
@@ -104,20 +104,20 @@ Level `lv` is the tile 2 to the power `lv`: level 1 is 2, level 10 is 1024. Thos
 
 So an animal only says how a top level looks on it:
 
-- **Names.** Each top level brings its own name, so tiles say "King cat" and "Diamond cat". To rename one for your animal, add names after the 10th: the butterfly's 11th name, `'Golden'`, makes its King the "Golden butterfly". `names` can also be a function of the level, like Numbers' `names:lv=>2**lv`.
+- **Names.** Each top level brings its own name, so tiles say "King cat", "Diamond cat" and "Moon cat". To rename one for your animal, add names after the 10th: the butterfly's 11th name, `'Golden'`, makes its King the "Golden butterfly". `names` can also be a function of the level, like Numbers' `names:lv=>2**lv`.
 - **Colors.** `top(t)` returns the color set for top level `t`, in the same order as your `pal` sets. Pick from the level's colors (these are the ones animals use; every field is described in `top-levels.js`):
 
-| Color | What it is | King | Diamond |
-| --- | --- | --- | --- |
-| `t.coat` | The main color, like fur | gold | diamond |
-| `t.tile` | The tile background | pale yellow | pale blue |
-| `t.pale` | Light details: spots, stripes, inner ears | cream | white |
-| `t.blush` | Cheeks and inner ears | peach | pink |
-| `t.mid` | A middle shade, like fins | yellow | blue |
-| `t.deep` | Dark edges, like wing edges | dark orange | dark blue |
-| `t.spark` | Sparkles | orange | blue |
-| `t.solid` | A plain color like the coat, for flat looks | yellow | pale blue |
-| `t.ink` | Dark words, like the Numbers text | brown | dark blue |
+| Color | What it is | King | Diamond | Moon |
+| --- | --- | --- | --- | --- |
+| `t.coat` | The main color, like fur | gold | diamond | moonlight (cream to lavender) |
+| `t.tile` | The tile background | pale yellow | pale blue | pale lavender |
+| `t.pale` | Light details: spots, stripes, inner ears | cream | white | cream |
+| `t.blush` | Cheeks and inner ears | peach | pink | pink |
+| `t.mid` | A middle shade, like fins | yellow | blue | lavender |
+| `t.deep` | Dark edges, like wing edges | dark orange | dark blue | dark violet |
+| `t.spark` | Sparkles | orange | blue | violet |
+| `t.solid` | A plain color like the coat, for flat looks | yellow | pale blue | pale lavender |
+| `t.ink` | Dark words, like the Numbers text | brown | dark blue | dark violet |
 
   For example `top:t=>[t.coat,t.blush,t.spark,t.tile]` for `[fur, cheeks, accessory, tile]`.
 - **Drawing.** `draw` gets `t` as its third value, and `null` for your own levels. Draw the crown with `crown(dy,dx,t)` and the sparkles in `t.spark`, and leave out what a top level doesn't wear, like the bow (`if(lv>=3&&!t)`). Don't test for level numbers like `lv===11`: they change when a level is added.

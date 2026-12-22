@@ -6,15 +6,15 @@ A calm, kid-friendly sliding puzzle with animated animals, real animal sounds an
 
 | | Dream | Nightmare |
 | --- | --- | --- |
-| **Numbers** | ![Dream mode with Numbers: colored number tiles from 2 up to a gold 2048 and a blue 4096](docs/screenshots/dream-numbers.png) | ![Nightmare mode with Numbers: number tiles with a gold 2048 and a blue 4096 on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-numbers.png) |
-| **Bunnies** | ![Dream mode with bunnies: colorful bunnies on a light green board, with the King bunny in a gold crown and the Diamond bunny in a diamond crown](docs/screenshots/dream-bunny.png) | ![Nightmare mode with bunnies: the King and Diamond bunnies on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-bunny.png) |
+| **Numbers** | ![Dream mode with Numbers: colored number tiles from 2 up to a gold 2048, a blue 4096 and a lavender 8192](docs/screenshots/dream-numbers.png) | ![Nightmare mode with Numbers: number tiles with a gold 2048 and a blue 4096 on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-numbers.png) |
+| **Bunnies** | ![Dream mode with bunnies: colorful bunnies on a light green board, with the King bunny in a gold crown, the Diamond bunny in a diamond crown and the Moon bunny in a crown with a crescent moon](docs/screenshots/dream-bunny.png) | ![Nightmare mode with bunnies: the King and Diamond bunnies on a dark board with ghosts, a bat, a full moon and glowing eyes](docs/screenshots/nightmare-bunny.png) |
 
 ## How to play
 
 Swipe the board, drag it with the mouse, or use the arrow keys to slide all the tiles. When two of the same meet, they join into a new, bigger one.
 
-- **Every animal grows through 12 levels:** ten looks of its own (2 to 1024), then two that wear a crown: the **King** (2048) and the **Diamond** (4096).
-- **Make the Diamond to win.** Then you can keep going, or start again.
+- **Every animal grows through 13 levels:** ten looks of its own (2 to 1024), then three that wear a crown: the **King** (2048), the **Diamond** (4096) and the **Moon** (8192).
+- **Make the Moon to win.** Then you can keep going, or start again.
 - **The game is over** when no move is left. Undo takes moves back.
 
 The full rules are in [Game mechanics](docs/game-mechanics.md).
@@ -25,7 +25,7 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 - **Ten to choose from:** plain numbers, butterflies, bunnies, elephants, bears, foxes, squirrels, turtles, cows or fish
 - **New players start with plain numbers,** the first in the list. Pick an animal any time to play with it instead.
-- **Twelve looks each:** ten of its own, then the King and the Diamond, all animated and drawn just for this game
+- **Thirteen looks each:** ten of its own, then the King, the Diamond and the Moon, all animated and drawn just for this game
 - **Switch any time**, even in the middle of a game
 
 ### Sounds and music
@@ -42,7 +42,7 @@ The full rules are in [Game mechanics](docs/game-mechanics.md).
 
 ### Stickers
 
-- **One sticker for every look:** 12 for each animal, King and Diamond included
+- **One sticker for every look:** 13 for each animal, King, Diamond and Moon included
 - **Earn one** the first time you make that look with that animal. Auto play doesn't earn stickers.
 - **A sticker book** shows every sticker you have, and dark shapes for the ones still to find. Stickers are kept in both modes.
 - **Collect a whole row:** find every sticker of an animal for a burst of stars, a happy tune and a ribbon in the book. A new level adds a sticker to find.

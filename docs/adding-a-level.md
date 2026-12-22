@@ -1,6 +1,6 @@
 # Adding a level
 
-Every level above 1024 is a **top level**, the same for every animal: King (2048), then Diamond (4096). The last one is the goal: making it wins the game. A new level goes on top, so it becomes the new goal, and every animal gets a new look and a new sticker to collect.
+Every level above 1024 is a **top level**, the same for every animal: King (2048), Diamond (4096), then Moon (8192). The last one is the goal: making it wins the game. A new level goes on top, so it becomes the new goal, and every animal gets a new look and a new sticker to collect.
 
 For how levels, the goal and stickers work, see [Game mechanics](game-mechanics.md).
 
@@ -17,12 +17,13 @@ All top levels live in one file, [`src/js/top-levels.js`](../src/js/top-levels.j
 
 ## An example
 
-This adds a Star level at 8192, with a new color fade for its coat. Both changes are in `src/js/top-levels.js`:
+This adds a Star level at 16384, with a new color fade for its coat. Both changes are in `src/js/top-levels.js`:
 
 ```js
 const TOPS = [
   { name: 'King', ... },
   { name: 'Diamond', ... },
+  { name: 'Moon', ... },
   {
     name: 'Star',
     coat: 'url(#star)',
@@ -44,11 +45,12 @@ const TOPS = [
 const TOP_GRAD = {
   gold: [...],
   diamond: [...],
+  moon: [...],
   star: ['#fff3bf', '#ffc9e9 .4', '#d0bfff .75', '#a5d8ff 1'],
 };
 ```
 
-That's all. Players now need 8192 to win, the win heading says "Star bear!", the text beside the board asks "Can you reach the star bear?", and every animal's ladder and sticker book gain one look.
+That's all. Players now need 16384 to win, the win heading says "Star bear!", the text beside the board asks "Can you reach the star bear?", and every animal's ladder and sticker book gain one look.
 
 ## What each entry needs
 
@@ -65,7 +67,7 @@ That's all. Players now need 8192 to win, the win heading says "Star bear!", the
 | `glow` | The glow around the drawing |
 | `solid` | A plain color like the coat (hex), for flat looks like the Numbers tile |
 | `crown` | The crown's color, or a gradient |
-| `gem` | The jewel on the crown: a name in `GEMS` (`ruby` or `diamond`) |
+| `gem` | The jewel on the crown: a name in `GEMS` (`ruby`, `diamond` or `moon`) |
 | `ink` | Dark words in the level's color (hex): the goal's name in the help text, and the Numbers text. It needs a contrast of 4.5 to 1 on every animal's page. |
 | `night` | The goal's name in Nightmare (hex). It needs 4.5 to 1 on the night page. |
 
@@ -97,5 +99,5 @@ Then press the left arrow. Check, for every animal (pick each one and look at it
 
 ## Think about
 
-- **Each level doubles the tile.** 4096 is already a long game for a child on a 4 by 4 board, and 8192 much longer. A level past that is a goal few players will reach.
+- **Each level doubles the tile.** 8192 is already a very long game for a child on a 4 by 4 board, and 16384 twice as long. A level past that is a goal few players will reach.
 - **Don't remove or reorder levels.** Stickers are saved per level number, so a removed level would hand its stickers to the next one.

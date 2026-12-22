@@ -33,7 +33,7 @@ try {
     ['an animal with too few names', 'lang/ar.js', (s) => s.replace("'سحابي', 'قزحي'", "'سحابي'"), 'animals.bunny needs names: 10 words'],
     ['two levels with the same name', 'lang/ar.js', (s) => s.replace("['ثلجي', 'وردي'", "['وردي', 'وردي'"), 'animals.bunny: two levels have the same name'],
     ['words for an animal that does not exist', 'lang/ar.js', (s) => s.replace('  animals: {', "  animals: {\n    cat: { one: 'قطة', many: 'قطط', sub: '{goal}', names: [] },"), 'animals.cat: there is no animal file'],
-    ['a top level without a name', 'lang/ar.js', (s) => s.replace("Diamond: ['ماسي', 'ماسية']", ''), 'tops needs a name for the top level "Diamond"'],
+    ['a top level without a name', 'lang/ar.js', (s) => s.replace(/Diamond: \['ماسي', 'ماسية'\],? ?/, ''), 'tops needs a name for the top level "Diamond"'],
     ['a code that differs from the file name', 'lang/ar.js', (s) => s.replace("code: 'ar'", "code: 'arabic'"), "code must be 'ar'"],
     ['a misspelled field', 'lang/ar.js', (s) => s.replace('  dir: ', '  direction: '), 'unknown field "direction"'],
     ['a direction that is not ltr or rtl', 'lang/ar.js', (s) => s.replace("dir: 'rtl'", "dir: 'right'"), "dir must be 'ltr' or 'rtl'"],

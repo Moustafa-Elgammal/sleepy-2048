@@ -16,7 +16,9 @@ await browserTest(async ({ ok, tab }) => {
   const srv = await serve(dir);
   try {
     const p = await tab({ w: 1280, h: 800 }); await p.open(srv.url); await p.ev("document.getElementById('cs-no').click()"); await p.ev(wait(300));
-    const lv = await p.ev('({LV,real:OWN+TOPS.length,goal:TOPS[TOPS.length-1].name})');
+    const lv = await p.ev('({LV,real:OWN+TOPS.length,goal:TOPS[TOPS.length-1].name,names:TOPS.map(t=>t.name)})');
+    // English lists: "A, B and C"
+    const and = (a) => a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
     ok('one entry in TOPS adds a level, and it is the goal', lv.LV === lv.real && lv.goal === 'Star', J(lv));
 
     const looks = await p.ev(`(()=>{const out=[];for(const k of animals()){const svgs=[];for(let lv=1;lv<=LV;lv++){const s=bfT(k,lv);
@@ -27,9 +29,9 @@ await browserTest(async ({ ok, tab }) => {
       win:T.bear.win,numWin:T.numbers.win,sub:document.getElementById('sub').innerHTML,help:document.getElementById('help-top').textContent,glow:/--glow:#b197fc/.test(s),ladder:document.querySelectorAll('#evo .mini').length}})()`);
     ok('the new level is named for every animal, and Numbers shows its number', bear.name === 'Star' && bear.butterfly === 'Star' && bear.numbers === String(2 ** lv.LV), J(bear));
     ok('the win heading and the text beside the board name the new goal', bear.win === 'Star bear!' && bear.numWin === `${2 ** lv.LV}!` && /<b class="goal"[^>]*>star bear<\/b>/.test(bear.sub), J(bear));
-    ok('How to play names every top level and the new goal', bear.help === 'The biggest ones are King bear, Diamond bear and Star bear. Make the Star bear to win, then keep going if you like!', J(bear));
+    ok('How to play names every top level and the new goal', bear.help === `The biggest ones are ${and(lv.names.map((n) => n + ' bear'))}. Make the Star bear to win, then keep going if you like!`, J(bear));
     const num = await p.ev("(()=>{setTheme('numbers');const h=document.getElementById('help-top').textContent;setTheme('bear');return h})()");
-    ok('How to play in Numbers names the numbers', num === `The biggest ones are 2048, 4096 and ${2 ** lv.LV}. Make <b>${2 ** lv.LV}</b> to win, then keep going if you like!`.replace(/<\/?b>/g, ''), num);
+    ok('How to play in Numbers names the numbers', num === `The biggest ones are ${and(lv.names.map((n, i) => String(2 ** (lv.LV - lv.names.length + 1 + i))))}. Make ${2 ** lv.LV} to win, then keep going if you like!`, num);
     ok('the new level glows in its own color, and the ladder shows it', bear.glow && bear.ladder === lv.LV, J(bear));
 
     // the old goal is now a sticker on the way; the new one wins. The bear has every sticker below the old goal,

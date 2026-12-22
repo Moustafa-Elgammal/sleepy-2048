@@ -85,7 +85,7 @@ The code style is compact. Please match it instead of reformatting whole files.
 
 **The page.** The scripts are classic `defer` scripts, not modules, and they share global names. They run in the order of `index.html`: `storage.js`, `i18n.js`, the language files, `top-levels.js`, `themes.js`, `engine.js`, `audio.js`, `game.js`, `consent.js`, then `pwa.js`. Each one may use what the earlier ones define.
 
-**The levels.** Level `lv` is the tile 2 to the power `lv`. Levels 1 to `OWN` (10) are each animal's own looks. The levels above are the **top levels**, the same for every animal, listed in `TOPS` in `top-levels.js`: King (2048), then Diamond (4096). The last one is the goal, and making it wins. `LV` is the number of levels. The game, the checks and the tests all read these from `top-levels.js`, so no other file counts levels. Stickers are saved by level number, so levels are only ever added at the end of `TOPS`.
+**The levels.** Level `lv` is the tile 2 to the power `lv`. Levels 1 to `OWN` (10) are each animal's own looks. The levels above are the **top levels**, the same for every animal, listed in `TOPS` in `top-levels.js`: King (2048), Diamond (4096), then Moon (8192). The last one is the goal, and making it wins. `LV` is the number of levels. The game, the checks and the tests all read these from `top-levels.js`, so no other file counts levels. Stickers are saved by level number, so levels are only ever added at the end of `TOPS`.
 
 **The animals.** `themes.js` reads `animals/list.json` and adds a script for every animal file in it. Each file calls `addAnimal({...})`, which fills in the defaults, adds the top levels (their names from `TOPS`, their colors from the animal's `top(t)`), and stores the animal in `T`. `game.js` waits for all of them (`animalsReady`), then builds the picker and the Credits window, and restores the saved game. So that a first visit doesn't wait for the list and then for the animals, the build adds preload links for both to `dist/index.html`, and the browser downloads them together with the page.
 
@@ -113,7 +113,7 @@ Every animal is one file in `src/animals/`, and adding one means adding a file:
 
 ## Add a level
 
-Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (2048) and Diamond (4096), are the same for every animal and live in one file, `src/js/top-levels.js`. The last one is the goal that wins the game.
+Each animal draws its own levels 1 to 10 (2 to 1024). The levels above, King (2048), Diamond (4096) and Moon (8192), are the same for every animal and live in one file, `src/js/top-levels.js`. The last one is the goal that wins the game.
 
 1. Add an entry at the end of `TOPS` in `src/js/top-levels.js`, with its name and colors.
 2. Run `npm run check` and `npm test`, then `npm run dev` and look at it on every animal.

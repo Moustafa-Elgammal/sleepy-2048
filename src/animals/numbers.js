@@ -12,7 +12,7 @@ addAnimal({
  // the top levels: the number in the level's ink, on a plain tile in its color
  top:t=>[t.ink,,,t.solid],
  size:()=>100,
- draw(lv,[c,,,tile],t){const s=String(2**lv),fs=[0,60,56,46,36][s.length];
+ draw(lv,[c,,,tile],t){const s=String(2**lv),fs=s.length<5?[0,60,56,46,36][s.length]:Math.round(150/s.length);
   return `<rect x="3" y="3" width="94" height="94" rx="16" fill="${tile}"/>${t?sparkles(t.deep):''}<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="800" fill="${c}" style="font-family:inherit">${s}</text>`},
  // a do-re-mi note that rises with each level, and past the last note one step (two semitones) per level
  voice(t,p,L){const S=[523,587,659,698,784,880,988,1047,1175,1319,1568,1760],f=S[Math.min(L,S.length)-1]*2**(Math.max(0,L-S.length)/6);tone('triangle',t,.35,.22,[[0,f]]);tone('sine',t+.08,.4,.12,[[0,f*1.5]])}

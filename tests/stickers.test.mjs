@@ -110,10 +110,10 @@ await browserTest(async ({ ok, url, tab }) => {
       const row=k=>[...document.querySelectorAll('.st-row')].find(e=>e.querySelector('h3').firstChild.textContent.trim()===T[k].many);
       const o={ct,sum:document.getElementById('st-sum').textContent,bunny:row('bunny').querySelector('.done')?.textContent,bear:!!row('bear').querySelector('.done'),n:animals().length};
       document.getElementById('stickers-close').click();setTheme('cow');stk.cow=${all - goal};${slide(goal)}
-      o.ms=document.getElementById('ms').textContent;document.getElementById('cont').click();setTheme('turtle');stk.turtle=${all & ~16};${slide(16)}
+      o.ms=document.getElementById('ms').textContent;o.goal=T.cow.look(LV);document.getElementById('cont').click();setTheme('turtle');stk.turtle=${all & ~16};${slide(16)}
       o.num=document.getElementById('ct').textContent;setTheme('numbers');stk.numbers=${all & ~16};${slide(16)}o.numbers=document.getElementById('ct').textContent;setLanguage('en');return o})()`);
     ok('Arabic: the celebration, the ribbon and the count', r.ct === 'جمعت كل ملصقات الأرانب!' && r.bunny === 'وجدتها كلها!' && !r.bear && r.sum.endsWith(`الحيوانات المكتملة: 3 من ${r.n}.`), J(r));
-    ok('Arabic: the win screen and Numbers', r.ms.endsWith('ملصق بقرة ماسية صار في كتابك! جمعت كل ملصقات الأبقار!') && r.num === 'جمعت كل ملصقات السلاحف!' && r.numbers === 'جمعت كل ملصقات الأرقام!', J(r));
+    ok('Arabic: the win screen and Numbers', r.ms.endsWith('ملصق ' + r.goal + ' صار في كتابك! جمعت كل ملصقات الأبقار!') && r.num === 'جمعت كل ملصقات السلاحف!' && r.numbers === 'جمعت كل ملصقات الأرقام!', J(r));
 
     // Auto play finds no stickers, so it never completes a row
     r = await p.ev(`(async()=>{await ${wait(3800)};setTheme('elephant');stk.elephant=${all & ~16};solving=true;load([16,16,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,2]);over=false;move(0);solving=false;await ${wait(300)};

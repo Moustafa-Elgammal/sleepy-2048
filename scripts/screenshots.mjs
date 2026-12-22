@@ -14,9 +14,9 @@ const W = 1280, H = 800;
 
 // file: the picture in docs/screenshots/; nightmare: the mode; theme: the character; grid: the board, row by row (0 = empty);
 // score, best, moves: the numbers shown. There is one picture per character and mode: Numbers (what a new player starts with,
-// FIRST in js/game.js) and Bunnies, in Dream and in Nightmare. Every board shows the top levels: the King (2048) and the Diamond (4096).
-const DREAM = { score: 61204, best: 61204, moves: 1893, grid: [2, 4, 8, 16, 2048, 1024, 512, 32, 4096, 256, 128, 64, 2, 4, 2, 8] };
-const NIGHT = { score: 52880, best: 64120, moves: 1712, grid: [0, 2, 4, 0, 2048, 8, 0, 16, 4096, 1024, 64, 0, 4, 32, 512, 0] };
+// FIRST in js/game.js) and Bunnies, in Dream and in Nightmare. Every board shows the top levels: the King (2048), the Diamond (4096) and the Moon (8192).
+const DREAM = { score: 61204, best: 61204, moves: 1893, grid: [2, 4, 8, 16, 2048, 1024, 512, 32, 4096, 256, 128, 8192, 2, 4, 2, 8] };
+const NIGHT = { score: 52880, best: 64120, moves: 1712, grid: [0, 2, 4, 0, 2048, 8, 0, 16, 4096, 1024, 8192, 0, 4, 32, 512, 0] };
 const SCENES = [
   { file: 'dream-numbers.png', nightmare: false, theme: 'numbers', ...DREAM },
   { file: 'dream-bunny.png', nightmare: false, theme: 'bunny', ...DREAM },
@@ -26,9 +26,9 @@ const SCENES = [
 
 // The social preview card: the title and the idea on the left, a board of mixed characters on the right, drawn by the game itself.
 // Its text names the top levels from TOPS, so it follows a new level.
-// Each tile is [character, level]; top levels (above 10) show the King and the Diamond.
+// Each tile is [character, level]; top levels (above 10) show the King, the Diamond and the Moon.
 const CARD = { file: 'social-preview.png', w: 1280, h: 640, theme: 'bunny',
-  tiles: [['numbers', 3], ['bunny', 6], ['fox', 11], ['butterfly', 8], ['numbers', 12], ['elephant', 5], ['bear', 9], ['turtle', 7], ['bunny', 12]] };
+  tiles: [['numbers', 3], ['bunny', 6], ['fox', 11], ['butterfly', 8], ['numbers', 12], ['elephant', 5], ['bear', 13], ['turtle', 7], ['bunny', 12]] };
 async function card() {
   const p = await br.tab({ w: CARD.w, h: CARD.h });
   await p.open(srv.url);

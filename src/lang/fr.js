@@ -54,7 +54,7 @@
     // a level's name is an adjective ("rose", "royale"), so the ladder and the sticker book use the whole look
     bare: false,
     // the top levels, by their English name in TOPS: [masculine, feminine], or one word for both
-    tops: { King: ['royal', 'royale'], Diamond: 'de diamant' },
+    tops: { King: ['royal', 'royale'], Diamond: 'de diamant', Moon: 'lunaire' },
     strings: fix({
       // ---- the page (index.html)
       'pick': 'Choisis ton personnage',

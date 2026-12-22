@@ -1,7 +1,7 @@
 /* Sleepy 2048 - the top levels: the biggest tiles, the same for every animal.
  *
  * Level lv is the tile 2**lv. Every animal draws its own looks for levels 1 to OWN (2 to 1024), in its file in src/animals/.
- * The levels above are listed here, in TOPS, one entry each, from the smallest up: King (2048), then Diamond (4096).
+ * The levels above are listed here, in TOPS, one entry each, from the smallest up: King (2048), Diamond (4096), then Moon (8192).
  * The last one is the goal: making it wins the game.
  *
  * To add a level: add an entry at the end of TOPS. If it needs a new color fade, add it to TOP_GRAD; for a new jewel on
@@ -57,6 +57,22 @@ const TOPS = [
     ink: '#1864ab',
     night: '#74c0fc'
   },
+  {
+    name: 'Moon',
+    coat: 'url(#moon)',
+    solid: '#e5dbff',
+    tile: '#f3f0ff',
+    pale: '#fffbe6',
+    blush: '#ffc9e9',
+    mid: '#b197fc',
+    deep: '#5f3dc4',
+    spark: '#9775fa',
+    glow: '#b197fc',
+    crown: 'url(#moon)',
+    gem: 'moon',
+    ink: '#5f3dc4',
+    night: '#b197fc'
+  },
 ];
 
 // color fades for the top levels, used as 'url(#name)'. Each is a list of colors from corner to corner, each with where it sits (0 to 1).
@@ -64,13 +80,16 @@ const TOPS = [
 const TOP_GRAD = {
   gold: ['#fff9c4', '#ffd43b .55', '#f59f00 1'],
   diamond: ['#ffffff', '#c5f6fa .3', '#a5d8ff .55', '#e5dbff .8', '#ffffff 1'],
+  moon: ['#fffbe6', '#fff3bf .3', '#e5dbff .7', '#d0bfff 1'],
 };
 
-// jewels for the crown (gem in TOPS), drawn on the crown at the middle of a 100x100 square: a ruby, or a cut diamond with a glint on each point.
+// jewels for the crown (gem in TOPS), drawn on the crown at the middle of a 100x100 square: a ruby, a cut diamond with a glint on each point,
+// or a golden crescent moon with a little star on each point.
 // Each gets its level's entry t, so it can use the level's colors.
 const GEMS = {
   ruby: () => '<circle cx="50" cy="48" r="2" fill="#e03131"/>',
   diamond: t => `<path d="M47 47l1.4-2h3.2l1.4 2-3 4z" fill="${t.solid}" stroke="${t.deep}" stroke-width="1" stroke-linejoin="round"/><g fill="#fff" stroke="${t.deep}" stroke-width=".8"><circle cx="37" cy="45" r="1.5"/><circle cx="50" cy="40" r="1.7"/><circle cx="63" cy="45" r="1.5"/></g>`,
+  moon: t => `<path d="M53.5 44.3a4.5 4.5 0 1 0 0 6.4a3.6 3.6 0 1 1 0-6.4z" fill="#ffd43b" stroke="${t.deep}" stroke-width=".8" stroke-linejoin="round"/><g fill="#fff3bf" stroke="${t.deep}" stroke-width=".7">${[[37,45,1.5],[50,40,1.7],[63,45,1.5]].map(([x,y,r])=>{const a=+(r*.4).toFixed(2),b=+(r*.9).toFixed(2);return `<path d="M${x} ${+(y-r*1.3).toFixed(2)}l${a} ${b} ${b} ${a}-${b} ${a}-${a} ${b}-${a}-${b}-${b}-${a} ${b}-${a}z"/>`}).join('')}</g>`,
 };
 
 // ---------- worked out from the lists above: nothing to change here ----------
