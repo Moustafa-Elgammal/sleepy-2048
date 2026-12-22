@@ -178,6 +178,7 @@ Run `npm run check` and `npm test`. The tests play the game in a hidden Chrome w
 | `layout` | The game fits one screen on 5 sizes in both modes, buttons are big enough to tap, a ninth animal keeps the board size, every sound plays |
 | `a11y` | Easy-to-read colors for every animal, the keyboard, and what screen readers get |
 | `windows` | Closing windows with Close, Escape or a tap outside |
+| `bedtime` | The bedtime timer: choosing a time, the time left, Good night when it ends (Auto play stops, the music fades, the game is saved), 5 more minutes, Arabic, Nightmare, every screen size, and nothing stored |
 | `update` | A new version is offered and installed, the saved game is kept, and the game works offline |
 | `disk` | Opened from disk, the page says "No animals found" |
 

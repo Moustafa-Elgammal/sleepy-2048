@@ -1,6 +1,6 @@
 /* Sleepy 2048 - game state, board rendering and UI wiring.
  * Depends on: top-levels.js (LV), i18n.js (tx, list, setLang, LANGS, lang), themes.js (T, animals, theme, bf, bfT, TH, nm, $) with the files in src/animals/, engine.js (sim, idx, lg, adversary, solveMove),
- * audio.js (voice, popSnd, stickerSnd, cheerSnd, start/stopMusic, soundOn, musicOn), storage.js (Store).
+ * audio.js (voice, popSnd, stickerSnd, cheerSnd, start/stopMusic, fadeMusic, soundOn, musicOn), storage.js (Store).
  * Load order is set in index.html.
  */
 'use strict';
@@ -166,26 +166,54 @@ function buildLangs(){const l=$('langs-list');l.innerHTML=langList().map(c=>`<bu
 const foot=document.querySelector('footer');
 function fitFoot(){foot.style.removeProperty('--ff');if(innerWidth>420)return;
   const bs=[...foot.querySelectorAll('button:not([hidden])')],rows=()=>new Set(bs.map(b=>{const r=b.getBoundingClientRect();return Math.round((r.top+r.bottom)/8)})).size;
-  if(rows()<2)return;for(let s=parseFloat(getComputedStyle(bs[0]).fontSize)-.5;s>=9;s-=.5){foot.style.setProperty('--ff',s+'px');if(rows()<2)return}foot.style.removeProperty('--ff')}
+  if(rows()<2)return;for(let s=parseFloat(getComputedStyle(bs[0]).fontSize)-.5;s>8.5;s-=.5){foot.style.setProperty('--ff',Math.max(s,9)+'px');if(rows()<2)return}foot.style.removeProperty('--ff')}
 // again when the screen turns, the language changes, Install app shows up or a font finishes loading
 addEventListener('resize',fitFoot);let footW=0;new ResizeObserver(()=>{const w=innerWidth+'/'+foot.querySelectorAll('button:not([hidden])').length+'/'+lang;if(w!==footW){footW=w;fitFoot()}}).observe(foot);
 document.fonts?.addEventListener?.('loadingdone',fitFoot);
 function setLanguage(c){setLang(c);animalWords();langBtn();buildPicker();setMode(nightmare);stkBadge();soundBtn();musicBtn();
-  if(solving)$('solve').textContent=tx('stop');setTheme(theme);fitFoot();say(tx('langs.now'))}
+  if(solving)$('solve').textContent=tx('stop');setTheme(theme);bedBtn();fitFoot();say(tx('langs.now'))}
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const n=b.dataset.m==='1';if(n===nightmare)return;switchMode(n);if(n)spook('start');saveSettings()});
 $('again').onclick=init;$('new').onclick=init;$('undo').onclick=undo;$('mundo').onclick=undo;$('hintb').onclick=hint;
-for(const id of['help','credits','stickers','langs']){const d=$(id);
+for(const id of['help','credits','stickers','langs','bedtime']){const d=$(id);
   // open at the top: the browser focuses the button at the bottom, which would scroll a long window down
-  $('open-'+id).onclick=()=>{if(id==='stickers')stickerBook();if(id==='langs')buildLangs();d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0};
+  $('open-'+id).onclick=()=>{if(id==='stickers')stickerBook();if(id==='langs')buildLangs();if(id==='bedtime')bedList();d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0};
   $(id+'-close').onclick=()=>d.close?d.close():d.removeAttribute('open')}
 // tapping outside any window closes it (the backdrop counts as the dialog itself, so check where the tap was)
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d||!d.close)return;const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 $('cont').onclick=()=>$('msg').classList.remove('show');
 $('solve').onclick=()=>{if(solving){stopSolve();return}if(over)return;solving=true;$('solve').textContent=tx('stop');$('solve').classList.add('p');solveStep()};
+
+// ---------- bedtime: a grown-up picks 10, 15 or 20 minutes. When they are up, Auto play stops, the music fades, the game is saved
+// (the normal way, only if saving is allowed) and a calm Good night window shows. It counts real time (Date.now), so it stays right
+// while the tab is in the background. Nothing about it is stored: it is for this visit only
+const BED=[0,10,15,20],MIN=60000;
+let bedEnd=0,bedMin=0,bedT=null;
+const bedLeft=()=>bedEnd?Math.max(0,bedEnd-Date.now()):0;
+// starts the timer for ms milliseconds, or turns it off with 0. min is the chosen button; tests pass a few milliseconds
+function bedtime(ms,min=0){bedEnd=ms>0?Date.now()+ms:0;bedMin=bedEnd?min:0;bedCheck()}
+function bedCheck(){clearTimeout(bedT);if(bedEnd&&!bedLeft()){bedEnd=bedMin=0;bedBtn();goodNight();return}bedBtn();if(bedEnd)bedT=setTimeout(bedCheck,Math.min(bedLeft(),1000))}
+// the moon at the bottom shows the minutes left ("12 min", or a "12" badge on narrow phones), and its name says them ("Bedtime in 12 minutes")
+function bedBtn(){const n=Math.ceil(bedLeft()/MIN),b=$('open-bedtime'),s=bedEnd?tx('bed.in',{n}):tx('bed.off');
+  b.classList.toggle('on',!!bedEnd);b.setAttribute('aria-label',bedEnd?s:tx('bedtime'));b.title=s;$('bed-left').textContent=s;
+  $('bed-now').textContent=bedEnd?tx('bed.min',{n}):tx('bedtime');$('bed-n').textContent=bedEnd?n:''}
+// the Bedtime window: Off, 10, 15 and 20 minutes. Choosing one starts it and closes the window
+function bedList(){const l=$('bed-list');l.innerHTML=BED.map(m=>`<button type="button" data-b="${m}" class="${m===bedMin?'on':''}" aria-pressed="${m===bedMin}">${m?tx('bed.min',{n:m}):tx('off')}</button>`).join('');
+  l.querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=+b.dataset.b;bedtime(m*MIN,m);$('bedtime').close();say(m?tx('bed.in',{n:m}):tx('bed.off'))});bedBtn()}
+function goodNight(){stopSolve();fadeMusic(5);saveGame();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  document.body.classList.add('sleepy');$('gn-text').textContent=tx(Store.allowed()?'night.saved':'night.text');
+  const d=$('goodnight');d.showModal?d.showModal():d.setAttribute('open','');$('gn-ok').focus();say($('gn-title').textContent+' '+$('gn-text').textContent)}
+// Good night, Escape and a tap outside close it, and the timer stays off; "5 more minutes" starts 5 minutes.
+// The board wakes up when the window closes, however it closes (watched on its open attribute: Chrome doesn't always send 'close' after Escape)
+const gnShut=()=>{const d=$('goodnight');d.close?d.close():d.removeAttribute('open')};
+$('gn-ok').onclick=gnShut;
+$('gn-more').onclick=()=>{bedtime(5*MIN,5);gnShut();say(tx('bed.in',{n:5}))};
+new MutationObserver(()=>{if(!$('goodnight').open)document.body.classList.remove('sleepy')}).observe($('goodnight'),{attributes:true,attributeFilter:['open']});
+document.addEventListener('visibilitychange',bedCheck);
+bedBtn();
 
 // ---------- input: keyboard anywhere, swipes and mouse drags on the board only (so the side panels can still scroll) ----------
 const KM={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3};

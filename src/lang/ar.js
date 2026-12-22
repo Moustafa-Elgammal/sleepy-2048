@@ -79,6 +79,11 @@ addLang({
     'install.ok': 'حسنًا',
     'update': 'نسخة جديدة جاهزة',
     'update.go': 'تحديث',
+    'bedtime': 'وقت النوم',
+    'bedtime.text': 'للكبار: اختر مدة اللعب قبل النوم. عندما ينتهي الوقت، تهدأ الموسيقى وتتمنى لك اللعبة ليلة سعيدة.',
+    'goodnight': 'ليلة سعيدة!',
+    'goodnight.ok': 'ليلة سعيدة',
+    'goodnight.more': '5 دقائق أخرى',
     // ---- the game's words (lang/en.js)
     'animal.sub': 'حرّك ال{many}. عندما يلتقي اثنان <b>متشابهان</b>، يصيران واحدًا جديدًا أكبر! هل تستطيع الوصول إلى {goal}؟',
     'animal.win': '{goal}!',
@@ -125,6 +130,12 @@ addLang({
     'update.say': 'نسخة جديدة جاهزة. اضغط «تحديث» للحصول عليها.',
     'langs.button': 'اللغة: {name}',
     'langs.now': 'اللعبة الآن بالعربية.',
+    // the minutes: 1 دقيقة واحدة, 2 دقيقتان, 3 to 10 دقائق, 11 and up دقيقة
+    'bed.min': (v) => (v.n === 1 ? 'دقيقة واحدة' : v.n === 2 ? 'دقيقتان' : v.n <= 10 ? `${v.n} دقائق` : `${v.n} دقيقة`),
+    'bed.in': (v) => 'وقت النوم بعد ' + (v.n === 1 ? 'دقيقة واحدة' : v.n === 2 ? 'دقيقتين' : v.n <= 10 ? `${v.n} دقائق` : `${v.n} دقيقة`),
+    'bed.off': 'مؤقّت النوم متوقف.',
+    'night.saved': 'حان وقت النوم. لعبتك محفوظة. أحلامًا سعيدة!',
+    'night.text': 'حان وقت النوم. أحلامًا سعيدة!',
   },
   // each character's words: one (the animal), many (the picker), title (beside 2048), sub (with {goal}), and a name for each of its own levels
   animals: {

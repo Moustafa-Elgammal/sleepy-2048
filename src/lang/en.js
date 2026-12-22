@@ -62,5 +62,11 @@ addLang({
     'update.say': 'A new version is ready. Press Refresh to get it.',
     'langs.button': 'Language: {name}',
     'langs.now': 'The game is now in English.',
+    // Bedtime: the time left on the moon button ("12 min"), its name and the Bedtime window ("Bedtime in 12 minutes"), and the Good night window
+    'bed.min': '{n} min',
+    'bed.in': (v) => `Bedtime in ${v.n} minute${v.n === 1 ? '' : 's'}`,
+    'bed.off': 'The bedtime timer is off.',
+    'night.saved': 'Time to sleep. Your game is saved. Sweet dreams!',
+    'night.text': 'Time to sleep. Sweet dreams!',
   },
 });

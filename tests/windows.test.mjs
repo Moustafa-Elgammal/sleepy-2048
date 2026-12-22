@@ -35,7 +35,7 @@ await browserTest(async ({ ok, url, tab }) => {
     await p.ev("document.getElementById('open-stickers').click()"); await sleep(150); await esc();
     ok(`${n}: Escape closes it`, !await isOpen('stickers'));
 
-    for (const [btn, d] of [['open-help', 'help'], ['open-credits', 'credits'], ['open-privacy', 'privacy']]) {
+    for (const [btn, d] of [['open-help', 'help'], ['open-credits', 'credits'], ['open-privacy', 'privacy'], ['open-bedtime', 'bedtime']]) {
       await p.ev(`document.getElementById('${btn}').click()`); await sleep(200);
       const r = await p.ev(`(()=>{const r=document.getElementById('${d}').getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]})()`);
       await p.tap(r[0] + 4, r[3] - 4); const kept = await isOpen(d);
