@@ -10,7 +10,10 @@ const AUTO=500;
 let solving=false,solveT=null;
 // stickers: per animal id, a number whose bits are the levels earned (bit 0 = level 1). stkNew counts the ones not seen in the book yet.
 // rowNew: the animal whose whole row the winning move completed, named on the win screen
+// Dream (stk) and Nightmare (stkN) each keep their own: stkOf() gives the current mode's. stkNew counts both together
 let stk={},stkNew=0,goalNew=false,rowNew='';
+let stkN={};
+const stkOf=(n=nightmare)=>n?stkN:stk;
 const flat=()=>grid.map(t=>t?t.v:0);
 // a drawing inside something that already has a name: screen readers skip the drawing itself
 const hid=svg=>svg.replace('<svg ','<svg aria-hidden="true" ');
@@ -30,7 +33,8 @@ function saveAway(){const n=!nightmare,a=away[n];if(a){Store.set(BK(n),a.best);S
 function savedGame(n){const g=Store.get(GK(n),null);return g&&g.v===1&&validGrid(g.grid)&&g.grid.some(Boolean)&&!!g.nightmare===n?g:null}
 // before each mode had its own save, 'game' held the last game of either mode: give a Nightmare one its own place
 function oldNight(){const o=Store.get('game',null);if(o&&o.nightmare&&!Store.get(GK(true),null))Store.set(GK(true),o)}
-function saveStickers(){Store.set('stickers',stk)}
+const SK=n=>n?'stickers-nightmare':'stickers';
+function saveStickers(){for(const n of[false,true])Store.set(SK(n),stkOf(n))}
 function validStickers(o){const r={};if(o&&typeof o==='object')for(const k in o)if(Number.isInteger(o[k])&&o[k]>0&&o[k]<2**LV)r[k]=o[k];return r}
 function validGrid(a){return Array.isArray(a)&&a.length===16&&a.every(v=>v===0||(Number.isInteger(v)&&v>=2&&v<=131072&&(v&(v-1))===0))}
 
@@ -66,32 +70,43 @@ function ui(){$('score').textContent=score;$('best').textContent=best;$('moves')
 // the words about an animal's level that a text may use: {name} "Rosy", {one} "bunny", {look} "Rosy bunny", {many} "Bunnies", {title} "Bunny"
 const aw=(lv,k=theme)=>{const a=T[k];return {name:a.names[Math.min(Math.max(lv,1),LV)-1],one:a.one,look:a.look(lv),many:a.many,title:a.title}};
 // little ones, kids and big kids hear a "Well done!" with it, and "Almost there!" one level before their goal
-function toast(lv,sticker){let s=tx(sticker?'toast.sticker':'toast.new',aw(lv));
+function toast(lv,sticker){let s=sticker?stx('toast.sticker',aw(lv)):tx('toast.new',aw(lv));
   if(who&&who!=='grown'){const p=tx('praise').split('|');s=lv===goalLv-1?tx('toast.almost',{goal:TH().look(goalLv)}):p[Math.random()*p.length|0]+' '+s}
-  $('tbf').innerHTML=bf(lv);$('tt').textContent=s;say($('tt').textContent);const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
+  $('tbf').innerHTML=bf(lv);$('tbf').dataset.c=card(lv);$('tt').textContent=s;say($('tt').textContent);const t=$('toast');t.classList.toggle('stk',!!sticker);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),sticker?2200:1600)}
 
 // ---------- stickers: making a level of an animal for the first time puts its sticker in the book (Auto play doesn't earn them) ----------
-function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),m=stk[theme]|0;if(m&b)return false;
-  stk[theme]=m|b;stkNew++;stkBadge();saveStickers();return true}
+// a text about a sticker, which has its own words in Nightmare
+const stx=(k,v,n=nightmare)=>tx(n?k+'.nightmare':k,v);
+function earn(lv){if(solving||!T[theme])return false;const b=1<<(lv-1),s=stkOf(),m=s[theme]|0;if(m&b)return false;
+  s[theme]=m|b;stkNew++;stkBadge();saveStickers();return true}
 // the smallest sticker, from starting a game or choosing an animal
 const earn1=()=>{if(earn(1)&&full(theme))cheer(true)};
 // a row is complete with every level's sticker, 1 to LV. A level added later makes it incomplete again until its sticker is found
-const full=k=>(stk[k]|0)===2**LV-1;
+const full=(k,n=nightmare)=>(stkOf(n)[k]|0)===2**LV-1;
 // a ribbon, drawn here: on the celebration, the win screen and complete rows in the sticker book
 const RIB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5 4.6 21.5l3.3-1.3 1.6 3.1 3-8.4z" fill="#e03170"/><path d="M16 12.5l3.4 9-3.3-1.3-1.6 3.1-3-8.4z" fill="#c2255c"/><circle cx="12" cy="9.5" r="8" fill="#f5a800"/><circle cx="12" cy="9.5" r="6" fill="#ffd43b"/><path d="M12 5.4l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 11.6 9.5 13l.6-2.8L8 8.3l2.8-.3z" fill="#fff"/></svg>';
-const rowText=k=>tx(T[k].one?'cheer':'cheer.number',aw(LV,k));
+const rowText=(k,n=nightmare)=>stx(T[k].one?'cheer':'cheer.number',aw(LV,k),n);
 // the move that finds an animal's last sticker: stars burst over the board, with a happy sound.
-// txt: a card with the ribbon says it too (and say() reads it). When the same move wins, the win screen says it instead (see endText)
-function cheer(txt,wait){const c=$('cheer');if(txt){$('ct').textContent=rowText(theme);say($('ct').textContent)}
+// txt: a card with the ribbon says it too (and say() reads it). When the same move wins, the win screen says it instead (see endText).
+// cheer.k: the row on the card (animal, mode), to write it again when the language changes
+function cheer(txt,wait){const c=$('cheer');if(txt){cheer.k=[theme,nightmare];$('ct').textContent=rowText(theme);say($('ct').textContent)}
   c.classList.toggle('txt',!!txt);c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(cheer.t);cheer.t=setTimeout(()=>c.classList.remove('show'),3600);cheerSnd(wait)}
 $('cheer').insertAdjacentHTML('afterbegin',Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14}deg;--f:${i%2?.7:1}"></i>`).join(''));$('cc').insertAdjacentHTML('afterbegin',RIB);
 function stkBadge(){const b=$('stk-badge');b.textContent=stkNew;b.hidden=!stkNew;$('open-stickers').setAttribute('aria-label',stkNew?tx('stickers.new',{n:stkNew}):tx('stickers'))}
-const stkCount=k=>{let n=0;for(let m=stk[k]|0;m;m&=m-1)n++;return n};
-function stickerBook(){const ks=animals(),order=[theme,...ks.filter(k=>k!==theme)],all=ks.reduce((n,k)=>n+stkCount(k),0);
-  $('st-sum').textContent=tx('book.sum',{n:all,total:ks.length*LV})+' '+tx('book.done.sum',{n:ks.filter(full).length,total:ks.length});
+const stkCount=(k,n=nightmare)=>{let c=0;for(let m=stkOf(n)[k]|0;m;m&=m-1)c++;return c};
+// a Nightmare sticker sits on a spooky card, one of five by its level (data-c, drawn in base.css and assets/cards/), in the book and in the toast
+const card=lv=>lv%5;
+// the sticker book has a page for each mode and opens on the one being played. Its switch looks like the game's, but only turns the page.
+// Only the page shown is drawn
+$('st-mode').innerHTML=$('mode').innerHTML;
+$('st-mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{stickerBook(b.dataset.m==='1');$('stickers').scrollTop=0});
+function stickerBook(night=nightmare){const ks=animals(),order=[theme,...ks.filter(k=>k!==theme)],all=ks.reduce((n,k)=>n+stkCount(k,night),0);
+  $('st-mode').querySelectorAll('button').forEach(b=>{const on=(b.dataset.m==='1')===night;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('st-book').classList.toggle('night',night);
+  $('st-sum').textContent=tx(night?'book.sum.night':'book.sum',{n:all,total:ks.length*LV})+' '+tx('book.done.sum',{n:ks.filter(k=>full(k,night)).length,total:ks.length});
   // a complete row gets a ribbon with words beside its name
-  $('st-book').innerHTML=order.map(k=>`<section class="st-row"><h3>${T[k].many} <small>${tx('book.row',{n:stkCount(k),total:LV})}</small>${full(k)?` <b class="done">${RIB}${tx('book.done')}</b>`:''}</h3><div class="st-grid">${
-    Array.from({length:LV},(_,i)=>i+1).map(lv=>{const got=(stk[k]|0)&(1<<(lv-1)),n=T[k].label(lv);return `<span class="st${got?' got':''}" role="img" aria-label="${got?n:tx('book.missing',{lv})}" title="${got?n:tx('book.missing.short')}">${hid(bfT(k,lv))}</span>`}).join('')}</div></section>`).join('');
+  $('st-book').innerHTML=order.map(k=>`<section class="st-row"><h3>${T[k].many} <small>${tx('book.row',{n:stkCount(k,night),total:LV})}</small>${full(k,night)?` <b class="done">${RIB}${tx('book.done')}</b>`:''}</h3><div class="st-grid">${
+    Array.from({length:LV},(_,i)=>i+1).map(lv=>{const got=(stkOf(night)[k]|0)&(1<<(lv-1)),n=T[k].label(lv);return `<span class="st${got?' got':''}"${night?` data-c="${card(lv)}"`:''} role="img" aria-label="${got?n:tx('book.missing',{lv})}" title="${got?n:tx('book.missing.short')}">${hid(bfT(k,lv))}</span>`}).join('')}</div></section>`).join('');
   stkNew=0;stkBadge()}
 
 function move(d){if(over||msgShown())return;const m=flat();if(!sim(m,d))return;
@@ -120,7 +135,7 @@ function undo(){if(!hist.length)return;stopSolve();const h=hist.pop();load(h.m);
 function endText(){if(!msgShown())return;
   if(over){$('mbf').innerHTML=bf(topLv);$('mt').textContent=tx(nightmare?'over.nightmare':'over');$('ms').textContent=tx(TH().one?'over.animal':'over.number',aw(topLv))}
   else{const nx=nextWho();$('mbf').innerHTML=bf(goalLv)+(rowNew?'<span class="rib">'+RIB+'</span>':'');$('mt').textContent=TH().win;
-    $('ms').textContent=tx('win')+(goalNew?' '+tx('win.sticker',{...aw(goalLv),name:low(nm(goalLv))}):'')+(rowNew?' '+rowText(rowNew):'')+(nx?' '+tx('who.ready'):'');
+    $('ms').textContent=tx('win')+(goalNew?' '+stx('win.sticker',{...aw(goalLv),name:low(nm(goalLv))}):'')+(rowNew?' '+rowText(rowNew):'')+(nx?' '+tx('who.ready'):'');
     if(nx)$('next-who').textContent=tx('who.next',{goal:TH().look(nx.lv)})}
   fitMt()}
 // a long one-word heading (German "Regenbogenschildkröte!") gets smaller until it fits the board, down to 16px
@@ -181,7 +196,7 @@ function fitFoot(){foot.style.removeProperty('--ff');if(innerWidth>420)return;
 addEventListener('resize',fitFoot);let footW=0;new ResizeObserver(()=>{const w=innerWidth+'/'+foot.querySelectorAll('button:not([hidden])').length+'/'+lang;if(w!==footW){footW=w;fitFoot()}}).observe(foot);
 document.fonts?.addEventListener?.('loadingdone',fitFoot);
 function setLanguage(c){setLang(c);animalWords();langBtn();buildPicker();setMode(nightmare);stkBadge();soundBtn();musicBtn();
-  if(solving)$('solve').textContent=tx('stop');setTheme(theme);bedBtn();fitFoot();say(tx('langs.now'))}
+  if(solving)$('solve').textContent=tx('stop');setTheme(theme);if(cheer.k)$('ct').textContent=rowText(...cheer.k);bedBtn();fitFoot();say(tx('langs.now'))}
 $('inner').addEventListener('click',e=>{const t=e.target.closest('.t');if(t&&t.firstChild.dataset.v)voice(theme,lg(+t.firstChild.dataset.v))});
 $('mus').onclick=()=>{musicOn=!musicOn;musicBtn();musicOn?startMusic():stopMusic();saveSettings()};
 $('snd').onclick=()=>{soundOn=!soundOn;soundBtn();if(soundOn)voice(theme,1);saveSettings()};
@@ -267,7 +282,7 @@ bd.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation()}},
 
 // ---------- consent changes ----------
 // Allow saving brings back what was saved before (also after a new VERSION of the privacy text asked again, which hides it but keeps it),
-// merged with this visit: stickers add up, each best is the larger one, a mode's game from this visit stays only if it has moves,
+// merged with this visit: each mode's stickers add up, each best is the larger one, a mode's game from this visit stays only if it has moves,
 // and a setting stays as this visit has it only if the player changed it (the mode also when its game has moves). Then it all is saved.
 // Before the animals are ready there is nothing to merge: start() reads the saved data itself.
 addEventListener('consentchange',e=>{if(e.detail.save&&grid)welcomeBack()});
@@ -275,8 +290,8 @@ addEventListener('consentchange',e=>{if(e.detail.save&&grid)welcomeBack()});
 let first={};
 const setts=()=>({theme,sound:soundOn,music:musicOn,nightmare,lang,who});
 function welcomeBack(){oldNight();
-  const s=Store.get('settings',{}),c=setts(),ch=k=>c[k]!==first[k],cur=nightmare,live=snap(),sv=validStickers(Store.get('stickers',{}));
-  for(const k in sv)stk[k]=(stk[k]|0)|sv[k];
+  const s=Store.get('settings',{}),c=setts(),ch=k=>c[k]!==first[k],cur=nightmare,live=snap(),th=!ch('theme')&&Object.hasOwn(T,s.theme)?s.theme:'';
+  for(const n of[false,true]){const o=stkOf(n),sv=validStickers(Store.get(SK(n),{}));for(const k in sv)o[k]=(o[k]|0)|sv[k]}
   // who is playing comes back first: the saved games below win against its goal
   const wc=!ch('who')&&whoOf(s.who)&&s.who!==who;if(wc){useWho(s.who);setTheme(theme)}
   away[cur]={g:live,best};
@@ -286,11 +301,13 @@ function welcomeBack(){oldNight();
   if(typeof s.music==='boolean'&&!ch('music')&&s.music!==musicOn){musicOn=s.music;musicBtn();musicOn?startMusic():stopMusic()}
   const n=typeof s.nightmare==='boolean'&&!ch('nightmare')&&!moves?s.nightmare:cur,a=away[n];delete away[n];
   if(n!==cur)setMode(n);
+  // the saved animal is back before its game is, so the smallest sticker goes to that animal in that mode
+  if(th)theme=th;
   if(a&&a.g===live){best=a.best;if(wc&&!over)won=topLv>=goalLv;ui()}else if(a){best=a.best;resume(a.g)}else{best=+Store.get(BK(n),0)||0;init()}
-  if(!ch('theme')&&Object.hasOwn(T,s.theme))setTheme(s.theme);
+  if(th)setTheme(th);
   if(!ch('lang')&&LANGS[s.lang]&&s.lang!==lang)setLanguage(s.lang);
   stkBadge();saveSettings();saveGame();saveAway();saveStickers()}
-addEventListener('datacleared',()=>{best=score;away={};stk={};stkNew=0;stkBadge();ui();if(Store.allowed()){saveSettings();saveGame();saveStickers()}});
+addEventListener('datacleared',()=>{best=score;away={};stk={};stkN={};stkNew=0;stkBadge();ui();if(Store.allowed()){saveSettings();saveGame();saveStickers()}});
 
 // ---------- start: wait for the animals, then restore saved progress if the player allowed saving ----------
 animalsReady.then(function start(){
@@ -298,7 +315,7 @@ animalsReady.then(function start(){
   buildPicker();langBtn();
   const s=Store.get('settings',{});theme=firstTheme();
   soundOn=s.sound!==false;musicOn=s.music!==false;setMode(s.nightmare===true);
-  stk=validStickers(Store.get('stickers',{}));
+  stk=validStickers(Store.get(SK(false),{}));stkN=validStickers(Store.get(SK(true),{}));
   useWho(whoOf(s.who)?s.who:'');soundBtn();musicBtn();setTheme(s.theme);
   oldNight();
   const g=savedGame(nightmare);best=Math.max(+Store.get(BK(nightmare),0)||0,g?+g.score||0:0);

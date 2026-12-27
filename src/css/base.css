@@ -246,6 +246,12 @@ dialog summary{cursor:pointer;font-weight:700}
 /* a window's title and Close button that stay at the top while it scrolls (covers the top padding too) */
 .dlg-top{position:sticky;top:-18px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-18px -18px 0;padding:18px 18px 8px;background:var(--card)}
 .dlg-top h2{margin:0}
+/* the sticker book's switch between its Dream and Nightmare pages, on its own row of the bar, so it stays while the book scrolls */
+#stickers .dlg-top{flex-wrap:wrap}
+#stickers .dlg-top h2{flex:1;min-width:0}
+#st-mode{flex:1 0 100%;background:var(--cell);box-shadow:none}
+#st-mode button{flex:1;min-height:38px}
+#st-sum{margin:6px 0 12px}
 /* sticker book: earned stickers look stuck on; the rest are dark shapes to find */
 #st-book{display:flex;flex-direction:column;gap:12px}
 .st-row h3{margin:0 0 6px;font-size:15px}
@@ -261,6 +267,21 @@ dialog summary{cursor:pointer;font-weight:700}
 body.hard .st svg.bf{filter:brightness(0) invert(1)}
 body.hard .st.got svg.bf{filter:none}
 body.hard .st.got svg.bf.glow{filter:drop-shadow(0 0 4px var(--glow))}
+/* Nightmare stickers: the same drawing on a spooky card, lit from behind so dark animals stay clear. The sky and the light are colors here;
+   the scene over them (bats, a cobweb, a tree, eyes, a ghost) is one of five small pictures shared by all the cards, picked by data-c (js/game.js).
+   The colors are fixed, so the cards look the same in both modes. The new-sticker toast in Nightmare shows the same card */
+.night .st{padding:10%;background-color:#1d1230;box-shadow:inset 0 0 0 1.5px #57407f}
+/* the animals a little bigger on the card; the number tiles fill their drawing, so they stay smaller to show the scene */
+.night .st svg.bf{scale:1.13}
+.night .st svg.bf-numbers{scale:.98}
+.night .st:not(.got) svg.bf{filter:brightness(0) invert(1);opacity:.26}
+.night .st.got,body.hard #toast.stk span{background:#2a1850 center/cover;box-shadow:0 2px 5px rgba(10,4,20,.5),0 0 0 1.5px #8f78c4}
+.night .st.got[data-c="0"],body.hard #toast.stk [data-c="0"]{background-image:url(../assets/cards/night-0.svg),radial-gradient(circle,#8a78c8 45%,#33215f 72%)}
+.night .st.got[data-c="1"],body.hard #toast.stk [data-c="1"]{background-image:url(../assets/cards/night-1.svg),radial-gradient(circle at 54% 56%,#e2d3ff 18%,#8b66c9 46%,#3a1c66 72%)}
+.night .st.got[data-c="2"],body.hard #toast.stk [data-c="2"]{background-image:url(../assets/cards/night-2.svg),radial-gradient(circle at 54% 52%,#ffd9c2 26%,#c0607e 48%,#4b1c4e 74%)}
+.night .st.got[data-c="3"],body.hard #toast.stk [data-c="3"]{background-image:url(../assets/cards/night-3.svg),radial-gradient(circle,#cdf3e4 20%,#4d9a9a 48%,#163a52 74%)}
+.night .st.got[data-c="4"],body.hard #toast.stk [data-c="4"]{background-image:url(../assets/cards/night-4.svg),radial-gradient(circle at 54% 56%,#dbe4ff 18%,#6a7fd0 48%,#252a6b 74%)}
+body.hard #toast.stk span{width:42px;height:42px;padding:4px;flex:none}
 /* a complete row: a ribbon and its words on a gold sticker, the same in both modes (dark words: 4.5:1 and more) */
 .st-row .done{display:inline-flex;align-items:center;gap:3px;margin-inline-start:4px;padding-block:1px;padding-inline:3px 9px;border-radius:999px;background:#fff3bf;color:#6b4200;font-size:13px;vertical-align:middle;box-shadow:0 1px 3px rgba(43,58,85,.3);white-space:nowrap}
 .st-row .done svg{width:20px;height:20px}

@@ -64,16 +64,17 @@ The goal depends on **who is playing**. There are four groups, listed in `WHO` i
 
 ## Stickers
 
-- Every animal has one sticker per level, so each animal has `LV` stickers: 12.
+- Every animal has one sticker per level in each mode, so each animal has `LV` stickers in Dream and `LV` in Nightmare: 13 and 13.
+- **Dream and Nightmare have their own stickers.** A sticker goes to the mode being played. Nightmare's show the same animals on spooky cards. Stickers earned before Nightmare had its own are in Dream.
 - A sticker is earned the first time a join makes that level **while that animal is chosen**. The smallest sticker comes with starting a game or choosing an animal.
 - **Auto play earns no stickers.** Hint and Undo don't change stickers, and Undo doesn't take one back.
-- Stickers are kept for good, across games and in both modes.
+- Stickers are kept for good, across games.
 - A new sticker shows a "New sticker: Peachy butterfly!" message with a sticker sound. On a winning move, the goal's sticker is named on the win screen instead.
-- The star button counts new stickers until the player opens the sticker book. The book lists the chosen animal first, then the others, with a dark shape for each sticker still to find.
+- The star button counts new stickers until the player opens the sticker book. The book has a **Dream** and a **Nightmare** page and opens on the mode being played. Turning the page doesn't change the game's mode. Each page lists the chosen animal first, then the others, with a dark shape for each sticker still to find.
 
 ### A complete row
 
-- An animal's row is **complete** when it has every sticker, from level 1 to `LV`.
+- An animal's row is **complete** in a mode when it has every sticker of that mode, from level 1 to `LV`.
 - The move that finds the last sticker **celebrates**: stars burst over the board, a card with a ribbon says "You collected every bunny sticker!" (for Numbers: "every number sticker"), and a happy tune plays. Screen readers hear it after the new sticker.
 - When that move also makes the goal, the win screen says it instead, after the goal's sticker. A ribbon sits by the goal, and the stars burst over the win screen.
 - It happens once. Making those levels again, or reloading the page, doesn't celebrate again. Auto play earns no stickers, so it never completes a row.
@@ -103,7 +104,7 @@ The goal depends on **who is playing**. There are four groups, listed in `WHO` i
 | Controls | Normal | Reversed: up slides down, left slides right, for keys, WASD, swipes and mouse drags. Hint shows the key to press. Auto play moves normally. |
 | Looks and sounds | Light colors, sleepy music | Night colors, ghosts, bats, glowing eyes, spooky sounds, lower animal voices and music in a minor key. Never gory. |
 
-Each mode keeps **its own game and best score**. Switching modes puts the current game away and brings back the other one, or starts a new one. Stickers are shared by both modes.
+Each mode keeps **its own game, best score and stickers**. Switching modes puts the current game away and brings back the other one, or starts a new one.
 
 ## Bedtime
 
@@ -133,7 +134,7 @@ Nothing is saved until the player allows it. With saving allowed, the game keeps
 
 - the settings: the chosen animal, who is playing, sound, music, mode and language
 - each mode's game (the board, score, moves, the biggest tile, whether it is won, and the last 20 Undo steps) and best score
-- the stickers
+- each mode's stickers
 
 With saving off, the only thing stored is the player's choice. Delete saved data in Privacy & storage removes everything, stickers too.
 
@@ -141,7 +142,7 @@ The bedtime timer is never stored, with saving on or off.
 
 When the privacy text changes, the game asks again. Until the player answers, the game starts fresh, but their saved data is kept. "No thanks" deletes it. "Allow saving" brings it back and adds what they did in the meantime:
 
-- Stickers: they keep every sticker, old and new.
+- Stickers: they keep every sticker of each mode, old and new.
 - Best scores: each mode keeps the bigger one.
 - Games: if they already made moves in a mode, that game stays. Otherwise the saved game of that mode comes back.
 - Settings: what they changed in the meantime stays. The rest comes back as saved. If they are playing a game, they stay in its mode.

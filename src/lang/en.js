@@ -25,7 +25,9 @@ addLang({
     'off': 'Off',
     'stickers.new': 'Stickers, {n} new',
     'toast.new': 'New: {look}!',
+    // stickers earned in Nightmare are a collection of their own, so their texts (the keys ending in .nightmare) say so
     'toast.sticker': 'New sticker: {look}!',
+    'toast.sticker.nightmare': 'New Nightmare sticker: {look}!',
     // before a toast for little ones, kids and big kids: one of these, picked at random
     'praise': 'Well done!|Great job!|Super!|Yay!|Wow!',
     'toast.almost': 'Almost there! Next: {goal}!',
@@ -43,6 +45,8 @@ addLang({
     'ladder': '{title} ladder',
     'ladder.missing': '{name}, not made yet',
     'book.sum': 'You have {n} of {total} stickers. Make a new animal to get its sticker!',
+    // the Nightmare page of the sticker book counts its own stickers
+    'book.sum.night': 'You have {n} of {total} Nightmare stickers. Make a new animal in Nightmare mode to get its sticker!',
     'book.row': '{n} of {total}',
     'book.missing': 'Sticker {lv}, not found yet',
     // a complete row (every sticker of an animal): its words in the book, and how many animals are complete
@@ -55,9 +59,12 @@ addLang({
     'over.number': 'Great try! Your biggest number was {name}.',
     'win': 'You did it! Amazing!',
     'win.sticker': 'The {name} sticker is in your book!',
+    'win.sticker.nightmare': 'The {name} Nightmare sticker is in your book!',
     // the move that finds an animal's last sticker. Numbers have no {one}, so they get their own text
     'cheer': 'You collected every {one} sticker!',
+    'cheer.nightmare': 'You collected every {one} Nightmare sticker!',
     'cheer.number': 'You collected every number sticker!',
+    'cheer.number.nightmare': 'You collected every number Nightmare sticker!',
     // Hint, read by screen readers: in Dream the way the tiles go, in Nightmare the key to press
     'hint.go.left': 'Hint: go left',
     'hint.go.right': 'Hint: go right',
